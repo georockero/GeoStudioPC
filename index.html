@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.29.V3-PC";
+    window.APP_BUILD_ID = "2026.12.29.V4-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1011,7 +1011,7 @@
     }
 /* ========== FIN BLOQUE 06B | CSS - Pestaña Ensayo (Metrónomo, Afinador y Caja de Ritmos) ========== */
 
-/* ========== INICIO BLOQUE 07A | CSS - Pestaña Tabs (Visor de Tablaturas y Panel Inspector) ========== */
+/* ========== INICIO BLOQUE 07A | CSS - Pestaña Tabs (Menús Clásicos Windows y Barra Rápida) ========== */
     #tabTabs.activo {
       flex: 1;
       min-height: 0;
@@ -1023,43 +1023,133 @@
     }
     .barra-fija-tabs {
       position: relative;
-      z-index: 400;
+      z-index: 450;
       flex-shrink: 0;
       background: var(--geo-card);
       border-bottom: 1px solid var(--geo-borde-card);
-      padding: 6px 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
     }
-    .tabs-ribbon-row {
+    .win-menubar {
+      display: flex;
+      align-items: center;
+      background: var(--geo-nav-bg, #18181b);
+      border-bottom: 1px solid var(--geo-borde-sutil);
+      padding: 0 8px;
+      height: 30px;
+      gap: 2px;
+      user-select: none;
+    }
+    .win-menu-wrap {
+      position: relative;
+      display: inline-flex;
+      height: 100%;
+    }
+    .win-menu-btn {
+      background: transparent;
+      border: none;
+      color: var(--geo-texto);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 11px;
+      height: 100%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 4px;
+    }
+    .win-menu-btn:hover,
+    .win-menu-btn.abierto {
+      background: var(--geo-btn);
+      color: var(--geo-acento);
+    }
+    .win-menu-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 265px;
+      max-height: 76vh;
+      overflow-y: auto;
+      background: var(--geo-card);
+      border: 1px solid var(--geo-borde-card);
+      border-radius: 6px;
+      padding: 5px;
+      z-index: 850;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78);
+      flex-direction: column;
+      gap: 2px;
+    }
+    .win-menu-dropdown.abierto {
+      display: flex;
+    }
+    .win-menu-item {
+      background: transparent;
+      border: none;
+      color: var(--geo-texto);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 4px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      white-space: nowrap;
+    }
+    .win-menu-item:hover {
+      background: var(--geo-btn);
+      color: var(--geo-acento);
+    }
+    .win-menu-shortcut {
+      font-size: 11px;
+      color: var(--geo-texto-sub);
+      opacity: 0.75;
+    }
+    .win-menu-sep {
+      height: 1px;
+      background: var(--geo-borde-sutil);
+      margin: 4px 6px;
+    }
+    .win-menu-subtit {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--geo-acento);
+      padding: 4px 10px 2px 10px;
+      opacity: 0.9;
+    }
+    .tabs-quickbar-pc {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      width: 100%;
+      padding: 5px 12px;
+      min-height: 42px;
     }
-    .tabs-ribbon-row .btn-mini-m,
-    .tabs-ribbon-row .btn-m {
-      min-height: 32px !important;
-      height: 32px !important;
-      padding: 3px 9px !important;
+    .tabs-quickbar-pc .btn-mini-m,
+    .tabs-quickbar-pc .btn-m {
+      min-height: 30px !important;
+      height: 30px !important;
+      padding: 2px 9px !important;
       font-size: 13px !important;
       border-radius: 6px;
     }
-    .tabs-ribbon-row .btn-ico-real {
-      width: 34px !important;
-      min-width: 34px !important;
-      max-width: 34px !important;
+    .tabs-quickbar-pc .btn-ico-real {
+      width: 32px !important;
+      min-width: 32px !important;
+      max-width: 32px !important;
       padding: 0 !important;
     }
-    .tabs-ribbon-row .grupo-triple-fijo > .btn-mini-m {
-      min-height: 30px !important;
-      height: 30px !important;
+    .tabs-quickbar-pc .grupo-triple-fijo > .btn-mini-m {
+      min-height: 28px !important;
+      height: 28px !important;
     }
     .tabs-ribbon-sep {
       width: 1px;
-      height: 22px;
+      height: 20px;
       background: var(--geo-borde-sutil);
       margin: 0 2px;
       flex-shrink: 0;
@@ -1072,7 +1162,7 @@
       border-radius: 6px;
       padding: 1px 4px;
       gap: 3px;
-      height: 32px;
+      height: 30px;
       flex-shrink: 0;
     }
     .panel-flotante-tab-drop {
@@ -1082,7 +1172,7 @@
       left: 12px;
       width: 380px;
       max-width: 90vw;
-      z-index: 730;
+      z-index: 860;
       background: var(--geo-bg);
       border: 1.5px solid var(--geo-acento);
       border-radius: 10px;
@@ -1133,41 +1223,20 @@
       text-shadow: none !important;
       letter-spacing: normal !important;
     }
-/* ========== FIN BLOQUE 07A | CSS - Pestaña Tabs (Visor de Tablaturas y Panel Inspector) ========== */
+/* ========== FIN BLOQUE 07A | CSS - Pestaña Tabs (Menús Clásicos Windows y Barra Rápida) ========== */
 
-/* ========== INICIO BLOQUE 07B | CSS - Pestaña Tabs (Visor de Tablaturas y Panel Inspector Full) ========== */
+/* ========== INICIO BLOQUE 07B | CSS - Pestaña Tabs (Panel Lateral Limpio y Mástil) ========== */
     .inspector-pc-tabs {
-      width: 365px;
-      flex: 0 0 365px;
+      width: 285px;
+      flex: 0 0 285px;
       min-height: 0;
       background: var(--geo-nav-bg, #18181b);
       border-left: 1px solid var(--geo-borde-card, #52525b);
-      padding: 8px 10px;
+      padding: 8px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-    }
-    .insp-tabs-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-    .insp-tab-btn {
-      background: var(--geo-btn);
-      border: 1px solid var(--geo-borde-btn);
-      color: var(--geo-texto-btn);
-      border-radius: 6px;
-      height: 32px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .insp-tab-btn.activo {
-      border: 2px solid var(--geo-acento);
-      color: var(--geo-acento);
-      background: var(--geo-card);
+      gap: 8px;
     }
     .inspector-sec-box {
       background: var(--geo-card);
@@ -1189,20 +1258,9 @@
       border-bottom: 1px solid var(--geo-borde-sutil);
       padding-bottom: 4px;
     }
-    .tec-pill-btn {
-      min-height: 26px !important;
-      height: 26px !important;
-      padding: 0 6px !important;
-      font-size: 11px !important;
-      font-weight: 700 !important;
-    }
-    .tec-pill-btn.activo {
-      border: 2px solid var(--geo-acento) !important;
-      color: var(--geo-acento) !important;
-    }
     .flotante-tab-bar {
       position: fixed;
-      right: 380px;
+      right: 300px;
       bottom: 14px;
       z-index: 750;
       display: flex;
@@ -1213,9 +1271,9 @@
       border: 1px solid var(--geo-borde-btn);
       color: var(--geo-texto-btn);
       border-radius: 8px;
-      width: 38px;
-      height: 38px;
-      font-size: 16px;
+      width: 36px;
+      height: 36px;
+      font-size: 15px;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -1335,7 +1393,7 @@
       font-weight: 900;
       border-radius: 50%;
     }
-/* ========== FIN BLOQUE 07B | CSS - Pestaña Tabs (Visor de Tablaturas y Panel Inspector Full) ========== */
+/* ========== FIN BLOQUE 07B | CSS - Pestaña Tabs (Panel Lateral Limpio y Mástil) ========== */
 
 /* ========== INICIO BLOQUE 08A | CSS - Pestaña Letras (Atril, Hoja Editable y Modo Diseño) ========== */
     #tabLetras.activo {
@@ -2046,106 +2104,224 @@
   </div>
 <!-- ========== FIN BLOQUE 16 | HTML - Pestaña Radio FM (Emisoras Guardadas y Agregar URL) ========== -->
 
-<!-- ========== INICIO BLOQUE 17A | HTML - Pestaña Tabs (Barra Superior Windows y Cinta de Herramientas) ========== -->
-  <!-- PESTAÑA 4: TABS (ALPHATAB + EDITOR DE ESCRITORIO WINDOWS) -->
+<!-- ========== INICIO BLOQUE 17A | HTML - Pestaña Tabs (Menús Clásicos Windows: Archivo, Edición, Ver) ========== -->
+  <!-- PESTAÑA 4: TABS (VISTA CLÁSICA WINDOWS + ALPHATAB) -->
   <div class="panel-tab" id="tabTabs">
     <div class="barra-fija-tabs" id="barraFijaTabs">
-      <!-- FILA 1: ARCHIVO, TRANSPORTE, BUCLE Y BPM -->
-      <div class="tabs-ribbon-row">
-        <input type="file" id="archivoGuitarPro" accept=".gp,.gp3,.gp4,.gp5,.xml,.musicxml,.mid,.midi" style="display:none;" onchange="cargarArchivoTablatura(this)" />
-        <input type="file" id="inpImportarMidiDirectoBarra" accept=".mid,.midi" style="display:none;" onchange="importarMidiATablaturaEditable(this)" />
+      <input type="file" id="archivoGuitarPro" accept=".gp,.gp3,.gp4,.gp5,.xml,.musicxml,.mid,.midi" style="display:none;" onchange="cargarArchivoTablatura(this)" />
+      <input type="file" id="inpImportarMidiDirectoBarra" accept=".mid,.midi" style="display:none;" onchange="importarMidiATablaturaEditable(this)" />
+      <input type="checkbox" id="chkMostrarPartituraTab" style="display:none;" onchange="alternarPartituraEnTabs(this.checked);" />
 
-        <button type="button" class="btn-mini-m" onclick="solicitarNuevaTablaturaMovil()" title="Nueva tablatura en blanco">📄 Nueva</button>
-        <button type="button" class="btn-mini-m" onclick="abrirSelectorArchivoTabInteligente()" title="Abrir .GP, .GP5, .MusicXML o .MID">📂 Abrir</button>
-        <button type="button" class="btn-mini-m" onclick="document.getElementById('inpImportarMidiDirectoBarra').click()" title="Importar archivo MIDI (.mid) a Tablatura">🎹+ MIDI</button>
-        <button type="button" class="btn-mini-m" onclick="abrirModalExportarTab()" title="Exportar MIDI (.mid), MusicXML o PDF">⬇️ Exportar</button>
-        <button type="button" class="btn-mini-m" onclick="abrirModalComunidadTabsMovil()" title="Comunidad y Nube de Tablaturas">🌍 Nube</button>
-        <button type="button" class="btn-mini-m" onclick="alternarPanelRecientesTab()" title="Archivos Recientes">🕒 Recientes</button>
-        <button type="button" id="btnDeshacerTabEdit" class="btn-mini-m" onclick="deshacerCambioEditorTab()" title="Deshacer último cambio (Ctrl+Z)">↩ Deshacer</button>
-
-        <span class="tabs-ribbon-sep"></span>
-
-        <button type="button" id="btnPlayTab" class="btn-m btn-play-m btn-ico-real" onclick="alternarPlayTablatura()" disabled title="Reproducir o Pausar (Espacio)">▶</button>
-        <button type="button" id="btnStopTab" class="btn-m btn-stop-m btn-ico-real" onclick="detenerTablatura()" disabled title="Detener">⏹️</button>
-        <button type="button" id="btnContadorCompasVivo" class="btn-mini-m" onclick="abrirModalCompasesGridTab()" style="min-width:78px; font-variant-numeric:tabular-nums;" title="Abrir mapa de compases">C: 1/1</button>
-
-        <div class="tabs-grupo-inline" title="Bucle de compases">
-          <button type="button" id="btnBucleCompasTab" class="btn-mini-m btn-ico-real" style="min-height:26px !important; height:26px !important;" onclick="alternarBucleOficialTab()" title="Activar o desactivar bucle">🔁</button>
-          <select id="selCompasIniTab" onchange="actualizarBucleOficialTab()" style="width:46px; height:26px; background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:13px; font-weight:700; text-align:center;"><option value="1">1</option></select>
-          <span>-</span>
-          <select id="selCompasFinTab" onchange="actualizarBucleOficialTab()" style="width:46px; height:26px; background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:13px; font-weight:700; text-align:center;"><option value="1">1</option></select>
+      <!-- BARRA DE MENÚ CLÁSICA DE WINDOWS -->
+      <div class="win-menubar" id="winMenubarTabs">
+        <!-- MENÚ 1: ARCHIVO -->
+        <div class="win-menu-wrap">
+          <button type="button" class="win-menu-btn" onclick="alternarMenuWinTab('menuWinArchivo', this)" onmouseenter="hoverMenuWinTab('menuWinArchivo', this)">Archivo</button>
+          <div class="win-menu-dropdown" id="menuWinArchivo">
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); solicitarNuevaTablaturaMovil();"><span>📄 Nueva tablatura en blanco...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); abrirSelectorArchivoTabInteligente();"><span>📂 Abrir archivo (.gp, .gp5, .xml, .mid)...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); document.getElementById('inpImportarMidiDirectoBarra').click();"><span>🎹+ Importar MIDI (.mid) a Tablatura...</span></button>
+            <div class="win-menu-sep"></div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); exportarGuitarProNativoTab();"><span>⬇️ Exportar Guitar Pro (.gp)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); abrirModalExportarTab();"><span>⬇️ Exportar MIDI / MusicXML / PDF...</span></button>
+            <div class="win-menu-sep"></div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); abrirModalComunidadTabsMovil();"><span>🌍 Comunidad y Nube GeoTabs...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarPanelRecientesTab();"><span>🕒 Archivos Recientes...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); editarMetadatosObraAlphaTab();"><span>ℹ️ Propiedades e Info de la Obra...</span></button>
+          </div>
         </div>
 
-        <div class="grupo-triple-fijo">
+        <!-- MENÚ 2: EDICIÓN -->
+        <div class="win-menu-wrap">
+          <button type="button" class="win-menu-btn" onclick="alternarMenuWinTab('menuWinEdicion', this)" onmouseenter="hoverMenuWinTab('menuWinEdicion', this)">Edición</button>
+          <div class="win-menu-dropdown" id="menuWinEdicion">
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); deshacerCambioEditorTab();"><span>↩ Deshacer</span><span class="win-menu-shortcut">Ctrl+Z</span></button>
+            <div class="win-menu-sep"></div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); copiarElementoTab('beat', false);"><span>📄 Copiar Golpe</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); copiarElementoTab('beat', true);"><span>✂️ Cortar Golpe</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); pegarElementoTab('beat');"><span>📋 Pegar Golpe</span></button>
+            <div class="win-menu-sep"></div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); copiarElementoTab('bar', false);"><span>📄 Copiar Compás</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); copiarElementoTab('bar', true);"><span>✂️ Cortar Compás</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); pegarElementoTab('bar');"><span>📋 Pegar Compás</span></button>
+            <div class="win-menu-sep"></div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); agregarGolpeEnCompasEdit();"><span>➕ Agregar Golpe al Compás</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); quitarNotaSeleccionadaActualEdit();"><span>🗑️ Quitar Nota Seleccionada</span><span class="win-menu-shortcut">Supr</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); eliminarGolpeEnCompasEdit();"><span>🗑️ Eliminar Golpe Actual</span></button>
+          </div>
+        </div>
+
+        <!-- MENÚ 3: VER -->
+        <div class="win-menu-wrap">
+          <button type="button" class="win-menu-btn" onclick="alternarMenuWinTab('menuWinVer', this)" onmouseenter="hoverMenuWinTab('menuWinVer', this)">Ver</button>
+          <div class="win-menu-dropdown" id="menuWinVer">
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarPartituraDesdeMenuWin();"><span>🎼 Mostrar / Ocultar Pentagrama</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarNocheTab();"><span>🌙 Alternar Hoja Día / Noche</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarDiapasonTab();"><span>🎸 Mostrar / Ocultar Mástil Virtual (0-24)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarVerTodasLasPistasTab();"><span>🎼 Ver Todas las Pistas Juntas</span></button>
+            <div class="win-menu-sep"></div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); abrirModalConfigAlphaTab();"><span>⚙️ Ajustes Visuales de Hoja (Zoom, Diseño)...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarPantallaCompletaTabs();"><span>⛶ Pantalla Completa</span><span class="win-menu-shortcut">Esc</span></button>
+          </div>
+        </div>
+<!-- ========== FIN BLOQUE 17A | HTML - Pestaña Tabs (Menús Clásicos Windows: Archivo, Edición, Ver) ========== -->
+
+<!-- ========== INICIO BLOQUE 17B | HTML - Pestaña Tabs (Menú Clásico Windows: Nota) ========== -->
+        <!-- MENÚ 4: NOTA -->
+        <div class="win-menu-wrap">
+          <button type="button" class="win-menu-btn" onclick="alternarMenuWinTab('menuWinNota', this)" onmouseenter="hoverMenuWinTab('menuWinNota', this)">Nota</button>
+          <div class="win-menu-dropdown" id="menuWinNota">
+            <div class="win-menu-subtit">Duración y Ritmo</div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); cambiarDuracionBeatEdit(1);"><span>𝅝 Redonda (1/1)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); cambiarDuracionBeatEdit(2);"><span>𝅗𝅥 Blanca (1/2)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); cambiarDuracionBeatEdit(4);"><span>♩ Negra (1/4)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); cambiarDuracionBeatEdit(8);"><span>♪ Corchea (1/8)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); cambiarDuracionBeatEdit(16);"><span>♬ Semicorchea (1/16)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); cambiarDuracionBeatEdit(32);"><span>𝅘𝅥𝅰 Fusa (1/32)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarPuntilloBeatEdit();"><span>. / .. Puntillo / Doble Puntillo</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarTupletBeatEdit();"><span>3-7 Grupo Irregular (3, 5, 6, 7)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarSilencioBeatEdit();"><span>🔇 Silencio</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarLigaduraNotaEdit();"><span>⌒ Ligar a Nota Siguiente</span></button>
+            <div class="win-menu-sep"></div>
+            <div class="win-menu-subtit">Articulaciones y Técnicas</div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('pm');"><span>Palm Mute (P.M.)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('ghost');"><span>Nota Fantasma (Ghost)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('dead');"><span>Nota Muerta (Dead X)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('letring');"><span>Dejar Sonar (Let Ring)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('staccato');"><span>Staccato (.)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('accent');"><span>Acento (&gt;)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('marcato');"><span>Marcato (^)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('vibrato');"><span>Vibrato Suave (~)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarVibratoAmplioNotaEdit();"><span>Vibrato Amplio (Wide)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarArmonicoNotaEdit();"><span>✨ Armónico (N.H / A.H / P.H / T.H)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarSlideNotaEdit();"><span>🎸 Slide (Shift / Legato / Up / Down)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('ho');"><span>Hammer-On / Pull-Off</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarBendNotaEdit();"><span>Bend (Estirar cuerda)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarWhammyBeatEdit();"><span>Whammy Bar (Dip / Dive Bomb)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('tap');"><span>Tapping (T)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarSlapPopNotaEdit();"><span>Slap / Pop (Bajo)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarTremoloPickingEdit();"><span>Trémolo Picking (1/8, 1/16, 1/32)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarRasgueoBeatEdit();"><span>Rasgueo / Arpegio (↓ / ↑)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('fadein');"><span>Fade In (&lt;)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarCrescendoBeatEdit();"><span>Crescendo / Decrescendo</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarOctavaBeatEdit();"><span>Octava (8va / 8vb / 15ma)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarGraceNoteBeatEdit();"><span>♪ Nota de Adorno (Grace Note)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarPickstrokeBeatEdit();"><span>Dirección Púa (v / ^)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarDedoManoIzqEdit();"><span>Digitación Mano Izq. (1-4)</span></button>
+            <div class="win-menu-sep"></div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); abrirModalDinamicaTab(true);"><span>🎚️ Dinámica y Velocity (1-127)...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); abrirModalEditorNotaTab();"><span>🥁 Consola de Batería / Editor Completo...</span></button>
+          </div>
+        </div>
+<!-- ========== FIN BLOQUE 17B | HTML - Pestaña Tabs (Menú Clásico Windows: Nota) ========== -->
+
+<!-- ========== INICIO BLOQUE 17C | HTML - Pestaña Tabs (Menú Clásico Windows: Compás) ========== -->
+        <!-- MENÚ 5: COMPÁS -->
+        <div class="win-menu-wrap">
+          <button type="button" class="win-menu-btn" onclick="alternarMenuWinTab('menuWinCompas', this)" onmouseenter="hoverMenuWinTab('menuWinCompas', this)">Compás</button>
+          <div class="win-menu-dropdown" id="menuWinCompas">
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); insertarCompasEnPosicionEdit(false);"><span>➕ Insertar Compás Aquí</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); agregarCompasNuevoEdit();"><span>➕ Agregar Compás al Final</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); duplicarCompasActualEdit();"><span>📋 Duplicar Compás Actual</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); eliminarCompasActualEdit();"><span>🗑️ Borrar Compás Actual</span></button>
+            <div class="win-menu-sep"></div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); abrirModalCompasesGridTab();"><span>🔢 Mapa de Compases (Salto rápido)...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); solicitarTempoCompasDesdeMenuWin();"><span>⏱️ Cambio de Tempo (BPM) en Compás...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); solicitarMetricaCompasDesdeMenuWin();"><span>🎼 Cambiar Métrica (4/4, 3/4, 6/8)...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); solicitarArmaduraCompasDesdeMenuWin();"><span>♯♭ Cambiar Armadura Tonal...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); solicitarClaveCompasDesdeMenuWin();"><span>𝄞 Cambiar Clave (Sol, Fa, Do)...</span></button>
+            <div class="win-menu-sep"></div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); abrirModalMarcadorTab();"><span>🏷️ Agregar / Editar Marcador...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); solicitarAcordeDiagramaDesdeMenuWin();"><span>🎸 Insertar Diagrama de Acorde...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); solicitarTextoCompasDesdeMenuWin();"><span>💬 Escribir Texto / Indicación...</span></button>
+            <div class="win-menu-sep"></div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarRepeticionCompasEdit('inicio');"><span>|: Inicio de Repetición</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarRepeticionCompasEdit('fin');"><span>Fin de Repetición :|</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarCasillaRepeticionEdit(1);"><span>1. Primera Casilla</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarCasillaRepeticionEdit(2);"><span>2. Segunda Casilla</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarDobleBarraCompasEdit();"><span>|| Doble Barra Divisoria</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarBarraPunteadaCompasEdit();"><span>┊ Barra Punteada</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarFermataBeatEdit();"><span>𝄐 Calderón / Fermata</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarAnacrusaCompasEdit();"><span>Anacrusa / Pickup</span></button>
+          </div>
+        </div>
+<!-- ========== FIN BLOQUE 17C | HTML - Pestaña Tabs (Menú Clásico Windows: Compás) ========== -->
+
+<!-- ========== INICIO BLOQUE 17D | HTML - Pestaña Tabs (Menús Pista/Ensayo y Barra Rápida Despejada) ========== -->
+        <!-- MENÚ 6: PISTA -->
+        <div class="win-menu-wrap">
+          <button type="button" class="win-menu-btn" onclick="alternarMenuWinTab('menuWinPista', this)" onmouseenter="hoverMenuWinTab('menuWinPista', this)">Pista</button>
+          <div class="win-menu-dropdown" id="menuWinPista">
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); solicitarNuevaPistaDesdeMenuWin();"><span>➕ Agregar Nueva Pista...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); renombrarPistaTab(pistaVisibleTabIdx);"><span>✏️ Renombrar Pista Actual...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); eliminarPistaTab(pistaVisibleTabIdx);"><span>🗑️ Eliminar Pista Actual</span></button>
+            <div class="win-menu-sep"></div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); abrirModalAfinacionTab();"><span>🎛️ Afinación, Capo e Instrumento GM...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); abrirModalMapaMidiTab();"><span>🥁 Perfiles de Mapa MIDI (EZdrummer 3 ↔ GM)...</span></button>
+          </div>
+        </div>
+
+        <!-- MENÚ 7: ENSAYO -->
+        <div class="win-menu-wrap">
+          <button type="button" class="win-menu-btn" onclick="alternarMenuWinTab('menuWinEnsayo', this)" onmouseenter="hoverMenuWinTab('menuWinEnsayo', this)">Ensayo</button>
+          <div class="win-menu-dropdown" id="menuWinEnsayo">
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarCountInTab();"><span id="lblMenuWinCountIn">⏳ Cuenta Regresiva 1-2-3-4 (OFF)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarMetroOficialTab();"><span id="lblMenuWinMetro">🥁 Metrónomo Sincronizado (OFF)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarExpresionesGuitarraTab();"><span id="lblMenuWinExpr">🎸 Expresiones Guitarra en Audio (ON)</span></button>
+            <div class="win-menu-sep"></div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); abrirModalSpeedTrainerTab();"><span>🚀 Entrenador de Velocidad (Speed Trainer)...</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); solicitarSyncMsDesdeMenuWin();"><span>🎧 Calibrar Sincronización Audio/Visual (ms)...</span></button>
+          </div>
+        </div>
+
+        <span id="lblNombreArchivoTab" style="margin-left:auto; font-size:12px; font-weight:800; color:var(--geo-acento); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:280px;" title="Archivo abierto"></span>
+      </div>
+
+      <!-- DESPLEGABLE FLOTANTE ARCHIVOS RECIENTES -->
+      <div id="panelRecientesTab" class="panel-flotante-tab-drop"></div>
+
+      <!-- BARRA DE TRANSPORTE Y ACCESOS DIRECTOS RÁPIDOS (LIMPIA PARA TUS BOTONES FAVORITOS) -->
+      <div class="tabs-quickbar-pc" id="tabsQuickBar">
+        <button type="button" id="btnPlayTab" class="btn-m btn-play-m btn-ico-real" onclick="alternarPlayTablatura()" disabled title="Reproducir o Pausar (Espacio)">▶</button>
+        <button type="button" id="btnStopTab" class="btn-m btn-stop-m btn-ico-real" onclick="detenerTablatura()" disabled title="Detener">⏹️</button>
+        <button type="button" id="btnContadorCompasVivo" class="btn-mini-m" onclick="abrirModalCompasesGridTab()" style="min-width:74px; font-variant-numeric:tabular-nums;" title="Mapa de compases">C: 1/1</button>
+
+        <div class="tabs-grupo-inline" title="Bucle de compases">
+          <button type="button" id="btnBucleCompasTab" class="btn-mini-m btn-ico-real" style="min-height:24px !important; height:24px !important;" onclick="alternarBucleOficialTab()" title="Activar o desactivar bucle">🔁</button>
+          <select id="selCompasIniTab" onchange="actualizarBucleOficialTab()" style="width:44px; height:24px; background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:12px; font-weight:700; text-align:center;"><option value="1">1</option></select>
+          <span>-</span>
+          <select id="selCompasFinTab" onchange="actualizarBucleOficialTab()" style="width:44px; height:24px; background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:12px; font-weight:700; text-align:center;"><option value="1">1</option></select>
+        </div>
+
+        <div class="grupo-triple-fijo" title="Velocidad / BPM">
           <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarBpmTabDelta(-5)" title="Bajar 5 BPM">-5</button>
           <button type="button" id="btnResetBpmTab" class="btn-mini-m btn-centro-7c" onclick="resetearBpmTab()" title="Resetear BPM original" style="font-weight:800;"><span id="lblBpmTabValor">120</span>&nbsp;BPM</button>
           <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarBpmTabDelta(5)" title="Subir 5 BPM">+5</button>
         </div>
 
-        <span id="lblNombreArchivoTab" style="margin-left:auto; font-size:13px; font-weight:800; color:var(--geo-acento); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:260px;" title="Archivo abierto"></span>
-      </div>
-
-      <!-- DESPLEGABLE FLOTANTE ARCHIVOS RECIENTES -->
-      <div id="panelRecientesTab" class="panel-flotante-tab-drop"></div>
-<!-- ========== FIN BLOQUE 17A | HTML - Pestaña Tabs (Barra Superior Windows y Cinta de Herramientas) ========== -->
-
-<!-- ========== INICIO BLOQUE 17B | HTML - Pestaña Tabs (Cinta Horizontal de Herramientas Windows) ========== -->
-      <!-- FILA 2: HERRAMIENTAS DE NOTACIÓN, SONIDO, ENSAYO Y MARCADORES SIEMPRE VISIBLES -->
-      <div class="tabs-ribbon-row">
-        <label class="check-box-m" style="min-height:32px; height:32px; padding:2px 8px; gap:6px; font-size:13px;" title="Mostrar u ocultar pentagrama musical">
-          <span>🎼 Partitura</span>
-          <input type="checkbox" id="chkMostrarPartituraTab" onchange="alternarPartituraEnTabs(this.checked);" style="width:16px; height:16px;" />
-        </label>
-
-        <button type="button" class="btn-mini-m" onclick="abrirModalConfigAlphaTab()" title="Ajustes visuales de la hoja (Zoom, compases por fila, elementos)" style="border-color:var(--geo-acento); font-weight:800;">⚙️ Hoja</button>
-        <button type="button" class="btn-mini-m btn-ico-real" id="btnNocheTab" onclick="alternarNocheTab()" title="Cambiar fondo de hoja entre blanco (Día) y oscuro (Noche)">🌙</button>
-        <button type="button" class="btn-mini-m" id="btnDiapasonTab" onclick="alternarDiapasonTab()" title="Mostrar u ocultar mástil virtual interactivo">🎸 Mástil</button>
-        <button type="button" class="btn-mini-m" onclick="abrirModalMapaMidiTab()" title="Perfiles de remapeo MIDI (EZdrummer 3 / Kontakt ↔ GM)" style="border-color:var(--geo-acento); font-weight:800;">🥁 Mapa MIDI</button>
-
-        <span class="tabs-ribbon-sep"></span>
-
-        <div class="grupo-triple-fijo" title="Transponer tono en semitonos">
+        <div class="grupo-triple-fijo" title="Transponer tono">
           <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTransposicionTab(-1)" title="Bajar 1 semitono">-1</button>
-          <button type="button" class="btn-mini-m btn-centro-6c" onclick="resetearTransposicionTab()" title="Resetear tono a 0 st" style="font-weight:800; color:var(--geo-acento);"><span id="lblTonoTab">0 st</span></button>
+          <button type="button" id="btnResetTonoTab" class="btn-mini-m btn-centro-6c" onclick="resetearTransposicionTab()" title="Resetear tono a 0 st" style="font-weight:800; color:var(--geo-acento);"><span id="lblTonoTab">0 st</span></button>
           <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTransposicionTab(1)" title="Subir 1 semitono">+1</button>
         </div>
 
-        <button type="button" class="btn-mini-m" id="btnCountInTab" onclick="alternarCountInTab()" title="Cuenta regresiva 1-2-3-4 antes de reproducir">⏳ 1-2-3-4: OFF</button>
-        <button type="button" class="btn-mini-m" id="btnMetroTab" onclick="alternarMetroOficialTab()" title="Metrónomo sincronizado con la tablatura">🥁 Metro: OFF</button>
-        <button type="button" class="btn-mini-m" id="btnExprGuitarraTab" onclick="alternarExpresionesGuitarraTab()" title="Activar o desactivar bends, vibratos y palm mute">🎸 Expr: ON</button>
-
-        <span class="tabs-ribbon-sep"></span>
-
-        <button type="button" class="btn-mini-m" onclick="abrirModalDinamicaTab()" title="Centro unificado de Dinámica y Velocity (1-127)">🎚️ Dinámica</button>
-        <button type="button" class="btn-mini-m" onclick="abrirModalAfinacionTab()" title="Afinación de cuerdas, Capo e Instrumento GM">🎛️ Afinación</button>
-        <button type="button" class="btn-mini-m" onclick="abrirModalSpeedTrainerTab()" title="Entrenador de velocidad progresiva en bucle">🚀 Speed</button>
-
-        <span class="tabs-ribbon-sep"></span>
-
-        <select id="selMarcadoresTab" onchange="irAMarcadorSeccionTab(this.value);" class="select-m" style="width:170px; min-height:32px; height:32px; padding:2px 6px; font-size:13px;" title="Saltar a sección marcada">
+        <select id="selMarcadoresTab" onchange="irAMarcadorSeccionTab(this.value);" class="select-m" style="width:165px; min-height:30px; height:30px; padding:2px 6px; font-size:12px;" title="Saltar a sección marcada">
           <option value="">📍 Secciones...</option>
         </select>
-        <button type="button" class="btn-mini-m" onclick="abrirModalMarcadorTab()" title="Agregar o editar marcador en el compás actual">🏷️ Marcador</button>
 
-        <div class="grupo-triple-fijo" title="Sincronización visual / audio (ms)">
-          <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarLatenciaSyncTab(tabLatenciaSyncMs - 5)" title="Restar 5 ms">-5</button>
-          <button type="button" class="btn-mini-m btn-centro-7c" onclick="ajustarLatenciaSyncTab(0)" title="Resetear Sync a 0 ms" style="font-weight:800; color:var(--geo-acento);"><span id="lblLatenciaTab">0 ms</span></button>
-          <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarLatenciaSyncTab(tabLatenciaSyncMs + 5)" title="Sumar 5 ms">+5</button>
-        </div>
+        <!-- ZONA LIBRE DE ACCESOS DIRECTOS FAVORITOS DEL USUARIO -->
+        <div id="zonaAccesosDirectosUsuarioTabs" style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;"></div>
       </div>
-<!-- ========== FIN BLOQUE 17B | HTML - Pestaña Tabs (Cinta Horizontal de Herramientas Windows) ========== -->
-
-<!-- ========== INICIO BLOQUE 17C | HTML - Pestaña Tabs (Cierre Barra Superior Windows) ========== -->
     </div>
-<!-- ========== FIN BLOQUE 17C | HTML - Pestaña Tabs (Cierre Barra Superior Windows) ========== -->
+<!-- ========== FIN BLOQUE 17D | HTML - Pestaña Tabs (Menús Pista/Ensayo y Barra Rápida Despejada) ========== -->
 
-<!-- ========== INICIO BLOQUE 18A | HTML - Pestaña Tabs (Visor Izquierdo y Panel Inspector Pistas) ========== -->
+<!-- ========== INICIO BLOQUE 18 | HTML - Pestaña Tabs (Visor Principal y Panel Lateral Limpio) ========== -->
     <div class="tabs-workspace-pc">
       <!-- COLUMNA IZQUIERDA: HOJA DE TABLATURA + MÁSTIL VIRTUAL CLICKABLE (0-24) -->
       <div class="tabs-visor-col-pc">
         <div class="visor-tab-box" id="contenedorAlphaTab">
           <div style="text-align:center; color:#64748b; font-size:15px; padding:60px 20px;">
-            Haz clic en <strong>📂 Abrir</strong> para cargar tu tablatura (.gp, .gp3, .gp4, .gp5, .musicxml), <strong>🎹+ MIDI</strong> para importar MIDI o <strong>📄 Nueva</strong> para hoja en blanco
+            Usa el menú <strong>Archivo ▾</strong> para abrir tu tablatura (.gp, .gp3, .gp4, .gp5, .musicxml), importar MIDI o crear una hoja en blanco.
           </div>
         </div>
 
@@ -2158,214 +2334,37 @@
         </div>
       </div>
 
-      <!-- COLUMNA DERECHA: PANEL INSPECTOR FIJO FULL ALPHATAB (3 PESTAÑAS) -->
-      <aside class="inspector-pc-tabs" aria-label="Inspector Full AlphaTab">
-        <div class="insp-tabs-bar">
-          <button type="button" id="btnInspTabNotas" class="insp-tab-btn activo" onclick="cambiarSubtabInspectorPc('notas')">✏️ Notas</button>
-          <button type="button" id="btnInspTabCompas" class="insp-tab-btn" onclick="cambiarSubtabInspectorPc('compas')">🎼 Compás</button>
-          <button type="button" id="btnInspTabPistas" class="insp-tab-btn" onclick="cambiarSubtabInspectorPc('pistas')">🎸 Pistas</button>
-        </div>
-
-        <!-- SUBPANEL INSPECTOR 3: MEZCLADOR DE PISTAS (VOLUMEN, PANEO L/R, SOLO, MUTE, VER TODAS, RENOMBRAR, BORRAR) -->
-        <div id="inspSubpanelPistas" style="display:none; flex-direction:column; gap:7px;">
-          <div class="inspector-sec-box">
-            <div class="inspector-sec-tit">
-              <span id="textoPistaActivaTab" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎸 Pistas y Mezcla</span>
-              <button type="button" id="btnVerTodasPistasTab" class="btn-mini-m" style="min-height:24px !important; height:24px !important; padding:0 7px !important; font-size:11px; font-weight:800;" onclick="alternarVerTodasLasPistasTab()" title="Ver todas las pistas juntas en la hoja (Modo Conductor)">🎼 Ver Todas</button>
-            </div>
-            <div id="panelMezclaTab" style="display:flex; flex-direction:column; gap:5px; max-height:48vh; overflow-y:auto;">
-              <div style="font-size:13px; color:var(--geo-texto-sub); text-align:center; padding:8px;">Carga una tablatura para ver las pistas.</div>
-            </div>
+      <!-- COLUMNA DERECHA: PANEL LATERAL COMPACTO (MEZCLADOR DE PISTAS + INSPECTOR TRASTE) -->
+      <aside class="inspector-pc-tabs" aria-label="Mezclador e Inspector">
+        <div class="inspector-sec-box">
+          <div class="inspector-sec-tit">
+            <span id="textoPistaActivaTab" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎸 Pistas y Mezcla</span>
+            <button type="button" id="btnVerTodasPistasTab" class="btn-mini-m" style="min-height:22px !important; height:22px !important; padding:0 6px !important; font-size:11px; font-weight:800;" onclick="alternarVerTodasLasPistasTab()" title="Ver todas las pistas juntas">🎼 Todas</button>
           </div>
-
-          <div class="inspector-sec-box">
-            <div class="inspector-sec-tit"><span>➕ Agregar Nueva Pista</span></div>
-            <div style="display:flex; gap:5px;">
-              <select id="selInstrumentoNuevaPistaPc" class="select-m" style="flex:1; min-height:32px; height:32px; padding:2px 6px; font-size:13px;">
-                <option value="bateria">🥁 Batería / Percusión</option>
-                <option value="guitarra_acustica" selected>🎸 Guitarra Acústica</option>
-                <option value="guitarra_limpia">🎸 Guitarra Limpia</option>
-                <option value="guitarra_overdrive">🔥 Guitarra Overdrive</option>
-                <option value="guitarra_distorsion">⚡ Guitarra Distorsión</option>
-                <option value="bajo">🎸 Bajo (4 Cuerdas)</option>
-                <option value="piano">🎹 Piano Acústico</option>
-                <option value="piano_electrico">🎹 Piano Eléctrico</option>
-                <option value="violin">🎻 Violín / Cuerdas</option>
-                <option value="saxofon">🎷 Saxofón Alto</option>
-                <option value="trompeta">🎺 Trompeta</option>
-                <option value="flauta">🎶 Flauta Traversa</option>
-              </select>
-              <button type="button" class="btn-mini-m" style="min-height:32px !important; height:32px !important; border-color:var(--geo-acento); font-weight:800;" onclick="agregarNuevaPistaScoreEdit(document.getElementById('selInstrumentoNuevaPistaPc').value)">➕ Pista</button>
-            </div>
+          <div id="panelMezclaTab" style="display:flex; flex-direction:column; gap:5px; max-height:46vh; overflow-y:auto;">
+            <div style="font-size:13px; color:var(--geo-texto-sub); text-align:center; padding:8px;">Sin pistas cargadas.</div>
           </div>
         </div>
-<!-- ========== FIN BLOQUE 18A | HTML - Pestaña Tabs (Visor Izquierdo y Panel Inspector Pistas) ========== -->
 
-<!-- ========== INICIO BLOQUE 18B | HTML - Panel Inspector Notas y Técnicas 100% AlphaTab ========== -->
-        <!-- SUBPANEL INSPECTOR 1: NOTAS, DURACIÓN Y 100% DE TÉCNICAS ALPHATAB -->
-        <div id="inspSubpanelNotas" style="display:flex; flex-direction:column; gap:7px;">
-          <div class="inspector-sec-box">
-            <div class="inspector-sec-tit">
-              <span id="lblInspectorGolpePc">✏️ Inspector de Golpe</span>
-              <div style="display:flex; gap:3px;">
-                <button type="button" class="btn-mini-m" style="min-height:24px !important; height:24px !important; padding:0 7px !important; font-size:12px;" onclick="navegarGolpeEditorTab(-1)" title="Golpe anterior (Flecha Izq)">◀</button>
-                <button type="button" class="btn-mini-m" style="min-height:24px !important; height:24px !important; padding:0 7px !important; font-size:12px;" onclick="navegarGolpeEditorTab(1)" title="Golpe siguiente (Flecha Der)">▶</button>
-              </div>
-            </div>
-
-            <div id="filaChipsInspectorPc" style="display:flex; flex-wrap:wrap; gap:4px; min-height:26px; align-items:center;">
-              <span style="font-size:12px; color:var(--geo-texto-sub);">Haz clic en una nota de la hoja</span>
-            </div>
-
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:5px; font-size:13px;">
-              <span id="lblInspectorValorPc" style="font-weight:700;">🔢 Traste / Nota:</span>
-              <div class="grupo-triple-fijo">
-                <button type="button" class="btn-mini-m btn-paso-2c" style="min-height:28px !important; height:28px !important;" onclick="ajustarTrasteNotaEdit(-1)">-1</button>
-                <input type="number" id="inpInspectorTrastePc" min="0" max="87" value="0" onchange="aplicarCambioTrasteDirecto(this.value)" style="width:46px; height:28px; border:none; border-left:1px solid var(--geo-borde-btn); border-right:1px solid var(--geo-borde-btn); background:var(--geo-input); color:var(--geo-texto-input); font-size:13px; font-weight:900; text-align:center; outline:none;" />
-                <button type="button" class="btn-mini-m btn-paso-2c" style="min-height:28px !important; height:28px !important;" onclick="ajustarTrasteNotaEdit(1)">+1</button>
-              </div>
-            </div>
-
-            <div style="display:flex; align-items:center; gap:4px;">
-              <select id="selDuracionInspPc" class="select-m" style="flex:1; min-height:30px; height:30px; padding:2px 5px; font-size:12px;" onchange="cambiarDuracionBeatEdit(this.value)">
-                <option value="1">1/1 Redonda</option>
-                <option value="2">1/2 Blanca</option>
-                <option value="4" selected>1/4 Negra</option>
-                <option value="8">1/8 Corchea</option>
-                <option value="16">1/16 Semicorch</option>
-                <option value="32">1/32 Fusa</option>
-              </select>
-              <button type="button" id="btnPuntilloInspPc" class="btn-mini-m tec-pill-btn" onclick="ciclarPuntilloBeatEdit()" title="Puntillo / Doble Puntillo">.</button>
-              <button type="button" id="btnTresilloInspPc" class="btn-mini-m tec-pill-btn" onclick="ciclarTupletBeatEdit()" title="Tresillo 3 / Quintillo 5 / Seisillo 6 / Septillo 7">3-6</button>
-              <button type="button" id="btnSilencioInspPc" class="btn-mini-m tec-pill-btn" onclick="alternarSilencioBeatEdit()" title="Convertir en silencio">🔇</button>
-            </div>
-
-            <div class="grid-3-m">
-              <button type="button" class="btn-mini-m tec-pill-btn" onclick="agregarGolpeEnCompasEdit()">➕ Golpe</button>
-              <button type="button" class="btn-mini-m tec-pill-btn" onclick="quitarNotaSeleccionadaActualEdit()">🗑️ Nota</button>
-              <button type="button" class="btn-mini-m tec-pill-btn" onclick="eliminarGolpeEnCompasEdit()">🗑️ Golpe</button>
+        <div class="inspector-sec-box">
+          <div class="inspector-sec-tit">
+            <span id="lblInspectorGolpePc">✏️ Nota Seleccionada</span>
+            <div style="display:flex; gap:3px;">
+              <button type="button" class="btn-mini-m" style="min-height:22px !important; height:22px !important; padding:0 6px !important; font-size:11px;" onclick="navegarGolpeEditorTab(-1)" title="Golpe anterior (←)">◀</button>
+              <button type="button" class="btn-mini-m" style="min-height:22px !important; height:22px !important; padding:0 6px !important; font-size:11px;" onclick="navegarGolpeEditorTab(1)" title="Golpe siguiente (→)">▶</button>
             </div>
           </div>
 
-          <!-- TODAS LAS TÉCNICAS ALPHATAB / GUITAR PRO -->
-          <div class="inspector-sec-box">
-            <div class="inspector-sec-tit"><span>⚡ Técnicas y Expresiones AlphaTab</span></div>
-            <div style="display:flex; flex-wrap:wrap; gap:3px;">
-              <button type="button" id="btnTecPmPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('pm')">P.M.</button>
-              <button type="button" id="btnTecGhostPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('ghost')">(Ghost)</button>
-              <button type="button" id="btnTecDeadPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('dead')" title="Nota Muerta (X)">Dead (X)</button>
-              <button type="button" id="btnTecLetRingPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('letring')">Let Ring</button>
-              <button type="button" id="btnTecVibPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('vibrato')">Vibrato ~</button>
-              <button type="button" id="btnTecStaccatoPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('staccato')">Staccato .</button>
-              <button type="button" id="btnTecMarcatoPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('marcato')">Marcato ^</button>
-              <button type="button" id="btnTecFadeInPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('fadein')">Fade In &lt;</button>
-              <button type="button" id="btnTecTapPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('tap')">Tapping (T)</button>
-              <button type="button" id="btnTecSlapPc" class="btn-mini-m tec-pill-btn" onclick="ciclarSlapPopNotaEdit()">Slap/Pop</button>
-              <button type="button" id="btnTecTremPickPc" class="btn-mini-m tec-pill-btn" onclick="ciclarTremoloPickingEdit()">Trem.Pick</button>
-              <button type="button" id="btnTecWhammyPc" class="btn-mini-m tec-pill-btn" onclick="ciclarWhammyBeatEdit()" title="Palanca Whammy Bar (Dive / Dip)">Whammy</button>
-              <button type="button" id="btnTecHarmPc" class="btn-mini-m tec-pill-btn" onclick="ciclarArmonicoNotaEdit()">Armónico</button>
-              <button type="button" id="btnTecSlidePc" class="btn-mini-m tec-pill-btn" onclick="ciclarSlideNotaEdit()">Slide</button>
-              <button type="button" id="btnTecHoPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('ho')">H.O / P.O</button>
-              <button type="button" id="btnTecBendPc" class="btn-mini-m tec-pill-btn" onclick="ciclarBendNotaEdit()">Bend</button>
-              <button type="button" id="btnTecLigPc" class="btn-mini-m tec-pill-btn" onclick="alternarLigaduraNotaEdit()">⌒ Ligar</button>
-              <button type="button" id="btnTecBrushPc" class="btn-mini-m tec-pill-btn" onclick="ciclarRasgueoBeatEdit()">Rasgueo</button>
-              <button type="button" id="btnTecCrescPc" class="btn-mini-m tec-pill-btn" onclick="ciclarCrescendoBeatEdit()" title="Crescendo / Decrescendo">Cresc &lt;&gt;</button>
-              <button type="button" id="btnTecOctPc" class="btn-mini-m tec-pill-btn" onclick="ciclarOctavaBeatEdit()" title="8va / 8vb / 15ma">8va</button>
-              <button type="button" id="btnTecPickPc" class="btn-mini-m tec-pill-btn" onclick="ciclarPickstrokeBeatEdit()">Púa v/^</button>
-            </div>
-
-            <div class="grid-2-m" style="margin-top:2px;">
-              <button type="button" class="btn-m" style="min-height:32px; font-size:12px; border-color:var(--geo-acento); font-weight:800;" onclick="abrirModalEditorNotaTab()">🥁 Batería / Avanzado</button>
-              <button type="button" class="btn-m" style="min-height:32px; font-size:12px; font-weight:800;" onclick="abrirModalDinamicaTab(true)">🎚️ Velocity (1-127)</button>
-            </div>
-          </div>
-        </div>
-<!-- ========== FIN BLOQUE 18B | HTML - Panel Inspector Notas y Técnicas 100% AlphaTab ========== -->
-
-<!-- ========== INICIO BLOQUE 18C | HTML - Panel Inspector Compás 100% AlphaTab y Cierre Tabs ========== -->
-        <!-- SUBPANEL INSPECTOR 2: COMPÁS, CASILLAS, BARRAS, CLAVE, METADATOS Y ACORDES -->
-        <div id="inspSubpanelCompas" style="display:none; flex-direction:column; gap:7px;">
-          <div class="inspector-sec-box">
-            <div class="inspector-sec-tit"><span>🎼 Estructura, Clave y Barras</span></div>
-            <div class="grid-3-m">
-              <button type="button" class="btn-mini-m tec-pill-btn" onclick="insertarCompasEnPosicionEdit(false)" title="Insertar compás aquí">➕ Aquí</button>
-              <button type="button" class="btn-mini-m tec-pill-btn" onclick="duplicarCompasActualEdit()" title="Duplicar compás actual">📋 Duplicar</button>
-              <button type="button" class="btn-mini-m tec-pill-btn" onclick="eliminarCompasActualEdit()" title="Borrar compás actual">🗑️ Borrar</button>
-            </div>
-
-            <div class="grid-2-m">
-              <div>
-                <div style="font-size:11px; color:var(--geo-texto-sub); margin-bottom:2px;">Métrica:</div>
-                <select id="selMetricaInspPc" class="select-m" style="min-height:30px; height:30px; padding:2px 6px; font-size:12px;" onchange="cambiarMetricaCompasEdit(this.value)">
-                  <option value="4/4">4/4</option><option value="3/4">3/4</option><option value="2/4">2/4</option>
-                  <option value="6/8">6/8</option><option value="5/4">5/4</option><option value="7/8">7/8</option><option value="12/8">12/8</option>
-                </select>
-              </div>
-              <div>
-                <div style="font-size:11px; color:var(--geo-texto-sub); margin-bottom:2px;">Armadura Tonal:</div>
-                <select id="selArmaduraInspPc" class="select-m" style="min-height:30px; height:30px; padding:2px 6px; font-size:12px;" onchange="cambiarArmaduraCompasEdit(this.value)">
-                  <option value="0">C / Am (0)</option>
-                  <option value="1">G / Em (1♯)</option><option value="2">D / Bm (2♯)</option><option value="3">A / F♯m (3♯)</option><option value="4">E / C♯m (4♯)</option>
-                  <option value="-1">F / Dm (1♭)</option><option value="-2">Bb / Gm (2♭)</option><option value="-3">Eb / Cm (3♭)</option><option value="-4">Ab / Fm (4♭)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid-2-m">
-              <div>
-                <div style="font-size:11px; color:var(--geo-texto-sub); margin-bottom:2px;">Clave Pentagrama:</div>
-                <select id="selClaveCompasInspPc" class="select-m" style="min-height:30px; height:30px; padding:2px 6px; font-size:12px;" onchange="cambiarClaveCompasEdit(this.value)">
-                  <option value="1">𝄞 Clave de Sol</option>
-                  <option value="2">𝄢 Clave de Fa</option>
-                  <option value="3">𝄡 Clave de Do (Alto)</option>
-                  <option value="4">𝄡 Clave de Do (Tenor)</option>
-                </select>
-              </div>
-              <div>
-                <div style="font-size:11px; color:var(--geo-texto-sub); margin-bottom:2px;">Tempo en compás:</div>
-                <div style="display:flex; gap:3px; align-items:center;">
-                  <input type="number" id="inpTempoCompasInspPc" min="30" max="280" placeholder="BPM" style="width:100%; height:30px; background:var(--geo-input); color:var(--geo-texto-input); border:1px solid var(--geo-borde-btn); border-radius:5px; text-align:center; font-weight:800; font-size:12px;" />
-                  <button type="button" class="btn-mini-m tec-pill-btn" onclick="aplicarTempoEnCompasActualEdit(document.getElementById('inpTempoCompasInspPc').value)" title="Fijar BPM">✓</button>
-                  <button type="button" class="btn-mini-m tec-pill-btn" onclick="aplicarTempoEnCompasActualEdit(0)" title="Quitar BPM">✕</button>
-                </div>
-              </div>
-            </div>
-
-            <div style="display:flex; flex-wrap:wrap; gap:3px;">
-              <button type="button" class="btn-mini-m tec-pill-btn" onclick="alternarRepeticionCompasEdit('inicio')">|: Inicio</button>
-              <button type="button" class="btn-mini-m tec-pill-btn" onclick="alternarRepeticionCompasEdit('fin')">Fin :|</button>
-              <button type="button" id="btnCasilla1Pc" class="btn-mini-m tec-pill-btn" onclick="alternarCasillaRepeticionEdit(1)">1. Casilla</button>
-              <button type="button" id="btnCasilla2Pc" class="btn-mini-m tec-pill-btn" onclick="alternarCasillaRepeticionEdit(2)">2. Casilla</button>
-              <button type="button" id="btnDobleBarraPc" class="btn-mini-m tec-pill-btn" onclick="alternarDobleBarraCompasEdit()">|| Doble</button>
-              <button type="button" id="btnBarraPunteadaPc" class="btn-mini-m tec-pill-btn" onclick="alternarBarraPunteadaCompasEdit()">┊ Punteada</button>
-              <button type="button" id="btnFermataPc" class="btn-mini-m tec-pill-btn" onclick="alternarFermataBeatEdit()">𝄐 Fermata</button>
-              <button type="button" id="btnAnacrusaPc" class="btn-mini-m tec-pill-btn" onclick="alternarAnacrusaCompasEdit()">Pickup</button>
-              <button type="button" id="btnGraceNotePc" class="btn-mini-m tec-pill-btn" onclick="ciclarGraceNoteBeatEdit()" title="Nota de adorno (Grace Note)">♪ Grace</button>
-              <button type="button" id="btnVibWidePc" class="btn-mini-m tec-pill-btn" onclick="alternarVibratoAmplioNotaEdit()" title="Vibrato Amplio (Wide)">Vib Wide</button>
-            </div>
+          <div id="filaChipsInspectorPc" style="display:flex; flex-wrap:wrap; gap:4px; min-height:24px; align-items:center;">
+            <span style="font-size:12px; color:var(--geo-texto-sub);">Haz clic en una nota</span>
           </div>
 
-          <div class="inspector-sec-box">
-            <div class="inspector-sec-tit">
-              <span>🎸 Acordes, Texto y Obra</span>
-              <button type="button" class="btn-mini-m" style="min-height:22px !important; height:22px !important; padding:0 6px !important; font-size:11px; font-weight:800;" onclick="editarMetadatosObraAlphaTab()" title="Editar Título, Artista, Álbum y Copyright de la partitura">ℹ️ Info Obra</button>
-            </div>
-            <div style="display:flex; gap:4px;">
-              <select id="selAcordeBibliotecaPc" class="select-m" style="flex:1; min-height:30px; height:30px; padding:2px 6px; font-size:12px;" onchange="aplicarAcordeBibliotecaEnGolpe(this.value)">
-                <option value="">-- Elegir Acorde con Diagrama --</option>
-                <option value="C">C Mayor (x32010)</option><option value="D">D Mayor (xx0232)</option><option value="E">E Mayor (022100)</option>
-                <option value="F">F Mayor (133211)</option><option value="G">G Mayor (320003)</option><option value="A">A Mayor (x02220)</option>
-                <option value="Am">Am Menor (x02210)</option><option value="Em">Em Menor (022000)</option><option value="Dm">Dm Menor (xx0231)</option>
-                <option value="G7">G7 Dominante (320001)</option><option value="E5">E5 Power Chord (022xxx)</option><option value="A5">A5 Power Chord (x022xx)</option>
-              </select>
-            </div>
-            <div style="display:flex; gap:4px;">
-              <input type="text" id="inpTextoLibreGolpePc" class="input-m" placeholder="Texto / Indicación (ej. Distorsión, Clean)..." style="flex:1; min-height:30px; height:30px; padding:2px 7px; font-size:12px;" onchange="aplicarAcordeTextoBeatEdit(this.value)" />
-            </div>
-            <div class="grid-3-m">
-              <button type="button" class="btn-mini-m tec-pill-btn" onclick="copiarElementoTab('beat', false)">📄 Golpe</button>
-              <button type="button" class="btn-mini-m tec-pill-btn" onclick="copiarElementoTab('bar', false)">📄 Compás</button>
-              <button type="button" class="btn-mini-m tec-pill-btn" onclick="pegarElementoTab('bar')">📋 Pegar</button>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:5px; font-size:12px;">
+            <span id="lblInspectorValorPc" style="font-weight:700;">🔢 Traste / Nota:</span>
+            <div class="grupo-triple-fijo">
+              <button type="button" class="btn-mini-m btn-paso-2c" style="min-height:26px !important; height:26px !important;" onclick="ajustarTrasteNotaEdit(-1)">-1</button>
+              <input type="number" id="inpInspectorTrastePc" min="0" max="87" value="0" onchange="aplicarCambioTrasteDirecto(this.value)" style="width:44px; height:26px; border:none; border-left:1px solid var(--geo-borde-btn); border-right:1px solid var(--geo-borde-btn); background:var(--geo-input); color:var(--geo-texto-input); font-size:12px; font-weight:900; text-align:center; outline:none;" />
+              <button type="button" class="btn-mini-m btn-paso-2c" style="min-height:26px !important; height:26px !important;" onclick="ajustarTrasteNotaEdit(1)">+1</button>
             </div>
           </div>
         </div>
@@ -2377,7 +2376,7 @@
       <button type="button" id="btnFullscreenTab" class="btn-flotante-tab" onclick="alternarPantallaCompletaTabs()" title="Pantalla Completa">⛶</button>
     </div>
   </div>
-<!-- ========== FIN BLOQUE 18C | HTML - Panel Inspector Compás 100% AlphaTab y Cierre Tabs ========== -->
+<!-- ========== FIN BLOQUE 18 | HTML - Pestaña Tabs (Visor Principal y Panel Lateral Limpio) ========== -->
 
 <!-- ========== INICIO BLOQUE 19A | HTML - Modal Tabs: Dinámica y Velocity (1 - 127) ========== -->
   <!-- MODAL 1: CENTRO UNIFICADO DE DINÁMICA Y VELOCITY (GP5 ppp-fff + VELOCITY 1-127 + AUTO-DETECCIÓN DE TIEMPOS) -->
@@ -10207,6 +10206,7 @@
       elEstado.innerText = limpio ? `🏷️ "${limpio}" en compás ${idx + 1}` : `🗑️ Marcador borrado`;
     }
 // ========== FIN BLOQUE 50A | JS - Modo Noche Tabs, Marcadores, Tono y Transporte ==========
+
 // ========== INICIO BLOQUE 50B | JS - Modo Noche Tabs, Marcadores, Tono y Transporte ==========
     function actualizarBotonPlayTabUI() {
       const bPlay = document.getElementById("btnPlayTab");
@@ -10236,13 +10236,21 @@
 
     function alternarCountInTab() {
       tabCountInActivo = !tabCountInActivo;
-      document.getElementById("btnCountInTab").innerText = tabCountInActivo ? "⏳ 1-2-3-4: ON" : "⏳ 1-2-3-4: OFF";
+      const btn = document.getElementById("btnCountInTab");
+      if (btn) btn.innerText = tabCountInActivo ? "⏳ 1-2-3-4: ON" : "⏳ 1-2-3-4: OFF";
+      const lblM = document.getElementById("lblMenuWinCountIn");
+      if (lblM) lblM.innerText = `⏳ Cuenta Regresiva 1-2-3-4 (${tabCountInActivo ? "ON" : "OFF"})`;
+      elEstado.innerText = tabCountInActivo ? "⏳ Cuenta regresiva 1-2-3-4: ON" : "⏳ Cuenta regresiva 1-2-3-4: OFF";
     }
 
     function alternarMetroOficialTab() {
       tabMetroActivo = !tabMetroActivo;
       tabUltimoBeatMetro = -1;
-      document.getElementById("btnMetroTab").innerText = tabMetroActivo ? "🥁 Metro: ON" : "🥁 Metro: OFF";
+      const btn = document.getElementById("btnMetroTab");
+      if (btn) btn.innerText = tabMetroActivo ? "🥁 Metro: ON" : "🥁 Metro: OFF";
+      const lblM = document.getElementById("lblMenuWinMetro");
+      if (lblM) lblM.innerText = `🥁 Metrónomo Sincronizado (${tabMetroActivo ? "ON" : "OFF"})`;
+      elEstado.innerText = tabMetroActivo ? "🥁 Metrónomo sincronizado: ON" : "🥁 Metrónomo sincronizado: OFF";
     }
 
     let tabRafId = null;
@@ -10326,6 +10334,7 @@
       }
     }
 // ========== FIN BLOQUE 50B | JS - Modo Noche Tabs, Marcadores, Tono y Transporte ==========
+
 // ========== INICIO BLOQUE 50C | JS - Modo Noche Tabs, Marcadores, Tono y Transporte ==========
     function detenerTablatura() {
       if (tabTimerCountIn) { clearTimeout(tabTimerCountIn); tabTimerCountIn = null; }
@@ -13293,6 +13302,97 @@
       elEstado.innerText = "✅ Metadatos de la partitura actualizados";
     }
 // ========== FIN BLOQUE 55I | JS - Metadatos Obra, Claves Sol/Fa/Do, Grace Note y Barra Punteada ==========
+
+// ========== INICIO BLOQUE 55J | JS - Controlador de Menús Clásicos de Windows (Tabs) ==========
+    let menuWinTabAbiertoId = "";
+
+    function cerrarMenusWinTab() {
+      menuWinTabAbiertoId = "";
+      document.querySelectorAll(".win-menu-dropdown.abierto").forEach(d => d.classList.remove("abierto"));
+      document.querySelectorAll(".win-menu-btn.abierto").forEach(b => b.classList.remove("abierto"));
+    }
+
+    function alternarMenuWinTab(idMenu, btnEl) {
+      const yaEstaba = (menuWinTabAbiertoId === idMenu);
+      cerrarMenusWinTab();
+      if (yaEstaba) return;
+      const drop = document.getElementById(idMenu);
+      if (drop) {
+        drop.classList.add("abierto");
+        menuWinTabAbiertoId = idMenu;
+      }
+      if (btnEl) btnEl.classList.add("abierto");
+      const lblC = document.getElementById("lblMenuWinCountIn");
+      if (lblC) lblC.innerText = `⏳ Cuenta Regresiva 1-2-3-4 (${tabCountInActivo ? "ON" : "OFF"})`;
+      const lblM = document.getElementById("lblMenuWinMetro");
+      if (lblM) lblM.innerText = `🥁 Metrónomo Sincronizado (${tabMetroActivo ? "ON" : "OFF"})`;
+      const lblE = document.getElementById("lblMenuWinExpr");
+      if (lblE) lblE.innerText = `🎸 Expresiones Guitarra en Audio (${tabExpresionesGuitarraActivas ? "ON" : "OFF"})`;
+    }
+
+    function hoverMenuWinTab(idMenu, btnEl) {
+      if (!menuWinTabAbiertoId || menuWinTabAbiertoId === idMenu) return;
+      alternarMenuWinTab(idMenu, btnEl);
+    }
+
+    document.addEventListener("pointerdown", (e) => {
+      if (!menuWinTabAbiertoId) return;
+      if (e.target && e.target.closest("#winMenubarTabs")) return;
+      cerrarMenusWinTab();
+    });
+
+    function alternarPartituraDesdeMenuWin() {
+      const chk = document.getElementById("chkMostrarPartituraTab");
+      if (!chk) return;
+      chk.checked = !chk.checked;
+      alternarPartituraEnTabs(chk.checked);
+    }
+
+    function solicitarTempoCompasDesdeMenuWin() {
+      const val = prompt("Nuevo tempo (BPM) en el compás actual (30-280, o 0 para quitar):", "120");
+      if (val !== null) aplicarTempoEnCompasActualEdit(val);
+    }
+
+    function solicitarMetricaCompasDesdeMenuWin() {
+      const val = prompt("Escribe la métrica del compás (ej. 4/4, 3/4, 2/4, 6/8, 5/4, 7/8, 12/8):", "4/4");
+      if (val && val.includes("/")) cambiarMetricaCompasEdit(val.trim());
+    }
+
+    function solicitarArmaduraCompasDesdeMenuWin() {
+      const val = prompt("Armadura tonal (-7 a +7 sostenidos/bemoles; 0 = C/Am, 1 = G/Em, -1 = F/Dm):", "0");
+      if (val !== null) cambiarArmaduraCompasEdit(val);
+    }
+
+    function solicitarClaveCompasDesdeMenuWin() {
+      const val = prompt("Clave del pentagrama (1 = Sol, 2 = Fa, 3 = Do Alto, 4 = Do Tenor):", "1");
+      if (val !== null) cambiarClaveCompasEdit(val);
+    }
+
+    function solicitarAcordeDiagramaDesdeMenuWin() {
+      const disp = Object.keys(BIBLIOTECA_DIAGRAMAS_ACORDES || {}).join(", ");
+      const val = prompt(`Escribe el acorde para insertar diagrama (${disp}):`, "C");
+      if (val) aplicarAcordeBibliotecaEnGolpe(val.trim());
+    }
+
+    function solicitarTextoCompasDesdeMenuWin() {
+      const beat = obtenerBeatActualEditor();
+      const val = prompt("Texto o indicación encima del golpe (ej. Distorsión, Clean, Intro):", (beat && beat.text) || "");
+      if (val !== null) aplicarAcordeTextoBeatEdit(val);
+    }
+
+    function solicitarNuevaPistaDesdeMenuWin() {
+      const val = prompt("Tipo de pista (bateria, guitarra_acustica, guitarra_limpia, guitarra_overdrive, guitarra_distorsion, bajo, piano):", "guitarra_distorsion");
+      if (!val) return;
+      const selModal = document.getElementById("selInstrumentoNuevaPistaEdit");
+      if (selModal) selModal.value = val.trim();
+      agregarNuevaPistaScoreEdit();
+    }
+
+    function solicitarSyncMsDesdeMenuWin() {
+      const val = prompt(`Sincronización audio/visual en milisegundos (-150 a +150 ms, actual: ${tabLatenciaSyncMs} ms):`, String(tabLatenciaSyncMs));
+      if (val !== null) ajustarLatenciaSyncTab(val);
+    }
+// ========== FIN BLOQUE 55J | JS - Controlador de Menús Clásicos de Windows (Tabs) ==========
 
 // ========== INICIO BLOQUE 56A | JS - Exportador MIDI Multipista, MusicXML y Ajustes AlphaTab ==========
     function abrirModalExportarTab() {
