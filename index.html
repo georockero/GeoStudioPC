@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.29.V10-PC";
+    window.APP_BUILD_ID = "2026.12.29.V11-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1295,6 +1295,8 @@
       background: #ffffff !important;
       color: #111827 !important;
       padding: 10px;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .at-cursor-bar { background: rgba(56, 189, 248, 0.12); z-index: 4 !important; pointer-events: none; }
     .at-cursor-beat { background: rgba(37, 99, 235, 0.35); width: 2px; z-index: 5 !important; pointer-events: none; }
@@ -2277,7 +2279,7 @@
         </div>
 <!-- ========== FIN BLOQUE 17C | HTML - Pestaña Tabs (Menú Clásico Windows: Compás) ========== -->
 
-<!-- ========== INICIO BLOQUE 17D | HTML - Pestaña Tabs (Menús Pista/Ensayo y Barra 3 Paneles + Play/Stop/BPM/Compás) ========== -->
+<!-- ========== INICIO BLOQUE 17D | HTML - Pestaña Tabs (Menús Pista/Ensayo y Barra 3 Paneles + Play/Stop/BPM/Deshacer/Rehacer) ========== -->
         <!-- MENÚ 6: PISTA -->
         <div class="win-menu-wrap">
           <button type="button" class="win-menu-btn" onclick="alternarMenuWinTab('menuWinPista', this)" onmouseenter="hoverMenuWinTab('menuWinPista', this)">Pista</button>
@@ -2312,7 +2314,7 @@
       <!-- DESPLEGABLE FLOTANTE ARCHIVOS RECIENTES -->
       <div id="panelRecientesTab" class="panel-flotante-tab-drop"></div>
 
-      <!-- BARRA SUPERIOR: SELECTOR DE 3 PANELES GP8 + PLAY + STOP + BPM EDITABLE + LLENADO DE COMPÁS -->
+      <!-- BARRA SUPERIOR: SELECTOR DE 3 PANELES GP8 + PLAY + STOP + BPM + DESHACER/REHACER + LLENADO DE COMPÁS -->
       <div class="tabs-quickbar-pc" id="tabsQuickBar">
         <div class="tabs-grupo-inline" title="Mostrar u ocultar paneles">
           <button type="button" id="btnTogglePanelIzqGp8" class="btn-mini-m btn-ico-real gp8-panel-toggle activo" onclick="alternarPanelLateralGp8('izq')" title="Panel Izquierdo (Paletas de Edición)">◧</button>
@@ -2330,12 +2332,17 @@
           <span style="font-size:11px; font-weight:800; padding:0 4px;">BPM</span>
         </div>
 
+        <div class="tabs-grupo-inline" title="Deshacer y Rehacer cambios">
+          <button type="button" id="btnDeshacerBarraTab" class="btn-mini-m btn-ico-real" onclick="deshacerCambioEditorTab()" disabled title="Deshacer (Ctrl+Z)">↩</button>
+          <button type="button" id="btnRehacerBarraTab" class="btn-mini-m btn-ico-real" onclick="rehacerCambioEditorTab()" disabled title="Rehacer (Ctrl+Y)">↪</button>
+        </div>
+
         <div id="badgeLlenadoCompasTab" class="tabs-grupo-inline" style="padding:0 9px; font-size:12px; font-weight:900; font-variant-numeric:tabular-nums;" title="Tiempo acumulado en el compás actual (Ámbar: incompleto · Verde: exacto · Rojo: excedido)">
           C1 · 0.0 / 4.0
         </div>
       </div>
     </div>
-<!-- ========== FIN BLOQUE 17D | HTML - Pestaña Tabs (Menús Pista/Ensayo y Barra 3 Paneles + Play/Stop/BPM/Compás) ========== -->
+<!-- ========== FIN BLOQUE 17D | HTML - Pestaña Tabs (Menús Pista/Ensayo y Barra 3 Paneles + Play/Stop/BPM/Deshacer/Rehacer) ========== -->
 
 <!-- ========== INICIO BLOQUE 18A | HTML - Pestaña Tabs (Panel Izquierdo: Duración con Semifusa + Split Tresillo y Dinámica) ========== -->
     <div class="tabs-workspace-pc">
@@ -11771,51 +11778,83 @@
     }
 // ========== FIN BLOQUE 53A | JS - Editor de Notas, Navegación GP5 con Tresillos y Batería ==========
 
-// ========== INICIO BLOQUE 53B | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
-    function guardarSnapshotDeshacerEdit() {
-      if (!alphaTabApi || !alphaTabApi.score) return;
-      try {
-        const snap = pistasTabActuales.map(tr => ({
-          staves: (tr.staves || new Array()).map(stf => ({
-            bars: (stf.bars || new Array()).map(bar => ({
-              beats: ((bar.voices && bar.voices[0] && bar.voices[0].beats) || new Array()).map(b => ({
-                duration: b.duration, dots: b.dots || 0, isRest: Boolean(b.isRest),
-                pickStroke: b.pickStroke || 0, tupletNumerator: b.tupletNumerator || 0,
-                tupletDenominator: b.tupletDenominator || 0, text: b.text || "",
-                lyrics: Array.isArray(b.lyrics) ? b.lyrics.slice() : null,
-                notes: clonarNotasDeBeat(b)
-              }))
-            }))
-          }))
-        }));
-        tabHistorialDeshacerEdit.push({ tracks: snap, barIdx: tabCompasSeleccionadoIdx });
-        if (tabHistorialDeshacerEdit.length > 12) tabHistorialDeshacerEdit.shift();
-      } catch (e) {}
+// ========== INICIO BLOQUE 53B | JS - Historial Completo Deshacer / Rehacer y Dinámica de Golpe ==========
+    let tabHistorialRehacerEdit = new Array();
+
+    function actualizarBotonesDeshacerRehacerUI() {
+      const bUndo = document.getElementById("btnDeshacerBarraTab");
+      const bRedo = document.getElementById("btnRehacerBarraTab");
+      if (bUndo) bUndo.disabled = (tabHistorialDeshacerEdit.length === 0);
+      if (bRedo) bRedo.disabled = (tabHistorialRehacerEdit.length === 0);
     }
 
-    function deshacerCambioEditorTab() {
-      if (!tabHistorialDeshacerEdit.length || !alphaTabApi || !alphaTabApi.score) {
-        elEstado.innerText = "ℹ️ No hay cambios para deshacer";
-        return;
+    function capturarEstadoCompletoScoreEdit() {
+      if (!alphaTabApi || !alphaTabApi.score) return null;
+      const sc = alphaTabApi.score;
+      const mBarsSnap = (sc.masterBars || new Array()).map(mb => ({
+        num: mb.timeSignatureNumerator || 4,
+        den: mb.timeSignatureDenominator || 4,
+        key: mb.keySignature || 0,
+        repStart: Boolean(mb.isRepeatStart),
+        repCount: mb.repeatCount || 0
+      }));
+      const tracksSnap = pistasTabActuales.map(tr => ({
+        staves: (tr.staves || new Array()).map(stf => ({
+          bars: (stf.bars || new Array()).map(bar => ({
+            beats: ((bar.voices && bar.voices[0] && bar.voices[0].beats) || new Array()).map(b => ({
+              duration: b.duration, dots: b.dots || 0, isRest: Boolean(b.isRest),
+              pickStroke: b.pickStroke || 0, tupletNumerator: b.tupletNumerator || 0,
+              tupletDenominator: b.tupletDenominator || 0, text: b.text || "",
+              lyrics: Array.isArray(b.lyrics) ? b.lyrics.slice() : null,
+              notes: clonarNotasDeBeat(b)
+            }))
+          }))
+        }))
+      }));
+      return {
+        masterBars: mBarsSnap, tracks: tracksSnap,
+        barIdx: tabCompasSeleccionadoIdx, cuerda: tabCuerdaActivaEdit, pistaIdx: pistaVisibleTabIdx
+      };
+    }
+
+    function restaurarEstadoCompletoScoreEdit(snap) {
+      if (!snap || !alphaTabApi || !alphaTabApi.score || !window.alphaTab) return;
+      const sc = alphaTabApi.score;
+      while (sc.masterBars.length > snap.masterBars.length) sc.masterBars.pop();
+      while (sc.masterBars.length < snap.masterBars.length) {
+        const mbN = new window.alphaTab.model.MasterBar();
+        sc.addMasterBar(mbN);
       }
-      const prev = tabHistorialDeshacerEdit.pop();
-      prev.tracks.forEach((trData, tIdx) => {
+      snap.masterBars.forEach((mInfo, i) => {
+        const mb = sc.masterBars[i];
+        mb.index = i;
+        mb.timeSignatureNumerator = mInfo.num;
+        mb.timeSignatureDenominator = mInfo.den;
+        mb.keySignature = mInfo.key;
+        mb.isRepeatStart = mInfo.repStart;
+        mb.repeatCount = mInfo.repCount;
+      });
+
+      snap.tracks.forEach((trData, tIdx) => {
         const tr = pistasTabActuales[tIdx];
         if (!tr) return;
         trData.staves.forEach((stfData, sIdx) => {
           const stf = tr.staves[sIdx];
           if (!stf) return;
+          while (stf.bars.length > stfData.bars.length) stf.bars.pop();
+          while (stf.bars.length < stfData.bars.length) {
+            const bN = new window.alphaTab.model.Bar();
+            bN.addVoice(new window.alphaTab.model.Voice());
+            stf.addBar(bN);
+          }
           stfData.bars.forEach((bData, bIdx) => {
             const bar = stf.bars[bIdx];
-            const voice = bar && bar.voices && bar.voices[0];
-            if (!voice) return;
+            bar.index = bIdx;
+            const voice = bar.voices[0] || new window.alphaTab.model.Voice();
             voice.beats = new Array();
             bData.beats.forEach(bd => {
               const nb = new window.alphaTab.model.Beat();
-              nb.duration = bd.duration;
-              nb.dots = bd.dots;
-              nb.isRest = bd.isRest;
-              nb.pickStroke = bd.pickStroke;
+              nb.duration = bd.duration; nb.dots = bd.dots; nb.isRest = bd.isRest; nb.pickStroke = bd.pickStroke;
               if (bd.tupletNumerator) { nb.tupletNumerator = bd.tupletNumerator; nb.tupletDenominator = bd.tupletDenominator; }
               if (bd.text) nb.text = bd.text;
               if (bd.lyrics) nb.lyrics = bd.lyrics.slice();
@@ -11825,24 +11864,50 @@
           });
         });
       });
-      tabCompasSeleccionadoIdx = Math.min(prev.barIdx, (alphaTabApi.score.masterBars || new Array()).length - 1);
+
+      tabCompasSeleccionadoIdx = Math.max(0, Math.min(sc.masterBars.length - 1, snap.barIdx || 0));
+      tabCuerdaActivaEdit = snap.cuerda || 6;
       tabBeatSeleccionadoRef = null;
       tabNotaSeleccionadaRef = null;
+      if (typeof inicializarSelectoresCompasesTab === "function") inicializarSelectoresCompasesTab(sc.masterBars.length);
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
-      elEstado.innerText = "↩ Cambio deshecho";
+      if (typeof renderizarMezcladorPistasTab === "function") renderizarMezcladorPistasTab();
+      actualizarBotonesDeshacerRehacerUI();
+    }
+
+    function guardarSnapshotDeshacerEdit() {
+      try {
+        const snap = capturarEstadoCompletoScoreEdit();
+        if (!snap) return;
+        tabHistorialDeshacerEdit.push(snap);
+        if (tabHistorialDeshacerEdit.length > 25) tabHistorialDeshacerEdit.shift();
+        tabHistorialRehacerEdit = new Array();
+        actualizarBotonesDeshacerRehacerUI();
+      } catch (e) {}
+    }
+
+    function deshacerCambioEditorTab() {
+      if (!tabHistorialDeshacerEdit.length || !alphaTabApi || !alphaTabApi.score) return;
+      const actualSnap = capturarEstadoCompletoScoreEdit();
+      if (actualSnap) tabHistorialRehacerEdit.push(actualSnap);
+      const prev = tabHistorialDeshacerEdit.pop();
+      restaurarEstadoCompletoScoreEdit(prev);
+    }
+
+    function rehacerCambioEditorTab() {
+      if (!tabHistorialRehacerEdit.length || !alphaTabApi || !alphaTabApi.score) return;
+      const actualSnap = capturarEstadoCompletoScoreEdit();
+      if (actualSnap) tabHistorialDeshacerEdit.push(actualSnap);
+      const sig = tabHistorialRehacerEdit.pop();
+      restaurarEstadoCompletoScoreEdit(sig);
     }
 
     function obtenerSimboloDinamicaLocal(vel) {
       const v = Number(vel) || 95;
-      if (v <= 23) return "ppp";
-      if (v <= 39) return "pp";
-      if (v <= 55) return "p";
-      if (v <= 71) return "mp";
-      if (v <= 87) return "mf";
-      if (v <= 103) return "f";
-      if (v <= 119) return "ff";
-      return "fff";
+      if (v <= 23) return "ppp"; if (v <= 39) return "pp"; if (v <= 55) return "p";
+      if (v <= 71) return "mp"; if (v <= 87) return "mf"; if (v <= 103) return "f";
+      if (v <= 119) return "ff"; return "fff";
     }
 
     function obtenerVelocityActualBeatEdit(beat) {
@@ -11870,16 +11935,14 @@
       beat.notes.forEach(n => { n._velGeoMidi = vAct; });
       sincronizarUIEditorTab();
       if (alphaTabApi && alphaTabApi.score) compilarEventosDesdeScore(alphaTabApi.score);
-      elEstado.innerText = `🎚️ Todas las notas del golpe igualadas a ${vAct}`;
     }
 
     function ajustarVelocityBeatEditDelta(delta) {
       const beat = obtenerBeatActualEditor();
       if (!beat) return;
-      const actual = obtenerVelocityActualBeatEdit(beat);
-      aplicarVelocityDirectaBeatEdit(actual + delta);
+      aplicarVelocityDirectaBeatEdit(obtenerVelocityActualBeatEdit(beat) + delta);
     }
-// ========== FIN BLOQUE 53B | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
+// ========== FIN BLOQUE 53B | JS - Historial Completo Deshacer / Rehacer y Dinámica de Golpe ==========
 
 // ========== INICIO BLOQUE 53C | JS - Pestañas del Inspector y Chips de Notas (Sin Salto de Cuerda) ==========
     function cambiarSubtabInspectorPc(sub) {
@@ -12980,65 +13043,80 @@
     }
 // ========== FIN BLOQUE 55D | JS - Importador MIDI (.mid), Portapapeles y Exportador Multipista ==========
 
-// ========== INICIO BLOQUE 55E | JS - Técnicas Avanzadas AlphaTab y Cursor Inmóvil al Editar ==========
-    function pegarElementoTab(tipo) {
-      if (!alphaTabApi || !alphaTabApi.score) return;
-      const tr = pistasTabActuales[pistaVisibleTabIdx];
-      const stf = tr && tr.staves && tr.staves[0];
-      const bar = stf && stf.bars && stf.bars[tabCompasSeleccionadoIdx];
-      if (!bar) return;
+// ========== INICIO BLOQUE 55E | JS - Técnicas Avanzadas AlphaTab, Unión de Barras Abajo y Cursor Inmóvil ==========
+    function aplicarAgrupacionBarrasRitmoScore(score) {
+      if (!score || !window.alphaTab?.model?.BeatBeamingMode) return;
+      const BMode = window.alphaTab.model.BeatBeamingMode;
+      (score.masterBars || []).forEach(mb => { mb.beamingRules = null; });
+      (score.tracks || []).forEach(tr => {
+        (tr.staves || []).forEach(stf => {
+          (stf.bars || []).forEach((bar, bIdx) => {
+            const den = score.masterBars[bIdx]?.timeSignatureDenominator || 4;
+            const ticksPulso = (4 / den) * 960;
+            (bar.voices || []).forEach(voice => {
+              const beats = voice.beats || [];
+              let tickAcum = 0;
+              for (let i = 0; i < beats.length; i++) {
+                const b = beats[i], d = Math.abs(Number(b.duration) || 4);
+                const ticksB = calcularTicksDeBeatSinPlayback(b);
+                const sig = beats[i + 1], dSig = sig ? Math.abs(Number(sig.duration) || 4) : 0;
+                const pIni = Math.floor((tickAcum + 2) / ticksPulso);
+                const pFin = Math.floor((tickAcum + ticksB - 2) / ticksPulso);
+                const mismo = sig && (pIni === pFin) && (Math.floor((tickAcum + ticksB + 2) / ticksPulso) === pIni);
+                if (d >= 8 && !b.isRest && sig && dSig >= 8 && !sig.isRest && mismo) b.beamingMode = BMode.ForceMergeWithNext;
+                else if (d >= 8) b.beamingMode = BMode.ForceSplitToNext;
+                else b.beamingMode = BMode.Auto;
+                tickAcum += ticksB;
+              }
+            });
+          });
+        });
+      });
+    }
 
+    function pegarElementoTab(tipo) {
+      if (!alphaTabApi?.score) return;
+      const bar = pistasTabActuales[pistaVisibleTabIdx]?.staves?.[0]?.bars?.[tabCompasSeleccionadoIdx];
+      if (!bar) return;
       if (tipo === "beat" && tabClipboardBeat) {
         const beat = obtenerBeatActualEditor();
         if (!beat) return;
         guardarSnapshotDeshacerEdit();
-        beat.duration = tabClipboardBeat.duration;
-        beat.dots = tabClipboardBeat.dots;
-        beat.pickStroke = tabClipboardBeat.pickStroke;
+        beat.duration = tabClipboardBeat.duration; beat.dots = tabClipboardBeat.dots; beat.pickStroke = tabClipboardBeat.pickStroke;
         aplicarNotasClonadasABeat(beat, tabClipboardBeat.notes);
         tabNotaSeleccionadaRef = (beat.notes && beat.notes[0]) || null;
-        sincronizarUIEditorTab();
-        refrezcarEdicionTab();
-        elEstado.innerText = "📋 Golpe pegado";
+        sincronizarUIEditorTab(); refrezcarEdicionTab();
       } else if (tipo === "bar" && tabClipboardBar) {
-        const voice = bar.voices && bar.voices[0];
+        const voice = bar.voices?.[0];
         if (!voice) return;
         guardarSnapshotDeshacerEdit();
         voice.beats = new Array();
         tabClipboardBar.forEach(bd => {
           const nb = new window.alphaTab.model.Beat();
-          nb.duration = bd.duration;
-          nb.dots = bd.dots;
-          nb.pickStroke = bd.pickStroke;
+          nb.duration = bd.duration; nb.dots = bd.dots; nb.pickStroke = bd.pickStroke;
           aplicarNotasClonadasABeat(nb, bd.notes);
           voice.addBeat(nb);
         });
-        tabBeatSeleccionadoRef = null;
-        tabNotaSeleccionadaRef = null;
-        sincronizarUIEditorTab();
-        refrezcarEdicionTab();
-        elEstado.innerText = "📋 Compás pegado";
+        tabBeatSeleccionadoRef = null; tabNotaSeleccionadaRef = null;
+        sincronizarUIEditorTab(); refrezcarEdicionTab();
       }
     }
 
     function refrezcarEdicionTab() {
-      if (!alphaTabApi || !alphaTabApi.score) return;
+      if (!alphaTabApi?.score) return;
+      aplicarAgrupacionBarrasRitmoScore(alphaTabApi.score);
       if (typeof alphaTabApi.score.finish === "function") {
         try { alphaTabApi.score.finish(alphaTabApi.settings); } catch (e) {}
       }
       compilarEventosDesdeScore(alphaTabApi.score);
-      if (pistasTabActuales.length && pistasTabActuales[pistaVisibleTabIdx]) {
-        alphaTabApi.renderTracks([pistasTabActuales[pistaVisibleTabIdx]]);
-      } else {
-        alphaTabApi.render();
-      }
+      if (pistasTabActuales.length && pistasTabActuales[pistaVisibleTabIdx]) alphaTabApi.renderTracks([pistasTabActuales[pistaVisibleTabIdx]]);
+      else alphaTabApi.render();
       if (typeof renderizarDiapasonTrackTab === "function") renderizarDiapasonTrackTab();
       const beatAct = obtenerBeatActualEditor();
       const comp = tabMapaCompases.find(c => c.barIdx === tabCompasSeleccionadoIdx);
       if (comp && beatAct) {
         const relTicks = Math.max(0, Math.min(comp.ticksCompas - 1, obtenerTickInicioBeatEnCompas(beatAct)));
-        const ratioBeat = comp.ticksCompas > 0 ? (relTicks / comp.ticksCompas) : 0;
-        const tExacto = comp.tIni + ratioBeat * (comp.tFin - comp.tIni);
+        const tExacto = comp.tIni + (comp.ticksCompas > 0 ? (relTicks / comp.ticksCompas) : 0) * (comp.tFin - comp.tIni);
         requestAnimationFrame(() => saltarATiempoEnTablatura(tExacto, beatAct));
       }
     }
@@ -13047,22 +13125,16 @@
       if (!tabNotaSeleccionadaRef) return;
       const tr = pistasTabActuales[pistaVisibleTabIdx];
       const esBat = Boolean(tr && (tr._esBateriaGeo || tr.isPercussion));
-      const minVal = esBat ? 27 : 0;
-      const maxVal = esBat ? 87 : 24;
-      const nuevo = Math.max(minVal, Math.min(maxVal, Math.round(Number(valorCrudo) || minVal)));
-
+      const nuevo = Math.max(esBat ? 27 : 0, Math.min(esBat ? 87 : 24, Math.round(Number(valorCrudo) || (esBat ? 27 : 0))));
       guardarSnapshotDeshacerEdit();
       tabNotaSeleccionadaRef.fret = nuevo;
       if (esBat) {
         tabNotaSeleccionadaRef._midiGeoPerc = nuevo;
         const beat = obtenerBeatActualEditor();
         const ocupadas = new Set(((beat && beat.notes) || []).filter(x => x !== tabNotaSeleccionadaRef).map(x => Number(x.string) || 1));
-        tabNotaSeleccionadaRef.string = (typeof buscarCuerdaAdyacenteLibreBateria === "function")
-          ? buscarCuerdaAdyacenteLibreBateria(obtenerCuerdaTablaturaBateria(nuevo), ocupadas)
-          : obtenerCuerdaTablaturaBateria(nuevo);
+        tabNotaSeleccionadaRef.string = buscarCuerdaAdyacenteLibreBateria(obtenerCuerdaTablaturaBateria(nuevo), ocupadas);
       }
-      sincronizarUIEditorTab();
-      refrezcarEdicionTab();
+      sincronizarUIEditorTab(); refrezcarEdicionTab();
     }
 
     function ajustarTrasteNotaEdit(delta) {
@@ -13073,9 +13145,7 @@
       aplicarValorNumericoANotaEncuadrada(actual + delta);
     }
 
-    function aplicarCambioTrasteDirecto(val) {
-      aplicarValorNumericoANotaEncuadrada(val);
-    }
+    function aplicarCambioTrasteDirecto(val) { aplicarValorNumericoANotaEncuadrada(val); }
 
     function cambiarDuracionBeatEdit(val) {
       const nuevaDur = Number(val) || 4;
@@ -13084,8 +13154,7 @@
       if (!beat) return;
       guardarSnapshotDeshacerEdit();
       beat.duration = nuevaDur;
-      sincronizarUIEditorTab();
-      refrezcarEdicionTab();
+      sincronizarUIEditorTab(); refrezcarEdicionTab();
     }
 
     function alternarSilencioBeatEdit() {
@@ -13093,24 +13162,14 @@
       if (!beat) return;
       guardarSnapshotDeshacerEdit();
       beat.isRest = !beat.isRest;
-      if (beat.isRest) {
-        beat.notes = new Array();
-        tabNotaSeleccionadaRef = null;
-      }
-      sincronizarUIEditorTab();
-      refrezcarEdicionTab();
+      if (beat.isRest) { beat.notes = new Array(); tabNotaSeleccionadaRef = null; }
+      sincronizarUIEditorTab(); refrezcarEdicionTab();
     }
 
     function alternarTecnicaNotaEdit(tec) {
-      const beat = obtenerBeatActualEditor();
-      const n = tabNotaSeleccionadaRef;
-      if (["pm", "vibrato", "letring", "staccato", "ghost", "dead"].includes(tec)) {
-        tabHerramientasEnganchadas[tec] = !tabHerramientasEnganchadas[tec];
-      }
-      if (!n && tec !== "fadein" && tec !== "tap") {
-        sincronizarUIEditorTab();
-        return;
-      }
+      const beat = obtenerBeatActualEditor(), n = tabNotaSeleccionadaRef;
+      if (["pm", "vibrato", "letring", "staccato", "ghost", "dead"].includes(tec)) tabHerramientasEnganchadas[tec] = !tabHerramientasEnganchadas[tec];
+      if (!n && tec !== "fadein" && tec !== "tap") { sincronizarUIEditorTab(); return; }
       guardarSnapshotDeshacerEdit();
       if (tec === "pm") n.isPalmMute = tabHerramientasEnganchadas.pm;
       else if (tec === "ghost") n.isGhost = tabHerramientasEnganchadas.ghost;
@@ -13125,67 +13184,19 @@
       else if (tec === "ho") n.isHammerPullOrigin = !n.isHammerPullOrigin;
       else if (tec === "fadein" && beat) beat.fadeIn = !beat.fadeIn;
       else if (tec === "tap" && beat) beat.tap = !beat.tap;
-      sincronizarUIEditorTab();
-      refrezcarEdicionTab();
-    }
-
-    function ciclarSlapPopNotaEdit() {
-      if (!tabNotaSeleccionadaRef) return;
-      guardarSnapshotDeshacerEdit();
-      tabNotaSeleccionadaRef.slapPop = ((Number(tabNotaSeleccionadaRef.slapPop) || 0) + 1) % 3;
       sincronizarUIEditorTab(); refrezcarEdicionTab();
     }
 
-    function ciclarTremoloPickingEdit() {
-      const beat = obtenerBeatActualEditor();
-      if (!beat) return;
-      guardarSnapshotDeshacerEdit();
-      const seq = new Array(0, 8, 16, 32);
-      beat.tremoloSpeed = seq[(seq.indexOf(Number(beat.tremoloSpeed) || 0) + 1) % seq.length];
-      sincronizarUIEditorTab(); refrezcarEdicionTab();
-    }
+    function ciclarSlapPopNotaEdit() { if (!tabNotaSeleccionadaRef) return; guardarSnapshotDeshacerEdit(); tabNotaSeleccionadaRef.slapPop = ((Number(tabNotaSeleccionadaRef.slapPop) || 0) + 1) % 3; sincronizarUIEditorTab(); refrezcarEdicionTab(); }
+    function ciclarTremoloPickingEdit() { const b = obtenerBeatActualEditor(); if (!b) return; guardarSnapshotDeshacerEdit(); const s = new Array(0, 8, 16, 32); b.tremoloSpeed = s[(s.indexOf(Number(b.tremoloSpeed) || 0) + 1) % s.length]; sincronizarUIEditorTab(); refrezcarEdicionTab(); }
+    function ciclarArmonicoNotaEdit() { if (!tabNotaSeleccionadaRef) return; guardarSnapshotDeshacerEdit(); tabNotaSeleccionadaRef.harmonicType = ((Number(tabNotaSeleccionadaRef.harmonicType) || 0) + 1) % 6; sincronizarUIEditorTab(); refrezcarEdicionTab(); }
+    function ciclarSlideNotaEdit() { if (!tabNotaSeleccionadaRef) return; guardarSnapshotDeshacerEdit(); tabNotaSeleccionadaRef.slideOutType = ((Number(tabNotaSeleccionadaRef.slideOutType) || 0) + 1) % 5; sincronizarUIEditorTab(); refrezcarEdicionTab(); }
+    function ciclarRasgueoBeatEdit() { const b = obtenerBeatActualEditor(); if (!b) return; guardarSnapshotDeshacerEdit(); b.brushType = ((Number(b.brushType) || 0) + 1) % 5; if (b.brushType > 0 && !b.brushDuration) b.brushDuration = 30; sincronizarUIEditorTab(); refrezcarEdicionTab(); }
+    function ciclarPickstrokeBeatEdit() { const b = obtenerBeatActualEditor(); if (!b) return; guardarSnapshotDeshacerEdit(); b.pickStroke = ((Number(b.pickStroke) || 0) + 1) % 3; sincronizarUIEditorTab(); refrezcarEdicionTab(); }
+    function ciclarDedoManoIzqEdit() { if (!tabNotaSeleccionadaRef) return; guardarSnapshotDeshacerEdit(); const c = Number(tabNotaSeleccionadaRef.leftHandFinger); tabNotaSeleccionadaRef.leftHandFinger = (isNaN(c) || c < 0 || c >= 4) ? 0 : c + 1; sincronizarUIEditorTab(); refrezcarEdicionTab(); }
+// ========== FIN BLOQUE 55E | JS - Técnicas Avanzadas AlphaTab, Unión de Barras Abajo y Cursor Inmóvil ==========
 
-    function ciclarArmonicoNotaEdit() {
-      if (!tabNotaSeleccionadaRef) return;
-      guardarSnapshotDeshacerEdit();
-      tabNotaSeleccionadaRef.harmonicType = ((Number(tabNotaSeleccionadaRef.harmonicType) || 0) + 1) % 6;
-      sincronizarUIEditorTab(); refrezcarEdicionTab();
-    }
-
-    function ciclarSlideNotaEdit() {
-      if (!tabNotaSeleccionadaRef) return;
-      guardarSnapshotDeshacerEdit();
-      tabNotaSeleccionadaRef.slideOutType = ((Number(tabNotaSeleccionadaRef.slideOutType) || 0) + 1) % 5;
-      sincronizarUIEditorTab(); refrezcarEdicionTab();
-    }
-
-    function ciclarRasgueoBeatEdit() {
-      const beat = obtenerBeatActualEditor();
-      if (!beat) return;
-      guardarSnapshotDeshacerEdit();
-      beat.brushType = ((Number(beat.brushType) || 0) + 1) % 5;
-      if (beat.brushType > 0 && !beat.brushDuration) beat.brushDuration = 30;
-      sincronizarUIEditorTab(); refrezcarEdicionTab();
-    }
-
-    function ciclarPickstrokeBeatEdit() {
-      const beat = obtenerBeatActualEditor();
-      if (!beat) return;
-      guardarSnapshotDeshacerEdit();
-      beat.pickStroke = ((Number(beat.pickStroke) || 0) + 1) % 3;
-      sincronizarUIEditorTab(); refrezcarEdicionTab();
-    }
-
-    function ciclarDedoManoIzqEdit() {
-      if (!tabNotaSeleccionadaRef) return;
-      guardarSnapshotDeshacerEdit();
-      const cur = Number(tabNotaSeleccionadaRef.leftHandFinger);
-      tabNotaSeleccionadaRef.leftHandFinger = (isNaN(cur) || cur < 0 || cur >= 4) ? 0 : cur + 1;
-      sincronizarUIEditorTab(); refrezcarEdicionTab();
-    }
-// ========== FIN BLOQUE 55E | JS - Técnicas Avanzadas AlphaTab y Cursor Inmóvil al Editar ==========
-
-// ========== INICIO BLOQUE 55F | JS - Teclado GP5 (Direccionales Solo Tablatura, Silencios y Herramientas) ==========
+// ========== INICIO BLOQUE 55F | JS - Teclado GP5 (Direccionales Solo Tablatura, Silencios, Ctrl+Z/Y y Herramientas) ==========
     function aplicarHerramientasEnganchadasANota(notaObj, beat) {
       if (!notaObj || !beat) return;
       if (tabHerramientasEnganchadas.duracion) beat.duration = tabHerramientasEnganchadas.duracion;
@@ -13260,7 +13271,8 @@
           document.querySelectorAll(".modal-tab-overlay").forEach(m => { m.style.display = "none"; });
           return;
         }
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); deshacerCambioEditorTab(); renderizarMezcladorPistasTab(); return; }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); deshacerCambioEditorTab(); return; }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); rehacerCambioEditorTab(); return; }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c") { e.preventDefault(); tabCompasesSeleccionadosSet.size > 1 ? copiarCompasesSeleccionadosTab(false, false) : copiarElementoTab("beat", false); return; }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "x") { e.preventDefault(); tabCompasesSeleccionadosSet.size > 1 ? copiarCompasesSeleccionadosTab(false, true) : copiarElementoTab("beat", true); return; }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "v") { e.preventDefault(); (tabClipboardCompasesMulti && tabCompasesSeleccionadosSet.size > 0) ? pegarCompasesSeleccionadosTab() : pegarElementoTab("beat"); return; }
@@ -13343,7 +13355,7 @@
         }
       });
     })();
-// ========== FIN BLOQUE 55F | JS - Teclado GP5 (Direccionales Solo Tablatura, Silencios y Herramientas) ==========
+// ========== FIN BLOQUE 55F | JS - Teclado GP5 (Direccionales Solo Tablatura, Silencios, Ctrl+Z/Y y Herramientas) ==========
 
 // ========== INICIO BLOQUE 55G | JS - Estructura Avanzada Compases, Casillas y Diagramas Acordes ==========
     function cambiarMetricaCompasEdit(str) {
@@ -14020,7 +14032,7 @@
     };
 // ========== FIN BLOQUE 55L | JS - Sincronización Visual en Vivo (Semifusa, Split Puntillo/Tresillo Enganchados y BPM) ==========
 
-// ========== INICIO BLOQUE 55M | JS - Edición en Lote sobre Selección Azul e Indicador Llenado Compás ==========
+// ========== INICIO BLOQUE 55M | JS - Edición en Lote sobre Selección Azul e Indicador Llenado Compás Exacto ==========
     function obtenerBeatsObjetivoEdicionLote() {
       if (typeof tabBeatsSeleccionadosHojaSet !== "undefined" && tabBeatsSeleccionadosHojaSet && tabBeatsSeleccionadosHojaSet.size > 0) {
         return Array.from(tabBeatsSeleccionadosHojaSet);
@@ -14042,11 +14054,13 @@
       let ticksAcum = 0;
       beats.forEach(b => {
         if (beats.length === 1 && b.isRest && (!b.notes || b.notes.length === 0)) return;
-        ticksAcum += calcularTicksDeBeat(b);
+        ticksAcum += calcularTicksDeBeatSinPlayback(b);
       });
       const pulsosAct = ticksAcum / 960;
       const diff = pulsosAct - maxPulsos;
-      badge.textContent = `C${idx + 1} · ${pulsosAct.toFixed(2).replace(/\.00$/, ".0")} / ${maxPulsos.toFixed(1)}${Math.abs(diff) <= 0.02 ? " ✓" : (diff > 0.02 ? " !" : "")}`;
+      const txtAct = pulsosAct.toFixed(2).replace(/\.?0+$/, "") || "0";
+      const txtMax = maxPulsos.toFixed(2).replace(/\.?0+$/, "");
+      badge.textContent = `C${idx + 1} · ${txtAct} / ${txtMax}${Math.abs(diff) <= 0.02 ? " ✓" : (diff > 0.02 ? " !" : "")}`;
       if (Math.abs(diff) <= 0.02) {
         badge.style.borderColor = "#22c55e"; badge.style.color = "#4ade80";
       } else if (diff > 0.02) {
@@ -14107,7 +14121,7 @@
       if (typeof renderizarMezcladorPistasTab === "function") renderizarMezcladorPistasTab();
       alphaTabApi.render();
     };
-// ========== FIN BLOQUE 55M | JS - Edición en Lote sobre Selección Azul e Indicador Llenado Compás ==========
+// ========== FIN BLOQUE 55M | JS - Edición en Lote sobre Selección Azul e Indicador Llenado Compás Exacto ==========
 
 // ========== INICIO BLOQUE 55N | JS - Copiar/Pegar Compases, Puntillo/Tuplet Enganchados y Ligar Pulso ==========
     function copiarCompasesSeleccionadosTab(todasLasPistas, cortar = false) {
