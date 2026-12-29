@@ -1,0 +1,19 @@
+{
+  "name": "GeoStudioPC",
+  "short_name": "GeoStudioPC",
+  "description": "Estudio Musical de Escritorio - Reproductor, Ensayo, Cancionero y Tablaturas",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#09090b",
+  "theme_color": "#121212",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
