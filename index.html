@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.29.V7-PC";
+    window.APP_BUILD_ID = "2026.12.29.V8-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9344,7 +9344,7 @@
     }
 // ========== FIN BLOQUE 45C | JS - Sintetizador de Notas, Expresiones y Cursores en Hoja ==========
 
-// ========== INICIO BLOQUE 45D | JS - Cursor Cuadrito Amarillo GP5 Centrado en Líneas Reales SVG y Eje X ==========
+// ========== INICIO BLOQUE 45D | JS - Cursor Cuadrito Amarillo GP5, Líneas Reales SVG y Selección en Hoja ==========
     function obtenerGeometriaCuerdasCompas(vb, barIdx, numCuerdas) {
       const nC = Math.max(1, numCuerdas || 6);
       const scale = (alphaTabApi?.settings?.display?.scale) || 1.15;
@@ -9353,44 +9353,21 @@
 
       try {
         const visor = document.getElementById("contenedorAlphaTab");
-        const svgs = visor ? Array.from(visor.querySelectorAll("svg")) : [];
-        const candY = [];
-        svgs.forEach(svg => {
-          const baseX = svg.offsetLeft || 0;
-          const baseY = svg.offsetTop || 0;
-          svg.querySelectorAll("rect, line, path").forEach(el => {
-            const tag = el.tagName.toLowerCase();
-            let rx = 0, ry = 0, rw = 0, rh = 0;
-            if (tag === "rect") {
-              rx = baseX + Number(el.getAttribute("x") || 0);
-              ry = baseY + Number(el.getAttribute("y") || 0);
-              rw = Number(el.getAttribute("width") || 0);
-              rh = Number(el.getAttribute("height") || 0);
-            } else if (tag === "line") {
-              const x1 = Number(el.getAttribute("x1") || 0), x2 = Number(el.getAttribute("x2") || 0);
-              const y1 = Number(el.getAttribute("y1") || 0), y2 = Number(el.getAttribute("y2") || 0);
-              rx = baseX + Math.min(x1, x2); ry = baseY + Math.min(y1, y2);
-              rw = Math.abs(x2 - x1); rh = Math.abs(y2 - y1);
-            } else {
-              const d = el.getAttribute("d") || "";
-              const m = d.match(/^M\s*([-\d.]+)[\s,]+([-\d.]+)\s*[HhLl]\s*([-\d.]+)/);
-              if (m) {
-                const x1 = Number(m[1]), y1 = Number(m[2]), v3 = Number(m[3]);
-                const esH = /[Hh]/.test(d);
-                rx = baseX + Math.min(x1, esH ? v3 : x1);
-                ry = baseY + y1;
-                rw = esH ? Math.abs(v3 - x1) : 0;
-                rh = 0.8;
-              }
-            }
-            if (rw > 25 && rh <= 2.5 && ry >= vb.y && ry <= (vb.y + vb.h) && rx <= (vb.x + vb.w - 4) && (rx + rw) >= (vb.x + 4)) {
-              const yCentroL = ry + (rh * 0.5);
-              if (!candY.some(y0 => Math.abs(y0 - yCentroL) < 3)) candY.push(yCentroL);
+        if (visor) {
+          const rVisor = visor.getBoundingClientRect();
+          const candY = [];
+          visor.querySelectorAll("svg rect, svg line, svg path").forEach(el => {
+            const rb = el.getBoundingClientRect();
+            if (rb.width < 25 || rb.height > 3.2 || rb.width === 0) return;
+            const xRel = (rb.left - rVisor.left) + visor.scrollLeft;
+            const yRel = (rb.top - rVisor.top) + visor.scrollTop + (rb.height * 0.5);
+            if (yRel >= vb.y && yRel <= (vb.y + vb.h) && xRel <= (vb.x + vb.w - 4) && (xRel + rb.width) >= (vb.x + 4)) {
+              if (!candY.some(y0 => Math.abs(y0 - yRel) < 3)) candY.push(yRel);
             }
           });
-        });
-        candY.sort((a, b) => a - b);
-        if (candY.length >= nC) yLineas = candY.slice(-nC);
+          candY.sort((a, b) => a - b);
+          if (candY.length >= nC) yLineas = candY.slice(-nC);
+        }
       } catch (e) {}
 
       if (yLineas.length < nC) {
@@ -9399,6 +9376,26 @@
       }
       const paso = nC > 1 ? (yLineas[nC - 1] - yLineas[0]) / (nC - 1) : pasoFallback;
       return { yLineas, yTopCuerda: yLineas[0], paso, scale };
+    }
+
+    function pintarSeleccionCompasesEnHoja() {
+      const visor = document.getElementById("contenedorAlphaTab");
+      if (!visor || !alphaTabApi?.renderer?.boundsLookup) return;
+      const { curBar } = asegurarCapasCursorVisualTab(visor);
+      const capa = curBar.parentElement;
+      if (!capa) return;
+      capa.querySelectorAll(".at-sel-multi-bar").forEach(el => el.remove());
+      if (!tabCompasesSeleccionadosSet || tabCompasesSeleccionadosSet.size <= 1) return;
+      const lookup = alphaTabApi.renderer.boundsLookup;
+      tabCompasesSeleccionadosSet.forEach(bIdx => {
+        const mb = typeof lookup.findMasterBarByIndex === "function" ? lookup.findMasterBarByIndex(bIdx) : null;
+        if (!mb || !mb.visualBounds) return;
+        const vb = mb.visualBounds;
+        const box = document.createElement("div");
+        box.className = "at-sel-multi-bar";
+        box.style.cssText = `position:absolute; left:${vb.x}px; top:${vb.y}px; width:${vb.w}px; height:${vb.h}px; background:rgba(56,189,248,0.22); border:1px solid #38bdf8; pointer-events:none; z-index:3;`;
+        capa.appendChild(box);
+      });
     }
 
     function posicionarCuadritoNotaSeleccionada(beatBounds, vb, barIdx = 0) {
@@ -9424,7 +9421,7 @@
 
     function posicionarCursorDirectoEnHoja(barIdx, tickRel, ticksCompas, beatExacto = null) {
       const visor = document.getElementById("contenedorAlphaTab");
-      if (!visor || !alphaTabApi || !alphaTabApi.renderer || !alphaTabApi.renderer.boundsLookup) return null;
+      if (!visor || !alphaTabApi?.renderer?.boundsLookup) return null;
       const lookup = alphaTabApi.renderer.boundsLookup;
       const mbBounds = typeof lookup.findMasterBarByIndex === "function" ? lookup.findMasterBarByIndex(barIdx) : null;
       if (!mbBounds || !mbBounds.visualBounds) return null;
@@ -9449,13 +9446,14 @@
       const { curBar, curBeat } = asegurarCapasCursorVisualTab(visor);
       curBar.style.cssText = `position:absolute; left:${vb.x}px; top:${vb.y}px; width:${vb.w}px; height:${vb.h}px; display:block;`;
 
-      let xBeat = vb.x + (ticksCompas > 0 ? Math.max(0, Math.min(1, tickRel / ticksCompas)) * vb.w : 0);
+      let xBeat = vb.x + (ticksCompas > 0 ? Math.max(0, Math.min(1, tickRel / ticksCompas)) * vb.w : 14);
       if (beatBounds) {
         if (typeof beatBounds.onNotesX === "number" && beatBounds.onNotesX > 0) xBeat = beatBounds.onNotesX;
         else if (beatBounds.visualBounds && beatBounds.visualBounds.x > 0) xBeat = beatBounds.visualBounds.x;
       }
       curBeat.style.cssText = `position:absolute; left:${Math.round(xBeat - 1)}px; top:${vb.y}px; width:2px; height:${vb.h}px; display:block;`;
       posicionarCuadritoNotaSeleccionada(beatBounds, vb, barIdx);
+      pintarSeleccionCompasesEnHoja();
       return { yTop: vb.y, yHeight: vb.h };
     }
 
@@ -9472,7 +9470,7 @@
       posicionarCursorDirectoEnHoja(pos.barIdx, pos.tickRel, pos.ticksCompas, beatForzado);
       if (typeof actualizarContadorCompasVivoUI === "function") actualizarContadorCompasVivoUI(pos.barIdx);
     }
-// ========== FIN BLOQUE 45D | JS - Cursor Cuadrito Amarillo GP5 Centrado en Líneas Reales SVG y Eje X ==========
+// ========== FIN BLOQUE 45D | JS - Cursor Cuadrito Amarillo GP5, Líneas Reales SVG y Selección en Hoja ==========
 
 // ========== INICIO BLOQUE 46A | JS - Bucles, Loops de Reproducción, Gestos y Eventos AlphaTab ==========
     function inicializarSelectoresCompasesTab(totalCompases) {
@@ -9636,6 +9634,8 @@
       }
       if (barEncontrado === -1 || !mbBounds) return;
 
+      if (typeof actualizarRangoSeleccionCompases === "function") actualizarRangoSeleccionCompases(barEncontrado, barEncontrado);
+
       const vb = mbBounds.visualBounds;
       const geom = obtenerGeometriaCuerdasCompas(vb, barEncontrado, numCuerdas);
       let idxVisual = 0, mejorDistY = Infinity;
@@ -9672,6 +9672,8 @@
         const ratioBeat = comp.ticksCompas > 0 ? (relTicks / comp.ticksCompas) : 0;
         tabAutoScrollPausadoHasta = performance.now() + 1400;
         saltarATiempoEnTablatura(comp.tIni + ratioBeat * (comp.tFin - comp.tIni), beatElegido);
+      } else {
+        posicionarCursorDirectoEnHoja(barEncontrado, 0, 3840, beatElegido);
       }
       if (typeof renderizarMezcladorPistasTab === "function") renderizarMezcladorPistasTab();
       if (typeof sincronizarUIEditorTab === "function") sincronizarUIEditorTab();
@@ -11496,10 +11498,9 @@
     }
 // ========== FIN BLOQUE 52B | JS - Afinaciones Predefinidas, Capo e Instrumentos General MIDI ==========
 
-
-// ========== INICIO BLOQUE 53A | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
+// ========== INICIO BLOQUE 53A | JS - Editor de Notas, Navegación GP5 con Auto-Pulso y Batería ==========
     let tabClipboardBeat = null, tabClipboardBar = null;
-    let tabCuerdaActivaEdit = 1;
+    let tabCuerdaActivaEdit = 6;
     let tabHistorialDeshacerEdit = new Array();
 
     const TABLA_PERCUSION_GP5_BOTONES = new Array(
@@ -11552,16 +11553,37 @@
       if (!stf || !stf.bars || !stf.bars.length) return;
 
       const bar = stf.bars[tabCompasSeleccionadoIdx];
-      const beats = (bar && bar.voices && bar.voices[0] && bar.voices[0].beats) || new Array();
-      const idxB = beats.indexOf(tabBeatSeleccionadoRef);
+      const voice = bar && bar.voices && bar.voices[0];
+      const beats = (voice && voice.beats) || new Array();
+      const beatAct = obtenerBeatActualEditor();
+      const idxB = beats.indexOf(beatAct);
 
       if (dir > 0) {
         if (idxB >= 0 && idxB + 1 < beats.length) {
           tabBeatSeleccionadoRef = beats[idxB + 1];
-        } else if (tabCompasSeleccionadoIdx + 1 < stf.bars.length) {
-          tabCompasSeleccionadoIdx++;
-          const sigBeats = stf.bars[tabCompasSeleccionadoIdx]?.voices?.[0]?.beats || new Array();
-          tabBeatSeleccionadoRef = sigBeats[0] || null;
+        } else {
+          const mb = alphaTabApi.score.masterBars[tabCompasSeleccionadoIdx];
+          const maxTicks = ((mb?.timeSignatureNumerator || 4) * (4 / (mb?.timeSignatureDenominator || 4))) * 960;
+          const ticksUsados = beats.reduce((acc, b) => acc + calcularTicksDeBeat(b), 0);
+          const durActual = beatAct ? Math.abs(Number(beatAct.duration) || 4) : 4;
+          const ticksNuevo = (4 / durActual) * 960;
+
+          if (voice && (ticksUsados + ticksNuevo) <= maxTicks + 15 && window.alphaTab) {
+            guardarSnapshotDeshacerEdit();
+            const nb = new window.alphaTab.model.Beat();
+            nb.duration = durActual;
+            nb.isRest = true;
+            voice.addBeat(nb);
+            tabBeatSeleccionadoRef = nb;
+            tabNotaSeleccionadaRef = null;
+            sincronizarUIEditorTab();
+            refrezcarEdicionTab();
+            return;
+          } else if (tabCompasSeleccionadoIdx + 1 < stf.bars.length) {
+            tabCompasSeleccionadoIdx++;
+            const sigBeats = stf.bars[tabCompasSeleccionadoIdx]?.voices?.[0]?.beats || new Array();
+            tabBeatSeleccionadoRef = sigBeats[0] || null;
+          }
         }
       } else {
         if (idxB > 0) {
@@ -11572,10 +11594,17 @@
           tabBeatSeleccionadoRef = prevBeats[Math.max(0, prevBeats.length - 1)] || null;
         }
       }
-      tabNotaSeleccionadaRef = (tabBeatSeleccionadoRef && tabBeatSeleccionadoRef.notes && tabBeatSeleccionadoRef.notes[0]) || null;
+      const numCuerdas = (stf && Array.isArray(stf.tuning) && stf.tuning.length) ? stf.tuning.length : 6;
+      const cuerdaObj = tabCuerdaActivaEdit || numCuerdas;
+      const notas = (tabBeatSeleccionadoRef && tabBeatSeleccionadoRef.notes) || new Array();
+      tabNotaSeleccionadaRef = notas.find(n => Number(n.string) === cuerdaObj) || notas[0] || null;
       sincronizarUIEditorTab();
       const comp = tabMapaCompases.find(c => c.barIdx === tabCompasSeleccionadoIdx);
-      if (comp) saltarATiempoEnTablatura(comp.tIni, tabBeatSeleccionadoRef);
+      if (comp && tabBeatSeleccionadoRef) {
+        const relTicks = Math.max(0, Math.min(comp.ticksCompas - 1, obtenerTickInicioBeatEnCompas(tabBeatSeleccionadoRef)));
+        const ratioBeat = comp.ticksCompas > 0 ? (relTicks / comp.ticksCompas) : 0;
+        saltarATiempoEnTablatura(comp.tIni + ratioBeat * (comp.tFin - comp.tIni), tabBeatSeleccionadoRef);
+      }
     }
 
     function renderizarTablaPercusionGP5Editor(beat) {
@@ -11640,7 +11669,8 @@
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
-// ========== FIN BLOQUE 53A | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
+// ========== FIN BLOQUE 53A | JS - Editor de Notas, Navegación GP5 con Auto-Pulso y Batería ==========
+
 // ========== INICIO BLOQUE 53B | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
     function guardarSnapshotDeshacerEdit() {
       if (!alphaTabApi || !alphaTabApi.score) return;
@@ -13108,14 +13138,47 @@
     }
 // ========== FIN BLOQUE 55E | JS - Técnicas Avanzadas AlphaTab y Edición de Notas ==========
 
-// ========== INICIO BLOQUE 55F | JS - Atajos de Teclado Windows (Flechas, Supr, Ctrl+C/X/V y Números) ==========
+// ========== INICIO BLOQUE 55F | JS - Teclado GP5 (6 Cuerdas, Borrado Silencios, Seleccionar Todo y Números) ==========
+    function eliminarOBorrarSilencioBeatEdit(beat) {
+      if (!beat) return false;
+      const tr = pistasTabActuales[pistaVisibleTabIdx];
+      const bar = tr?.staves?.[0]?.bars?.[tabCompasSeleccionadoIdx];
+      const voice = bar?.voices?.[0];
+      if (!voice) return false;
+      guardarSnapshotDeshacerEdit();
+      if (voice.beats.length > 1) {
+        const idx = voice.beats.indexOf(beat);
+        voice.beats.splice(idx >= 0 ? idx : 0, 1);
+        tabBeatSeleccionadoRef = voice.beats[Math.max(0, (idx >= 0 ? idx : voice.beats.length) - 1)];
+      } else {
+        beat.notes = new Array();
+        beat.isRest = false;
+      }
+      tabNotaSeleccionadaRef = null;
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+      return true;
+    }
+
+    const _alternarSilencioOrig = alternarSilencioBeatEdit;
+    alternarSilencioBeatEdit = function() {
+      const beat = obtenerBeatActualEditor();
+      if (beat && beat.isRest) { eliminarOBorrarSilencioBeatEdit(beat); return; }
+      _alternarSilencioOrig();
+    };
+
+    const _selTodoOrig = seleccionarTodosCompasesGridTab;
+    seleccionarTodosCompasesGridTab = function() {
+      _selTodoOrig();
+      if (typeof pintarSeleccionCompasesEnHoja === "function") pintarSeleccionCompasesEnHoja();
+    };
+
     (function inicializarAtajosTecladoTabsPC() {
-      let ultimoDigitoTabMs = 0;
-      let ultimoDigitoTabVal = 0;
+      let ultimoDigitoTabMs = 0, ultimoDigitoTabVal = 0;
 
       document.addEventListener("keydown", (e) => {
         if (tabActivaActualId !== "tabTabs") return;
-        const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
+        const tag = e.target?.tagName ? e.target.tagName.toUpperCase() : "";
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
 
         if (e.key === "Escape") {
@@ -13126,103 +13189,88 @@
           document.querySelectorAll(".modal-tab-overlay").forEach(m => { m.style.display = "none"; });
           return;
         }
-
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
-          e.preventDefault();
-          deshacerCambioEditorTab();
+          e.preventDefault(); deshacerCambioEditorTab();
           if (typeof renderizarMezcladorPistasTab === "function") renderizarMezcladorPistasTab();
           return;
         }
-
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c") {
           e.preventDefault();
           if (tabCompasesSeleccionadosSet.size > 1) copiarCompasesSeleccionadosTab(false, false);
           else copiarElementoTab("beat", false);
           return;
         }
-
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "x") {
           e.preventDefault();
           if (tabCompasesSeleccionadosSet.size > 1) copiarCompasesSeleccionadosTab(false, true);
           else copiarElementoTab("beat", true);
           return;
         }
-
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "v") {
           e.preventDefault();
           if (tabClipboardCompasesMulti && tabCompasesSeleccionadosSet.size > 0) pegarCompasesSeleccionadosTab();
           else pegarElementoTab("beat");
           return;
         }
-
         if (e.code === "Space") { e.preventDefault(); alternarPlayTablatura(); return; }
-        if (!alphaTabApi || !alphaTabApi.score || !pistasTabActuales.length) return;
+        if (!alphaTabApi?.score || !pistasTabActuales.length) return;
 
-        if (e.key === "ArrowLeft") {
-          e.preventDefault(); navegarGolpeEditorTab(-1);
-          if (typeof renderizarMezcladorPistasTab === "function") renderizarMezcladorPistasTab();
-          return;
-        }
-        if (e.key === "ArrowRight") {
-          e.preventDefault(); navegarGolpeEditorTab(1);
-          if (typeof renderizarMezcladorPistasTab === "function") renderizarMezcladorPistasTab();
-          return;
-        }
+        if (e.key === "ArrowLeft") { e.preventDefault(); navegarGolpeEditorTab(-1); renderizarMezcladorPistasTab(); return; }
+        if (e.key === "ArrowRight") { e.preventDefault(); navegarGolpeEditorTab(1); renderizarMezcladorPistasTab(); return; }
 
         const tr = pistasTabActuales[pistaVisibleTabIdx];
-        const stf = tr && tr.staves && tr.staves[0];
+        const stf = tr?.staves?.[0];
         const esBat = Boolean(tr && (tr._esBateriaGeo || tr.isPercussion));
         const numCuerdas = (stf && Array.isArray(stf.tuning) && stf.tuning.length) ? stf.tuning.length : 6;
 
         if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !esBat) {
           e.preventDefault();
-          const deltaC = (e.key === "ArrowUp") ? 1 : -1;
-          tabCuerdaActivaEdit = Math.max(1, Math.min(numCuerdas, (tabCuerdaActivaEdit || numCuerdas) + deltaC));
+          const curActual = Math.max(1, Math.min(numCuerdas, Number(tabCuerdaActivaEdit) || numCuerdas));
+          tabCuerdaActivaEdit = Math.max(1, Math.min(numCuerdas, curActual + (e.key === "ArrowUp" ? 1 : -1)));
           const beat = obtenerBeatActualEditor();
-          tabNotaSeleccionadaRef = (beat && beat.notes) ? (beat.notes.find(n => Number(n.string) === tabCuerdaActivaEdit) || null) : null;
+          tabNotaSeleccionadaRef = (beat?.notes) ? (beat.notes.find(n => Number(n.string) === tabCuerdaActivaEdit) || null) : null;
           sincronizarUIEditorTab();
           const comp = tabMapaCompases.find(c => c.barIdx === tabCompasSeleccionadoIdx);
-          if (comp && beat) {
-            const relTicks = Math.max(0, Math.min(comp.ticksCompas - 1, obtenerTickInicioBeatEnCompas(beat)));
-            posicionarCursorDirectoEnHoja(tabCompasSeleccionadoIdx, relTicks, comp.ticksCompas, beat);
-          }
+          const relTicks = (comp && beat) ? Math.max(0, Math.min(comp.ticksCompas - 1, obtenerTickInicioBeatEnCompas(beat))) : 0;
+          posicionarCursorDirectoEnHoja(tabCompasSeleccionadoIdx, relTicks, comp ? comp.ticksCompas : 3840, beat);
           return;
         }
 
         if (e.key === "Delete" || e.key === "Backspace") {
           e.preventDefault();
-          const beat = obtenerBeatActualEditor();
-          if (beat && beat.isRest) {
-            guardarSnapshotDeshacerEdit();
-            beat.isRest = false;
-            sincronizarUIEditorTab();
-            refrezcarEdicionTab();
+          if (tabCompasesSeleccionadosSet.size > 1) {
+            copiarCompasesSeleccionadosTab(false, true);
+            tabCompasesSeleccionadosSet.clear();
+            pintarSeleccionCompasesEnHoja();
             return;
           }
-          if (beat && Array.isArray(beat.notes)) {
-            const notaEnCuerda = beat.notes.find(n => Number(n.string) === (tabCuerdaActivaEdit || numCuerdas));
-            if (notaEnCuerda) tabNotaSeleccionadaRef = notaEnCuerda;
+          const beat = obtenerBeatActualEditor();
+          if (beat && (beat.isRest || !beat.notes || beat.notes.length === 0)) {
+            eliminarOBorrarSilencioBeatEdit(beat);
+            renderizarMezcladorPistasTab();
+            return;
           }
+          const cuerdaObj = Math.max(1, Math.min(numCuerdas, Number(tabCuerdaActivaEdit) || numCuerdas));
+          const notaEnCuerda = beat.notes.find(n => Number(n.string) === cuerdaObj);
+          if (notaEnCuerda) tabNotaSeleccionadaRef = notaEnCuerda;
           quitarNotaSeleccionadaActualEdit();
-          if (typeof renderizarMezcladorPistasTab === "function") renderizarMezcladorPistasTab();
+          renderizarMezcladorPistasTab();
           return;
         }
 
         if (/^[0-9]$/.test(e.key) && !esBat) {
           e.preventDefault();
-          const dig = Number(e.key);
-          const ahora = performance.now();
+          const dig = Number(e.key), ahora = performance.now();
           let trasteFinal = dig;
-          if ((ahora - ultimoDigitoTabMs) < 900 && ultimoDigitoTabVal > 0) {
-            const combinado = ultimoDigitoTabVal * 10 + dig;
-            if (combinado <= 24) trasteFinal = combinado;
+          if ((ahora - ultimoDigitoTabMs) < 900 && ultimoDigitoTabVal > 0 && (ultimoDigitoTabVal * 10 + dig) <= 24) {
+            trasteFinal = ultimoDigitoTabVal * 10 + dig;
           }
           ultimoDigitoTabMs = ahora; ultimoDigitoTabVal = dig;
 
           const beat = obtenerBeatActualEditor();
           if (!beat || !window.alphaTab) return;
           if (!Array.isArray(beat.notes)) beat.notes = new Array();
-          const cuerdaObj = tabCuerdaActivaEdit || numCuerdas;
+          const cuerdaObj = Math.max(1, Math.min(numCuerdas, Number(tabCuerdaActivaEdit) || numCuerdas));
           let notaObj = beat.notes.find(n => Number(n.string) === cuerdaObj);
           if (!notaObj) {
             guardarSnapshotDeshacerEdit();
@@ -13238,11 +13286,11 @@
             tabNotaSeleccionadaRef = notaObj;
             aplicarValorNumericoANotaEncuadrada(trasteFinal);
           }
-          if (typeof renderizarMezcladorPistasTab === "function") renderizarMezcladorPistasTab();
+          renderizarMezcladorPistasTab();
         }
       });
     })();
-// ========== FIN BLOQUE 55F | JS - Atajos de Teclado Windows (Flechas, Supr, Ctrl+C/X/V y Números) ==========
+// ========== FIN BLOQUE 55F | JS - Teclado GP5 (6 Cuerdas, Borrado Silencios, Seleccionar Todo y Números) ==========
 
 // ========== INICIO BLOQUE 55G | JS - Estructura Avanzada Compases, Casillas y Diagramas Acordes ==========
     function cambiarMetricaCompasEdit(str) {
