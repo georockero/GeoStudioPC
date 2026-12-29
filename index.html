@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.29.V2-PC";
+    window.APP_BUILD_ID = "2026.12.29.V3-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1017,41 +1017,52 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      padding: 0;
+      padding: 0 !important;
       width: 100%;
       overflow: hidden;
     }
     .barra-fija-tabs {
       position: relative;
-      z-index: 700;
+      z-index: 400;
       flex-shrink: 0;
       background: var(--geo-card);
       border-bottom: 1px solid var(--geo-borde-card);
-      padding: clamp(5px, 1.5vw, 8px) clamp(8px, 2.2vw, 12px);
-    }
-    .tabs-filas-wrap {
+      padding: 6px 12px;
       display: flex;
-      flex-direction: row;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tabs-ribbon-row {
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: flex-start;
-      gap: 4px 3px;
+      gap: 6px;
       width: 100%;
     }
-    .tabs-fila-1, .tabs-fila-2 {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 1px;
-      width: auto;
-      max-width: 100%;
+    .tabs-ribbon-row .btn-mini-m,
+    .tabs-ribbon-row .btn-m {
+      min-height: 32px !important;
+      height: 32px !important;
+      padding: 3px 9px !important;
+      font-size: 13px !important;
+      border-radius: 6px;
     }
-    .tabs-fila-1 > .btn-mini-m,
-    .tabs-fila-1 > .btn-m,
-    .tabs-fila-2 > .btn-mini-m,
-    .tabs-fila-2 > .btn-m {
-      border-radius: 5px;
+    .tabs-ribbon-row .btn-ico-real {
+      width: 34px !important;
+      min-width: 34px !important;
+      max-width: 34px !important;
+      padding: 0 !important;
+    }
+    .tabs-ribbon-row .grupo-triple-fijo > .btn-mini-m {
+      min-height: 30px !important;
+      height: 30px !important;
+    }
+    .tabs-ribbon-sep {
+      width: 1px;
+      height: 22px;
+      background: var(--geo-borde-sutil);
+      margin: 0 2px;
+      flex-shrink: 0;
     }
     .tabs-grupo-inline {
       display: inline-flex;
@@ -1059,27 +1070,43 @@
       background: var(--geo-celda);
       border: 1px solid var(--geo-borde-celda);
       border-radius: 6px;
-      padding: 1px 2px;
-      gap: 1px;
+      padding: 1px 4px;
+      gap: 3px;
+      height: 32px;
       flex-shrink: 0;
     }
-    .tabs-fila-3 { width: 100%; }
-    .tabs-ico-pista-land { display: none; }
     .panel-flotante-tab-drop {
       display: none;
       position: absolute;
       top: 100%;
-      left: 8px;
-      right: 8px;
+      left: 12px;
+      width: 380px;
+      max-width: 90vw;
       z-index: 730;
       background: var(--geo-bg);
-      border: 1px solid var(--geo-borde-card);
+      border: 1.5px solid var(--geo-acento);
       border-radius: 10px;
-      padding: clamp(7px, 2vw, 11px);
-      margin-top: 3px;
-      max-height: 52vh;
+      padding: 10px;
+      margin-top: 4px;
+      max-height: 55vh;
       overflow-y: auto;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78);
+    }
+    .tabs-workspace-pc {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: row;
+      width: 100%;
+      overflow: hidden;
+    }
+    .tabs-visor-col-pc {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
     .visor-tab-box {
       position: relative;
@@ -1091,7 +1118,7 @@
       overflow: auto;
       background: #ffffff;
       color: #111827;
-      padding: 4px;
+      padding: 8px;
     }
     .visor-tab-box.modo-noche-tab {
       background: #121212 !important;
@@ -1107,62 +1134,103 @@
       letter-spacing: normal !important;
     }
 /* ========== FIN BLOQUE 07A | CSS - Pestaña Tabs (Visor de Tablaturas y Panel Inspector) ========== */
-/* ========== INICIO BLOQUE 07B | CSS - Pestaña Tabs (Visor de Tablaturas y Panel Inspector) ========== */
-    @media (orientation: landscape) and (max-height: 520px) {
-      body.modo-tab-horizontal .header-movil,
-      body.modo-tab-horizontal .nav-bottom-m { display: none !important; }
-      body.modo-tab-horizontal { padding-bottom: 0 !important; }
-      body.modo-tab-horizontal .barra-fija-tabs { padding: 2px 5px; }
-      body.modo-tab-horizontal .tabs-filas-wrap {
-        flex-direction: row;
-        align-items: center;
-        gap: 2px;
-      }
-      body.modo-tab-horizontal .tabs-fila-1,
-      body.modo-tab-horizontal .tabs-fila-2 { width: auto; gap: 1px; }
-      body.modo-tab-horizontal .tabs-fila-3 { width: auto; flex: 0 0 36px; display: flex; }
-      body.modo-tab-horizontal #btnDesplegablePistasTab {
-        width: 100% !important;
-        min-height: 26px !important;
-        padding: 2px 4px !important;
-        justify-content: center !important;
-      }
-      body.modo-tab-horizontal #textoPistaActivaTab { display: none !important; }
-      body.modo-tab-horizontal .tabs-ico-pista-land { display: inline !important; }
-      body.modo-tab-horizontal .flotante-tab-bar { bottom: 8px; }
+
+/* ========== INICIO BLOQUE 07B | CSS - Pestaña Tabs (Visor de Tablaturas y Panel Inspector Full) ========== */
+    .inspector-pc-tabs {
+      width: 365px;
+      flex: 0 0 365px;
+      min-height: 0;
+      background: var(--geo-nav-bg, #18181b);
+      border-left: 1px solid var(--geo-borde-card, #52525b);
+      padding: 8px 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .insp-tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .insp-tab-btn {
+      background: var(--geo-btn);
+      border: 1px solid var(--geo-borde-btn);
+      color: var(--geo-texto-btn);
+      border-radius: 6px;
+      height: 32px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .insp-tab-btn.activo {
+      border: 2px solid var(--geo-acento);
+      color: var(--geo-acento);
+      background: var(--geo-card);
+    }
+    .inspector-sec-box {
+      background: var(--geo-card);
+      border: 1px solid var(--geo-borde-sutil);
+      border-radius: 8px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .inspector-sec-tit {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--geo-texto-acento, var(--geo-acento));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--geo-borde-sutil);
+      padding-bottom: 4px;
+    }
+    .tec-pill-btn {
+      min-height: 26px !important;
+      height: 26px !important;
+      padding: 0 6px !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+    }
+    .tec-pill-btn.activo {
+      border: 2px solid var(--geo-acento) !important;
+      color: var(--geo-acento) !important;
     }
     .flotante-tab-bar {
       position: fixed;
-      right: 10px;
-      bottom: clamp(52px, 13.5vw, 64px);
+      right: 380px;
+      bottom: 14px;
       z-index: 750;
       display: flex;
-      gap: clamp(6px, 1.8vw, 9px);
+      gap: 8px;
     }
     .btn-flotante-tab {
       background: var(--geo-btn);
       border: 1px solid var(--geo-borde-btn);
       color: var(--geo-texto-btn);
-      border-radius: 50%;
-      width: clamp(40px, 11vw, 50px);
-      height: clamp(40px, 11vw, 50px);
-      font-size: clamp(16px, 4.4vw, 21px);
+      border-radius: 8px;
+      width: 38px;
+      height: 38px;
+      font-size: 16px;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
       cursor: pointer;
     }
     #btnPlayFlotanteTab { display: none; }
     body.tabs-fullscreen #btnPlayFlotanteTab { display: flex; }
     .btn-flotante-tab:disabled { pointer-events: none; }
-    body.tabs-fullscreen .header-movil,
+    body.tabs-fullscreen .header-pc,
     body.tabs-fullscreen .barra-fija-tabs,
-    body.tabs-fullscreen .nav-bottom-m { display: none !important; }
-    body.tabs-fullscreen { padding-bottom: 0 !important; }
+    body.tabs-fullscreen .inspector-pc-tabs { display: none !important; }
     body.tabs-fullscreen .visor-tab-box { height: 100dvh !important; }
-    body.tabs-fullscreen .flotante-tab-bar { bottom: 12px; }
+    body.tabs-fullscreen .flotante-tab-bar { right: 18px; bottom: 16px; }
     .at-cursor-bar { background: rgba(56, 189, 248, 0.24); z-index: 4 !important; }
     .at-cursor-beat { background: #16a34a; width: 3px; z-index: 5 !important; }
     .at-cursor-note {
@@ -1180,25 +1248,25 @@
       z-index: 988;
       align-items: center;
       justify-content: center;
-      padding: 10px;
+      padding: 14px;
     }
     .modal-tab-card {
       background: var(--geo-card);
       border: 1px solid var(--geo-borde-card);
-      border-radius: 13px;
+      border-radius: 12px;
       width: 100%;
-      max-width: min(460px, 95vw);
-      max-height: 86vh;
+      max-width: 520px;
+      max-height: 88vh;
       overflow-y: auto;
-      padding: clamp(12px, 3vw, 16px);
+      padding: 16px;
     }
     .btn-din-gp {
       background: var(--geo-btn);
       border: 1px solid var(--geo-borde-btn);
       color: var(--geo-texto-btn);
       border-radius: 5px;
-      padding: clamp(4px, 1.3vw, 7px) clamp(5px, 1.6vw, 8px);
-      font-size: var(--geo-fs-ui);
+      padding: 4px 7px;
+      font-size: 13px;
       font-weight: 800;
       font-style: italic;
       cursor: pointer;
@@ -1206,11 +1274,11 @@
     .btn-din-gp.activo { border: 2px solid var(--geo-acento); }
     .grid-compases-tab {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(clamp(44px, 12vw, 56px), 1fr));
-      gap: clamp(4px, 1.3vw, 7px);
-      max-height: 44vh;
+      grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+      gap: 6px;
+      max-height: 46vh;
       overflow-y: auto;
-      padding: 4px;
+      padding: 6px;
       background: var(--geo-bg);
       border-radius: 8px;
       border: 1px solid var(--geo-borde-sutil);
@@ -1220,9 +1288,9 @@
       border: 1px solid var(--geo-borde-btn);
       color: var(--geo-texto);
       border-radius: 6px;
-      padding: clamp(6px, 1.8vw, 9px) 2px;
-      min-height: clamp(34px, 9vw, 42px);
-      font-size: var(--geo-fs-ui);
+      padding: 8px 2px;
+      min-height: 38px;
+      font-size: 13px;
       font-weight: 800;
       text-align: center;
       cursor: pointer;
@@ -1233,26 +1301,33 @@
       display: none;
       background: var(--geo-card);
       border-top: 1px solid var(--geo-borde-card);
-      padding: 6px 8px;
+      padding: 6px 10px;
       overflow-x: auto;
+      flex-shrink: 0;
     }
     .diapason-grid {
       display: grid;
-      grid-template-columns: 28px repeat(16, minmax(24px, 1fr));
+      grid-template-columns: 32px repeat(25, minmax(24px, 1fr));
       border: 1px solid #475569;
       background: #292524;
       border-radius: 6px;
-      font-size: 14px;
+      font-size: 12px;
     }
     .traste-celda {
       border-right: 1px solid #78716c;
       border-bottom: 1px solid #57534e;
-      height: clamp(20px, 5.5vw, 26px);
+      height: 22px;
       display: flex;
       align-items: center;
       justify-content: center;
       color: #a8a29e;
       font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .traste-celda:hover {
+      background: rgba(56, 189, 248, 0.25);
+      color: #ffffff;
     }
     .traste-celda.activo-nota {
       background: #22c55e;
@@ -1260,7 +1335,8 @@
       font-weight: 900;
       border-radius: 50%;
     }
-/* ========== FIN BLOQUE 07B | CSS - Pestaña Tabs (Visor de Tablaturas y Panel Inspector) ========== */
+/* ========== FIN BLOQUE 07B | CSS - Pestaña Tabs (Visor de Tablaturas y Panel Inspector Full) ========== */
+
 /* ========== INICIO BLOQUE 08A | CSS - Pestaña Letras (Atril, Hoja Editable y Modo Diseño) ========== */
     #tabLetras.activo {
       flex: 1;
@@ -1969,135 +2045,331 @@
     </div>
   </div>
 <!-- ========== FIN BLOQUE 16 | HTML - Pestaña Radio FM (Emisoras Guardadas y Agregar URL) ========== -->
-<!-- ========== INICIO BLOQUE 17A | HTML - Pestaña Tabs (Barra de Herramientas y Pistas) ========== -->
-  <!-- PESTAÑA 4: TABS (ALPHATAB + EDITOR E IMPORTADOR MIDI) -->
+
+<!-- ========== INICIO BLOQUE 17A | HTML - Pestaña Tabs (Barra Superior Windows y Cinta de Herramientas) ========== -->
+  <!-- PESTAÑA 4: TABS (ALPHATAB + EDITOR DE ESCRITORIO WINDOWS) -->
   <div class="panel-tab" id="tabTabs">
     <div class="barra-fija-tabs" id="barraFijaTabs">
-      <div class="tabs-filas-wrap">
-        <!-- FILA 1: BOTONES JUNTOS DESDE LA IZQUIERDA CON ANCHO FIJO REAL -->
-        <div class="tabs-fila-1">
-          <input type="file" id="archivoGuitarPro" accept=".gp,.gp3,.gp4,.gp5,.xml,.musicxml,.mid,.midi" style="display:none;" onchange="cargarArchivoTablatura(this)" />
-          <input type="file" id="inpImportarMidiDirectoBarra" accept=".mid,.midi" style="display:none;" onchange="importarMidiATablaturaEditable(this)" />
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="solicitarNuevaTablaturaMovil()" title="Nueva tablatura en blanco">📄</button>
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirSelectorArchivoTabInteligente()" title="Abrir .GP o .GP5">📂</button>
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="document.getElementById('inpImportarMidiDirectoBarra').click()" title="Importar archivo MIDI (.mid) a Tablatura">🎹+</button>
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalExportarTab()" title="Exportar MIDI (.mid), MusicXML o PDF">⬇️</button>
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalComunidadTabsMovil()" title="Comunidad de Tablaturas (.GP / .GP5 / .MID)">🌍</button>
-          <button type="button" id="btnGuardarNativoTab" class="btn-mini-m btn-ico-real solo-apk-nativo" style="display:none;" onclick="guardarArchivoTabNativoApk()" title="Guardar / Sobrescribir en carpeta">💾</button>
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarPanelRecientesTab()" title="Archivos Recientes">🕒</button>
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="abrirModalEditorNotaTab()" title="Editar notas, batería y compases">✏️</button>
+      <!-- FILA 1: ARCHIVO, TRANSPORTE, BUCLE Y BPM -->
+      <div class="tabs-ribbon-row">
+        <input type="file" id="archivoGuitarPro" accept=".gp,.gp3,.gp4,.gp5,.xml,.musicxml,.mid,.midi" style="display:none;" onchange="cargarArchivoTablatura(this)" />
+        <input type="file" id="inpImportarMidiDirectoBarra" accept=".mid,.midi" style="display:none;" onchange="importarMidiATablaturaEditable(this)" />
 
-          <div class="grupo-triple-fijo">
-            <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarBpmTabDelta(-5)" title="Bajar 5 BPM">-5</button>
-            <button type="button" id="btnResetBpmTab" class="btn-mini-m btn-centro-7c" onclick="resetearBpmTab()" title="Resetear BPM original" style="font-weight:800;"><span id="lblBpmTabValor">120</span>&nbsp;BPM</button>
-            <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarBpmTabDelta(5)" title="Subir 5 BPM">+5</button>
-          </div>
+        <button type="button" class="btn-mini-m" onclick="solicitarNuevaTablaturaMovil()" title="Nueva tablatura en blanco">📄 Nueva</button>
+        <button type="button" class="btn-mini-m" onclick="abrirSelectorArchivoTabInteligente()" title="Abrir .GP, .GP5, .MusicXML o .MID">📂 Abrir</button>
+        <button type="button" class="btn-mini-m" onclick="document.getElementById('inpImportarMidiDirectoBarra').click()" title="Importar archivo MIDI (.mid) a Tablatura">🎹+ MIDI</button>
+        <button type="button" class="btn-mini-m" onclick="abrirModalExportarTab()" title="Exportar MIDI (.mid), MusicXML o PDF">⬇️ Exportar</button>
+        <button type="button" class="btn-mini-m" onclick="abrirModalComunidadTabsMovil()" title="Comunidad y Nube de Tablaturas">🌍 Nube</button>
+        <button type="button" class="btn-mini-m" onclick="alternarPanelRecientesTab()" title="Archivos Recientes">🕒 Recientes</button>
+        <button type="button" id="btnDeshacerTabEdit" class="btn-mini-m" onclick="deshacerCambioEditorTab()" title="Deshacer último cambio (Ctrl+Z)">↩ Deshacer</button>
 
-          <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarPanelHerramientasTab()" title="Herramientas">🛠️</button>
+        <span class="tabs-ribbon-sep"></span>
+
+        <button type="button" id="btnPlayTab" class="btn-m btn-play-m btn-ico-real" onclick="alternarPlayTablatura()" disabled title="Reproducir o Pausar (Espacio)">▶</button>
+        <button type="button" id="btnStopTab" class="btn-m btn-stop-m btn-ico-real" onclick="detenerTablatura()" disabled title="Detener">⏹️</button>
+        <button type="button" id="btnContadorCompasVivo" class="btn-mini-m" onclick="abrirModalCompasesGridTab()" style="min-width:78px; font-variant-numeric:tabular-nums;" title="Abrir mapa de compases">C: 1/1</button>
+
+        <div class="tabs-grupo-inline" title="Bucle de compases">
+          <button type="button" id="btnBucleCompasTab" class="btn-mini-m btn-ico-real" style="min-height:26px !important; height:26px !important;" onclick="alternarBucleOficialTab()" title="Activar o desactivar bucle">🔁</button>
+          <select id="selCompasIniTab" onchange="actualizarBucleOficialTab()" style="width:46px; height:26px; background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:13px; font-weight:700; text-align:center;"><option value="1">1</option></select>
+          <span>-</span>
+          <select id="selCompasFinTab" onchange="actualizarBucleOficialTab()" style="width:46px; height:26px; background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:13px; font-weight:700; text-align:center;"><option value="1">1</option></select>
         </div>
 
-        <!-- DESPLEGABLE FLOTANTE ARCHIVOS RECIENTES -->
-        <div id="panelRecientesTab" class="panel-flotante-tab-drop"></div>
-<!-- ========== FIN BLOQUE 17A | HTML - Pestaña Tabs (Barra de Herramientas y Pistas) ========== -->
-<!-- ========== INICIO BLOQUE 17B | HTML - Pestaña Tabs (Barra de Herramientas y Pistas) ========== -->
-        <!-- DESPLEGABLE FLOTANTE HERRAMIENTAS DE TABS (SE CIERRA AUTOMÁTICAMENTE AL ELEGIR UNA OPCIÓN) -->
-        <div id="panelHerramientasTab" class="panel-flotante-tab-drop" style="font-size:14px;">
-          <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
-            <label class="check-box-m" style="flex:1; margin:0; padding:5px 8px;">
-              <span>🎼 Mostrar Partitura</span>
-              <input type="checkbox" id="chkMostrarPartituraTab" onchange="cerrarPanelesFlotantesTab(); alternarPartituraEnTabs(this.checked);" />
-            </label>
-            <button type="button" class="btn-mini-m btn-ico-real" onclick="cerrarPanelesFlotantesTab()" title="Cerrar Herramientas" aria-label="Cerrar" style="font-weight:900;">✕</button>
-          </div>
-
-          <div class="fila-compacta-izq" style="margin-bottom:6px;">
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="cerrarPanelesFlotantesTab(); abrirModalConfigAlphaTab();" style="border-color:var(--geo-acento); font-weight:800;">⚙️ Ajustes Hoja</button>
-            <button type="button" class="btn-mini-m btn-ico-real" id="btnNocheTab" onclick="cerrarPanelesFlotantesTab(); alternarNocheTab();" title="Cambiar fondo de hoja entre blanco (Día) y oscuro (Noche)">🌙</button>
-            <button type="button" class="btn-mini-m btn-texto-real" id="btnDiapasonTab" onclick="cerrarPanelesFlotantesTab(); alternarDiapasonTab();">🎸 Mástil</button>
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="cerrarPanelesFlotantesTab(); abrirModalMapaMidiTab();" style="border-color:var(--geo-acento); font-weight:800;">🥁 Mapa MIDI</button>
-          </div>
-
-          <div class="fila-compacta-izq" style="margin-bottom:6px;">
-            <span style="color:var(--geo-texto);">🎵 Tono:</span>
-            <div class="grupo-triple-fijo">
-              <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTransposicionTab(-1)" title="Bajar 1 semitono">-1</button>
-              <button type="button" class="btn-mini-m btn-centro-6c" onclick="resetearTransposicionTab()" title="Resetear tono a 0 st" style="font-weight:800; color:var(--geo-acento);"><span id="lblTonoTab">0 st</span></button>
-              <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTransposicionTab(1)" title="Subir 1 semitono">+1</button>
-            </div>
-            <button type="button" class="btn-mini-m btn-texto-real" id="btnCountInTab" onclick="cerrarPanelesFlotantesTab(); alternarCountInTab();">⏳ 1-2-3-4: OFF</button>
-            <button type="button" class="btn-mini-m btn-texto-real" id="btnMetroTab" onclick="cerrarPanelesFlotantesTab(); alternarMetroOficialTab();">🥁 Metro: OFF</button>
-            <button type="button" class="btn-mini-m btn-texto-real" id="btnExprGuitarraTab" onclick="cerrarPanelesFlotantesTab(); alternarExpresionesGuitarraTab();">🎸 Expr: ON</button>
-          </div>
-
-          <div class="fila-compacta-izq" style="margin-bottom:6px;">
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="cerrarPanelesFlotantesTab(); abrirModalDinamicaTab();">🎚️ Dinámica</button>
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="cerrarPanelesFlotantesTab(); abrirModalAfinacionTab();">🎛️ Afinación</button>
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="cerrarPanelesFlotantesTab(); abrirModalSpeedTrainerTab();">🚀 Speed</button>
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="cerrarPanelesFlotantesTab(); abrirModalCompasesGridTab();">🔢 Compases</button>
-          </div>
-
-          <div style="display:flex; gap:5px; align-items:center; margin-bottom:6px;">
-            <select id="selMarcadoresTab" onchange="cerrarPanelesFlotantesTab(); irAMarcadorSeccionTab(this.value);" class="select-m" style="flex:1; min-width:0; padding:4px 6px;">
-              <option value="">📍 Secciones (Intro, Coro, Solo...)</option>
-            </select>
-            <button type="button" class="btn-mini-m btn-texto-real" onclick="cerrarPanelesFlotantesTab(); abrirModalMarcadorTab();">🏷️ Marcador</button>
-          </div>
-
-          <div class="fila-compacta-izq" style="background:var(--geo-celda); border:1px solid var(--geo-borde-celda); border-radius:6px; padding:4px 6px;">
-            <span style="color:var(--geo-texto); white-space:nowrap;">🎧 Sync BT:</span>
-            <div class="grupo-triple-fijo">
-              <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarLatenciaSyncTab(tabLatenciaSyncMs - 5)" title="Restar 5 ms">-5</button>
-              <button type="button" class="btn-mini-m btn-centro-7c" onclick="ajustarLatenciaSyncTab(0)" title="Resetear Sync BT a 0 ms" style="font-weight:800; color:var(--geo-acento);"><span id="lblLatenciaTab">0 ms</span></button>
-              <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarLatenciaSyncTab(tabLatenciaSyncMs + 5)" title="Sumar 5 ms">+5</button>
-            </div>
-          </div>
-        </div>
-<!-- ========== FIN BLOQUE 17B | HTML - Pestaña Tabs (Barra de Herramientas y Pistas) ========== -->
-<!-- ========== INICIO BLOQUE 17C | HTML - Pestaña Tabs (Barra de Herramientas y Pistas) ========== -->
-        <!-- FILA 2: PLAY + STOP + COMPÁS ACTUAL + BUCLE + NOMBRE ARCHIVO -->
-        <div class="tabs-fila-2">
-          <button type="button" id="btnPlayTab" class="btn-m btn-play-m btn-ico-real" onclick="alternarPlayTablatura()" disabled style="min-height:34px;">▶</button>
-          <button type="button" id="btnStopTab" class="btn-m btn-stop-m btn-ico-real" onclick="detenerTablatura()" disabled style="min-height:34px;">⏹️</button>
-
-          <button type="button" id="btnContadorCompasVivo" class="btn-mini-m" onclick="abrirModalCompasesGridTab()" style="width:82px; flex:0 0 82px; padding:4px 4px; text-align:center; font-variant-numeric:tabular-nums;" title="Ver cuadrícula de compases">C: 1/1</button>
-
-          <div class="tabs-grupo-inline">
-            <button type="button" id="btnBucleCompasTab" class="btn-mini-m btn-ico-real" onclick="alternarBucleOficialTab()" title="Activar o desactivar repetición de compases">🔁</button>
-            <select id="selCompasIniTab" onchange="actualizarBucleOficialTab()" style="width:46px; background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:14px; font-weight:700; padding:2px; text-align:center;"><option value="1">1</option></select>
-            <span>-</span>
-            <select id="selCompasFinTab" onchange="actualizarBucleOficialTab()" style="width:46px; background:var(--geo-bg); color:var(--geo-texto); border:1px solid var(--geo-borde-btn); border-radius:4px; font-size:14px; font-weight:700; padding:2px; text-align:center;"><option value="1">1</option></select>
-          </div>
-
-          <span id="lblNombreArchivoTab" style="flex:1; min-width:75px; margin-left:4px; font-size:13px; font-weight:800; color:var(--geo-acento); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="Archivo abierto"></span>
+        <div class="grupo-triple-fijo">
+          <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarBpmTabDelta(-5)" title="Bajar 5 BPM">-5</button>
+          <button type="button" id="btnResetBpmTab" class="btn-mini-m btn-centro-7c" onclick="resetearBpmTab()" title="Resetear BPM original" style="font-weight:800;"><span id="lblBpmTabValor">120</span>&nbsp;BPM</button>
+          <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarBpmTabDelta(5)" title="Subir 5 BPM">+5</button>
         </div>
 
-        <!-- FILA 3 (UNA SOLA FILA EN VERTICAL / BOTÓN COMPACTO EN HORIZONTAL): NOMBRE COMPLETO DE PISTA -->
-        <div class="tabs-fila-3">
-          <button type="button" id="btnDesplegablePistasTab" class="select-m" onclick="alternarPanelMezclaTab()" style="width:100%; display:flex; justify-content:space-between; align-items:center; text-align:left; padding:6px 9px; cursor:pointer;">
-            <span id="textoPistaActivaTab" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Sin tablatura...</span>
-            <span class="tabs-ico-pista-land" style="font-size:14px; font-weight:800;">🎸</span>
-            <span style="margin-left:4px; color:var(--geo-texto); font-size:14px;">▼</span>
-          </button>
+        <span id="lblNombreArchivoTab" style="margin-left:auto; font-size:13px; font-weight:800; color:var(--geo-acento); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:260px;" title="Archivo abierto"></span>
+      </div>
+
+      <!-- DESPLEGABLE FLOTANTE ARCHIVOS RECIENTES -->
+      <div id="panelRecientesTab" class="panel-flotante-tab-drop"></div>
+<!-- ========== FIN BLOQUE 17A | HTML - Pestaña Tabs (Barra Superior Windows y Cinta de Herramientas) ========== -->
+
+<!-- ========== INICIO BLOQUE 17B | HTML - Pestaña Tabs (Cinta Horizontal de Herramientas Windows) ========== -->
+      <!-- FILA 2: HERRAMIENTAS DE NOTACIÓN, SONIDO, ENSAYO Y MARCADORES SIEMPRE VISIBLES -->
+      <div class="tabs-ribbon-row">
+        <label class="check-box-m" style="min-height:32px; height:32px; padding:2px 8px; gap:6px; font-size:13px;" title="Mostrar u ocultar pentagrama musical">
+          <span>🎼 Partitura</span>
+          <input type="checkbox" id="chkMostrarPartituraTab" onchange="alternarPartituraEnTabs(this.checked);" style="width:16px; height:16px;" />
+        </label>
+
+        <button type="button" class="btn-mini-m" onclick="abrirModalConfigAlphaTab()" title="Ajustes visuales de la hoja (Zoom, compases por fila, elementos)" style="border-color:var(--geo-acento); font-weight:800;">⚙️ Hoja</button>
+        <button type="button" class="btn-mini-m btn-ico-real" id="btnNocheTab" onclick="alternarNocheTab()" title="Cambiar fondo de hoja entre blanco (Día) y oscuro (Noche)">🌙</button>
+        <button type="button" class="btn-mini-m" id="btnDiapasonTab" onclick="alternarDiapasonTab()" title="Mostrar u ocultar mástil virtual interactivo">🎸 Mástil</button>
+        <button type="button" class="btn-mini-m" onclick="abrirModalMapaMidiTab()" title="Perfiles de remapeo MIDI (EZdrummer 3 / Kontakt ↔ GM)" style="border-color:var(--geo-acento); font-weight:800;">🥁 Mapa MIDI</button>
+
+        <span class="tabs-ribbon-sep"></span>
+
+        <div class="grupo-triple-fijo" title="Transponer tono en semitonos">
+          <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTransposicionTab(-1)" title="Bajar 1 semitono">-1</button>
+          <button type="button" class="btn-mini-m btn-centro-6c" onclick="resetearTransposicionTab()" title="Resetear tono a 0 st" style="font-weight:800; color:var(--geo-acento);"><span id="lblTonoTab">0 st</span></button>
+          <button type="button" class="btn-mini-m btn-paso-2c" onclick="cambiarTransposicionTab(1)" title="Subir 1 semitono">+1</button>
+        </div>
+
+        <button type="button" class="btn-mini-m" id="btnCountInTab" onclick="alternarCountInTab()" title="Cuenta regresiva 1-2-3-4 antes de reproducir">⏳ 1-2-3-4: OFF</button>
+        <button type="button" class="btn-mini-m" id="btnMetroTab" onclick="alternarMetroOficialTab()" title="Metrónomo sincronizado con la tablatura">🥁 Metro: OFF</button>
+        <button type="button" class="btn-mini-m" id="btnExprGuitarraTab" onclick="alternarExpresionesGuitarraTab()" title="Activar o desactivar bends, vibratos y palm mute">🎸 Expr: ON</button>
+
+        <span class="tabs-ribbon-sep"></span>
+
+        <button type="button" class="btn-mini-m" onclick="abrirModalDinamicaTab()" title="Centro unificado de Dinámica y Velocity (1-127)">🎚️ Dinámica</button>
+        <button type="button" class="btn-mini-m" onclick="abrirModalAfinacionTab()" title="Afinación de cuerdas, Capo e Instrumento GM">🎛️ Afinación</button>
+        <button type="button" class="btn-mini-m" onclick="abrirModalSpeedTrainerTab()" title="Entrenador de velocidad progresiva en bucle">🚀 Speed</button>
+
+        <span class="tabs-ribbon-sep"></span>
+
+        <select id="selMarcadoresTab" onchange="irAMarcadorSeccionTab(this.value);" class="select-m" style="width:170px; min-height:32px; height:32px; padding:2px 6px; font-size:13px;" title="Saltar a sección marcada">
+          <option value="">📍 Secciones...</option>
+        </select>
+        <button type="button" class="btn-mini-m" onclick="abrirModalMarcadorTab()" title="Agregar o editar marcador en el compás actual">🏷️ Marcador</button>
+
+        <div class="grupo-triple-fijo" title="Sincronización visual / audio (ms)">
+          <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarLatenciaSyncTab(tabLatenciaSyncMs - 5)" title="Restar 5 ms">-5</button>
+          <button type="button" class="btn-mini-m btn-centro-7c" onclick="ajustarLatenciaSyncTab(0)" title="Resetear Sync a 0 ms" style="font-weight:800; color:var(--geo-acento);"><span id="lblLatenciaTab">0 ms</span></button>
+          <button type="button" class="btn-mini-m btn-paso-2c" onclick="ajustarLatenciaSyncTab(tabLatenciaSyncMs + 5)" title="Sumar 5 ms">+5</button>
+        </div>
+      </div>
+<!-- ========== FIN BLOQUE 17B | HTML - Pestaña Tabs (Cinta Horizontal de Herramientas Windows) ========== -->
+
+<!-- ========== INICIO BLOQUE 17C | HTML - Pestaña Tabs (Cierre Barra Superior Windows) ========== -->
+    </div>
+<!-- ========== FIN BLOQUE 17C | HTML - Pestaña Tabs (Cierre Barra Superior Windows) ========== -->
+
+<!-- ========== INICIO BLOQUE 18A | HTML - Pestaña Tabs (Visor Izquierdo y Panel Inspector Pistas) ========== -->
+    <div class="tabs-workspace-pc">
+      <!-- COLUMNA IZQUIERDA: HOJA DE TABLATURA + MÁSTIL VIRTUAL CLICKABLE (0-24) -->
+      <div class="tabs-visor-col-pc">
+        <div class="visor-tab-box" id="contenedorAlphaTab">
+          <div style="text-align:center; color:#64748b; font-size:15px; padding:60px 20px;">
+            Haz clic en <strong>📂 Abrir</strong> para cargar tu tablatura (.gp, .gp3, .gp4, .gp5, .musicxml), <strong>🎹+ MIDI</strong> para importar MIDI o <strong>📄 Nueva</strong> para hoja en blanco
+          </div>
+        </div>
+
+        <div class="diapason-box-tab" id="boxDiapasonTab">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:13px; color:var(--geo-texto);">
+            <span id="lblInfoDiapason">🎸 Mástil Interactivo (Haz clic en cualquier traste para escribir/cambiar nota)</span>
+            <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarDiapasonTab()" style="min-height:26px !important; height:26px !important;">✕</button>
+          </div>
+          <div id="gridDiapasonTab" class="diapason-grid"></div>
         </div>
       </div>
 
-      <!-- DESPLEGABLE FLOTANTE ÚNICO DE PISTAS (NOMBRE + SOLO + MUTE + VOLUMEN) -->
-      <div id="panelMezclaTab" class="panel-flotante-tab-drop"></div>
-    </div>
-<!-- ========== FIN BLOQUE 17C | HTML - Pestaña Tabs (Barra de Herramientas y Pistas) ========== -->
+      <!-- COLUMNA DERECHA: PANEL INSPECTOR FIJO FULL ALPHATAB (3 PESTAÑAS) -->
+      <aside class="inspector-pc-tabs" aria-label="Inspector Full AlphaTab">
+        <div class="insp-tabs-bar">
+          <button type="button" id="btnInspTabNotas" class="insp-tab-btn activo" onclick="cambiarSubtabInspectorPc('notas')">✏️ Notas</button>
+          <button type="button" id="btnInspTabCompas" class="insp-tab-btn" onclick="cambiarSubtabInspectorPc('compas')">🎼 Compás</button>
+          <button type="button" id="btnInspTabPistas" class="insp-tab-btn" onclick="cambiarSubtabInspectorPc('pistas')">🎸 Pistas</button>
+        </div>
 
-<!-- ========== INICIO BLOQUE 18 | HTML - Pestaña Tabs (Visor Principal, Panel Inspector y Mástil) ========== -->
-    <div class="visor-tab-box" id="contenedorAlphaTab">
-      <div style="text-align:center; color:#64748b; font-size:14px; padding:45px 12px;">Haz clic en <strong>📂</strong> para abrir tu tablatura (.gp, .gp3, .gp4, .gp5), <strong>🎹+</strong> para importar MIDI o <strong>📄</strong> para hoja en blanco</div>
-    </div>
+        <!-- SUBPANEL INSPECTOR 3: MEZCLADOR DE PISTAS (VOLUMEN, PANEO L/R, SOLO, MUTE, VER TODAS, RENOMBRAR, BORRAR) -->
+        <div id="inspSubpanelPistas" style="display:none; flex-direction:column; gap:7px;">
+          <div class="inspector-sec-box">
+            <div class="inspector-sec-tit">
+              <span id="textoPistaActivaTab" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎸 Pistas y Mezcla</span>
+              <button type="button" id="btnVerTodasPistasTab" class="btn-mini-m" style="min-height:24px !important; height:24px !important; padding:0 7px !important; font-size:11px; font-weight:800;" onclick="alternarVerTodasLasPistasTab()" title="Ver todas las pistas juntas en la hoja (Modo Conductor)">🎼 Ver Todas</button>
+            </div>
+            <div id="panelMezclaTab" style="display:flex; flex-direction:column; gap:5px; max-height:48vh; overflow-y:auto;">
+              <div style="font-size:13px; color:var(--geo-texto-sub); text-align:center; padding:8px;">Carga una tablatura para ver las pistas.</div>
+            </div>
+          </div>
 
-    <!-- DIAPASÓN / MÁSTIL VIRTUAL INTERACTIVO -->
-    <div class="diapason-box-tab" id="boxDiapasonTab">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:14px; color:var(--geo-texto);">
-        <span id="lblInfoDiapason">🎸 Mástil Interactivo</span>
-        <button type="button" class="btn-mini-m btn-ico-real" onclick="alternarDiapasonTab()">✕</button>
-      </div>
-      <div id="gridDiapasonTab" class="diapason-grid"></div>
+          <div class="inspector-sec-box">
+            <div class="inspector-sec-tit"><span>➕ Agregar Nueva Pista</span></div>
+            <div style="display:flex; gap:5px;">
+              <select id="selInstrumentoNuevaPistaPc" class="select-m" style="flex:1; min-height:32px; height:32px; padding:2px 6px; font-size:13px;">
+                <option value="bateria">🥁 Batería / Percusión</option>
+                <option value="guitarra_acustica" selected>🎸 Guitarra Acústica</option>
+                <option value="guitarra_limpia">🎸 Guitarra Limpia</option>
+                <option value="guitarra_overdrive">🔥 Guitarra Overdrive</option>
+                <option value="guitarra_distorsion">⚡ Guitarra Distorsión</option>
+                <option value="bajo">🎸 Bajo (4 Cuerdas)</option>
+                <option value="piano">🎹 Piano Acústico</option>
+                <option value="piano_electrico">🎹 Piano Eléctrico</option>
+                <option value="violin">🎻 Violín / Cuerdas</option>
+                <option value="saxofon">🎷 Saxofón Alto</option>
+                <option value="trompeta">🎺 Trompeta</option>
+                <option value="flauta">🎶 Flauta Traversa</option>
+              </select>
+              <button type="button" class="btn-mini-m" style="min-height:32px !important; height:32px !important; border-color:var(--geo-acento); font-weight:800;" onclick="agregarNuevaPistaScoreEdit(document.getElementById('selInstrumentoNuevaPistaPc').value)">➕ Pista</button>
+            </div>
+          </div>
+        </div>
+<!-- ========== FIN BLOQUE 18A | HTML - Pestaña Tabs (Visor Izquierdo y Panel Inspector Pistas) ========== -->
+
+<!-- ========== INICIO BLOQUE 18B | HTML - Panel Inspector Notas y Técnicas 100% AlphaTab ========== -->
+        <!-- SUBPANEL INSPECTOR 1: NOTAS, DURACIÓN Y 100% DE TÉCNICAS ALPHATAB -->
+        <div id="inspSubpanelNotas" style="display:flex; flex-direction:column; gap:7px;">
+          <div class="inspector-sec-box">
+            <div class="inspector-sec-tit">
+              <span id="lblInspectorGolpePc">✏️ Inspector de Golpe</span>
+              <div style="display:flex; gap:3px;">
+                <button type="button" class="btn-mini-m" style="min-height:24px !important; height:24px !important; padding:0 7px !important; font-size:12px;" onclick="navegarGolpeEditorTab(-1)" title="Golpe anterior (Flecha Izq)">◀</button>
+                <button type="button" class="btn-mini-m" style="min-height:24px !important; height:24px !important; padding:0 7px !important; font-size:12px;" onclick="navegarGolpeEditorTab(1)" title="Golpe siguiente (Flecha Der)">▶</button>
+              </div>
+            </div>
+
+            <div id="filaChipsInspectorPc" style="display:flex; flex-wrap:wrap; gap:4px; min-height:26px; align-items:center;">
+              <span style="font-size:12px; color:var(--geo-texto-sub);">Haz clic en una nota de la hoja</span>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:5px; font-size:13px;">
+              <span id="lblInspectorValorPc" style="font-weight:700;">🔢 Traste / Nota:</span>
+              <div class="grupo-triple-fijo">
+                <button type="button" class="btn-mini-m btn-paso-2c" style="min-height:28px !important; height:28px !important;" onclick="ajustarTrasteNotaEdit(-1)">-1</button>
+                <input type="number" id="inpInspectorTrastePc" min="0" max="87" value="0" onchange="aplicarCambioTrasteDirecto(this.value)" style="width:46px; height:28px; border:none; border-left:1px solid var(--geo-borde-btn); border-right:1px solid var(--geo-borde-btn); background:var(--geo-input); color:var(--geo-texto-input); font-size:13px; font-weight:900; text-align:center; outline:none;" />
+                <button type="button" class="btn-mini-m btn-paso-2c" style="min-height:28px !important; height:28px !important;" onclick="ajustarTrasteNotaEdit(1)">+1</button>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:4px;">
+              <select id="selDuracionInspPc" class="select-m" style="flex:1; min-height:30px; height:30px; padding:2px 5px; font-size:12px;" onchange="cambiarDuracionBeatEdit(this.value)">
+                <option value="1">1/1 Redonda</option>
+                <option value="2">1/2 Blanca</option>
+                <option value="4" selected>1/4 Negra</option>
+                <option value="8">1/8 Corchea</option>
+                <option value="16">1/16 Semicorch</option>
+                <option value="32">1/32 Fusa</option>
+              </select>
+              <button type="button" id="btnPuntilloInspPc" class="btn-mini-m tec-pill-btn" onclick="ciclarPuntilloBeatEdit()" title="Puntillo / Doble Puntillo">.</button>
+              <button type="button" id="btnTresilloInspPc" class="btn-mini-m tec-pill-btn" onclick="ciclarTupletBeatEdit()" title="Tresillo 3 / Quintillo 5 / Seisillo 6 / Septillo 7">3-6</button>
+              <button type="button" id="btnSilencioInspPc" class="btn-mini-m tec-pill-btn" onclick="alternarSilencioBeatEdit()" title="Convertir en silencio">🔇</button>
+            </div>
+
+            <div class="grid-3-m">
+              <button type="button" class="btn-mini-m tec-pill-btn" onclick="agregarGolpeEnCompasEdit()">➕ Golpe</button>
+              <button type="button" class="btn-mini-m tec-pill-btn" onclick="quitarNotaSeleccionadaActualEdit()">🗑️ Nota</button>
+              <button type="button" class="btn-mini-m tec-pill-btn" onclick="eliminarGolpeEnCompasEdit()">🗑️ Golpe</button>
+            </div>
+          </div>
+
+          <!-- TODAS LAS TÉCNICAS ALPHATAB / GUITAR PRO -->
+          <div class="inspector-sec-box">
+            <div class="inspector-sec-tit"><span>⚡ Técnicas y Expresiones AlphaTab</span></div>
+            <div style="display:flex; flex-wrap:wrap; gap:3px;">
+              <button type="button" id="btnTecPmPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('pm')">P.M.</button>
+              <button type="button" id="btnTecGhostPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('ghost')">(Ghost)</button>
+              <button type="button" id="btnTecDeadPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('dead')" title="Nota Muerta (X)">Dead (X)</button>
+              <button type="button" id="btnTecLetRingPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('letring')">Let Ring</button>
+              <button type="button" id="btnTecVibPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('vibrato')">Vibrato ~</button>
+              <button type="button" id="btnTecStaccatoPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('staccato')">Staccato .</button>
+              <button type="button" id="btnTecMarcatoPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('marcato')">Marcato ^</button>
+              <button type="button" id="btnTecFadeInPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('fadein')">Fade In &lt;</button>
+              <button type="button" id="btnTecTapPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('tap')">Tapping (T)</button>
+              <button type="button" id="btnTecSlapPc" class="btn-mini-m tec-pill-btn" onclick="ciclarSlapPopNotaEdit()">Slap/Pop</button>
+              <button type="button" id="btnTecTremPickPc" class="btn-mini-m tec-pill-btn" onclick="ciclarTremoloPickingEdit()">Trem.Pick</button>
+              <button type="button" id="btnTecWhammyPc" class="btn-mini-m tec-pill-btn" onclick="ciclarWhammyBeatEdit()" title="Palanca Whammy Bar (Dive / Dip)">Whammy</button>
+              <button type="button" id="btnTecHarmPc" class="btn-mini-m tec-pill-btn" onclick="ciclarArmonicoNotaEdit()">Armónico</button>
+              <button type="button" id="btnTecSlidePc" class="btn-mini-m tec-pill-btn" onclick="ciclarSlideNotaEdit()">Slide</button>
+              <button type="button" id="btnTecHoPc" class="btn-mini-m tec-pill-btn" onclick="alternarTecnicaNotaEdit('ho')">H.O / P.O</button>
+              <button type="button" id="btnTecBendPc" class="btn-mini-m tec-pill-btn" onclick="ciclarBendNotaEdit()">Bend</button>
+              <button type="button" id="btnTecLigPc" class="btn-mini-m tec-pill-btn" onclick="alternarLigaduraNotaEdit()">⌒ Ligar</button>
+              <button type="button" id="btnTecBrushPc" class="btn-mini-m tec-pill-btn" onclick="ciclarRasgueoBeatEdit()">Rasgueo</button>
+              <button type="button" id="btnTecCrescPc" class="btn-mini-m tec-pill-btn" onclick="ciclarCrescendoBeatEdit()" title="Crescendo / Decrescendo">Cresc &lt;&gt;</button>
+              <button type="button" id="btnTecOctPc" class="btn-mini-m tec-pill-btn" onclick="ciclarOctavaBeatEdit()" title="8va / 8vb / 15ma">8va</button>
+              <button type="button" id="btnTecPickPc" class="btn-mini-m tec-pill-btn" onclick="ciclarPickstrokeBeatEdit()">Púa v/^</button>
+            </div>
+
+            <div class="grid-2-m" style="margin-top:2px;">
+              <button type="button" class="btn-m" style="min-height:32px; font-size:12px; border-color:var(--geo-acento); font-weight:800;" onclick="abrirModalEditorNotaTab()">🥁 Batería / Avanzado</button>
+              <button type="button" class="btn-m" style="min-height:32px; font-size:12px; font-weight:800;" onclick="abrirModalDinamicaTab(true)">🎚️ Velocity (1-127)</button>
+            </div>
+          </div>
+        </div>
+<!-- ========== FIN BLOQUE 18B | HTML - Panel Inspector Notas y Técnicas 100% AlphaTab ========== -->
+
+<!-- ========== INICIO BLOQUE 18C | HTML - Panel Inspector Compás 100% AlphaTab y Cierre Tabs ========== -->
+        <!-- SUBPANEL INSPECTOR 2: COMPÁS, CASILLAS, BARRAS, CLAVE, METADATOS Y ACORDES -->
+        <div id="inspSubpanelCompas" style="display:none; flex-direction:column; gap:7px;">
+          <div class="inspector-sec-box">
+            <div class="inspector-sec-tit"><span>🎼 Estructura, Clave y Barras</span></div>
+            <div class="grid-3-m">
+              <button type="button" class="btn-mini-m tec-pill-btn" onclick="insertarCompasEnPosicionEdit(false)" title="Insertar compás aquí">➕ Aquí</button>
+              <button type="button" class="btn-mini-m tec-pill-btn" onclick="duplicarCompasActualEdit()" title="Duplicar compás actual">📋 Duplicar</button>
+              <button type="button" class="btn-mini-m tec-pill-btn" onclick="eliminarCompasActualEdit()" title="Borrar compás actual">🗑️ Borrar</button>
+            </div>
+
+            <div class="grid-2-m">
+              <div>
+                <div style="font-size:11px; color:var(--geo-texto-sub); margin-bottom:2px;">Métrica:</div>
+                <select id="selMetricaInspPc" class="select-m" style="min-height:30px; height:30px; padding:2px 6px; font-size:12px;" onchange="cambiarMetricaCompasEdit(this.value)">
+                  <option value="4/4">4/4</option><option value="3/4">3/4</option><option value="2/4">2/4</option>
+                  <option value="6/8">6/8</option><option value="5/4">5/4</option><option value="7/8">7/8</option><option value="12/8">12/8</option>
+                </select>
+              </div>
+              <div>
+                <div style="font-size:11px; color:var(--geo-texto-sub); margin-bottom:2px;">Armadura Tonal:</div>
+                <select id="selArmaduraInspPc" class="select-m" style="min-height:30px; height:30px; padding:2px 6px; font-size:12px;" onchange="cambiarArmaduraCompasEdit(this.value)">
+                  <option value="0">C / Am (0)</option>
+                  <option value="1">G / Em (1♯)</option><option value="2">D / Bm (2♯)</option><option value="3">A / F♯m (3♯)</option><option value="4">E / C♯m (4♯)</option>
+                  <option value="-1">F / Dm (1♭)</option><option value="-2">Bb / Gm (2♭)</option><option value="-3">Eb / Cm (3♭)</option><option value="-4">Ab / Fm (4♭)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2-m">
+              <div>
+                <div style="font-size:11px; color:var(--geo-texto-sub); margin-bottom:2px;">Clave Pentagrama:</div>
+                <select id="selClaveCompasInspPc" class="select-m" style="min-height:30px; height:30px; padding:2px 6px; font-size:12px;" onchange="cambiarClaveCompasEdit(this.value)">
+                  <option value="1">𝄞 Clave de Sol</option>
+                  <option value="2">𝄢 Clave de Fa</option>
+                  <option value="3">𝄡 Clave de Do (Alto)</option>
+                  <option value="4">𝄡 Clave de Do (Tenor)</option>
+                </select>
+              </div>
+              <div>
+                <div style="font-size:11px; color:var(--geo-texto-sub); margin-bottom:2px;">Tempo en compás:</div>
+                <div style="display:flex; gap:3px; align-items:center;">
+                  <input type="number" id="inpTempoCompasInspPc" min="30" max="280" placeholder="BPM" style="width:100%; height:30px; background:var(--geo-input); color:var(--geo-texto-input); border:1px solid var(--geo-borde-btn); border-radius:5px; text-align:center; font-weight:800; font-size:12px;" />
+                  <button type="button" class="btn-mini-m tec-pill-btn" onclick="aplicarTempoEnCompasActualEdit(document.getElementById('inpTempoCompasInspPc').value)" title="Fijar BPM">✓</button>
+                  <button type="button" class="btn-mini-m tec-pill-btn" onclick="aplicarTempoEnCompasActualEdit(0)" title="Quitar BPM">✕</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:3px;">
+              <button type="button" class="btn-mini-m tec-pill-btn" onclick="alternarRepeticionCompasEdit('inicio')">|: Inicio</button>
+              <button type="button" class="btn-mini-m tec-pill-btn" onclick="alternarRepeticionCompasEdit('fin')">Fin :|</button>
+              <button type="button" id="btnCasilla1Pc" class="btn-mini-m tec-pill-btn" onclick="alternarCasillaRepeticionEdit(1)">1. Casilla</button>
+              <button type="button" id="btnCasilla2Pc" class="btn-mini-m tec-pill-btn" onclick="alternarCasillaRepeticionEdit(2)">2. Casilla</button>
+              <button type="button" id="btnDobleBarraPc" class="btn-mini-m tec-pill-btn" onclick="alternarDobleBarraCompasEdit()">|| Doble</button>
+              <button type="button" id="btnBarraPunteadaPc" class="btn-mini-m tec-pill-btn" onclick="alternarBarraPunteadaCompasEdit()">┊ Punteada</button>
+              <button type="button" id="btnFermataPc" class="btn-mini-m tec-pill-btn" onclick="alternarFermataBeatEdit()">𝄐 Fermata</button>
+              <button type="button" id="btnAnacrusaPc" class="btn-mini-m tec-pill-btn" onclick="alternarAnacrusaCompasEdit()">Pickup</button>
+              <button type="button" id="btnGraceNotePc" class="btn-mini-m tec-pill-btn" onclick="ciclarGraceNoteBeatEdit()" title="Nota de adorno (Grace Note)">♪ Grace</button>
+              <button type="button" id="btnVibWidePc" class="btn-mini-m tec-pill-btn" onclick="alternarVibratoAmplioNotaEdit()" title="Vibrato Amplio (Wide)">Vib Wide</button>
+            </div>
+          </div>
+
+          <div class="inspector-sec-box">
+            <div class="inspector-sec-tit">
+              <span>🎸 Acordes, Texto y Obra</span>
+              <button type="button" class="btn-mini-m" style="min-height:22px !important; height:22px !important; padding:0 6px !important; font-size:11px; font-weight:800;" onclick="editarMetadatosObraAlphaTab()" title="Editar Título, Artista, Álbum y Copyright de la partitura">ℹ️ Info Obra</button>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <select id="selAcordeBibliotecaPc" class="select-m" style="flex:1; min-height:30px; height:30px; padding:2px 6px; font-size:12px;" onchange="aplicarAcordeBibliotecaEnGolpe(this.value)">
+                <option value="">-- Elegir Acorde con Diagrama --</option>
+                <option value="C">C Mayor (x32010)</option><option value="D">D Mayor (xx0232)</option><option value="E">E Mayor (022100)</option>
+                <option value="F">F Mayor (133211)</option><option value="G">G Mayor (320003)</option><option value="A">A Mayor (x02220)</option>
+                <option value="Am">Am Menor (x02210)</option><option value="Em">Em Menor (022000)</option><option value="Dm">Dm Menor (xx0231)</option>
+                <option value="G7">G7 Dominante (320001)</option><option value="E5">E5 Power Chord (022xxx)</option><option value="A5">A5 Power Chord (x022xx)</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <input type="text" id="inpTextoLibreGolpePc" class="input-m" placeholder="Texto / Indicación (ej. Distorsión, Clean)..." style="flex:1; min-height:30px; height:30px; padding:2px 7px; font-size:12px;" onchange="aplicarAcordeTextoBeatEdit(this.value)" />
+            </div>
+            <div class="grid-3-m">
+              <button type="button" class="btn-mini-m tec-pill-btn" onclick="copiarElementoTab('beat', false)">📄 Golpe</button>
+              <button type="button" class="btn-mini-m tec-pill-btn" onclick="copiarElementoTab('bar', false)">📄 Compás</button>
+              <button type="button" class="btn-mini-m tec-pill-btn" onclick="pegarElementoTab('bar')">📋 Pegar</button>
+            </div>
+          </div>
+        </div>
+      </aside>
     </div>
 
     <div class="flotante-tab-bar" id="flotanteTabBar">
@@ -2105,7 +2377,7 @@
       <button type="button" id="btnFullscreenTab" class="btn-flotante-tab" onclick="alternarPantallaCompletaTabs()" title="Pantalla Completa">⛶</button>
     </div>
   </div>
-<!-- ========== FIN BLOQUE 18 | HTML - Pestaña Tabs (Visor Principal, Panel Inspector y Mástil) ========== -->
+<!-- ========== FIN BLOQUE 18C | HTML - Panel Inspector Compás 100% AlphaTab y Cierre Tabs ========== -->
 
 <!-- ========== INICIO BLOQUE 19A | HTML - Modal Tabs: Dinámica y Velocity (1 - 127) ========== -->
   <!-- MODAL 1: CENTRO UNIFICADO DE DINÁMICA Y VELOCITY (GP5 ppp-fff + VELOCITY 1-127 + AUTO-DETECCIÓN DE TIEMPOS) -->
@@ -2335,12 +2607,13 @@
     </div>
   </div>
 <!-- ========== FIN BLOQUE 21B | HTML - Modal Tabs: Afinación, Capo, Perfiles Mapa MIDI y Exportar ========== -->
-<!-- ========== INICIO BLOQUE 21C | HTML - Modal Tabs: Afinación, Capo, Perfiles Mapa MIDI y Exportar ========== -->
-  <!-- MODAL 6: EXPORTACIÓN COMPLETA (MIDI POR PISTAS / OCTAVAS / MAPA BATERÍA + MUSICXML + PDF) -->
+
+<!-- ========== INICIO BLOQUE 21C | HTML - Modal Tabs: Exportar GP7, MIDI, MusicXML y PDF ========== -->
+  <!-- MODAL 6: EXPORTACIÓN COMPLETA (GUITAR PRO .GP + MIDI POR PISTAS + MUSICXML + PDF) -->
   <div id="modalExportarTab" class="modal-tab-overlay">
     <div class="modal-tab-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">⬇️ Exportar (REAPER / Guitar Pro)</span>
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">⬇️ Exportar (Guitar Pro / REAPER)</span>
         <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalExportarTab')">✕</button>
       </div>
 
@@ -2357,7 +2630,10 @@
       <div id="contenedorPistasExportMidi" style="display:flex; flex-direction:column; gap:5px; max-height:28vh; overflow-y:auto; margin-bottom:10px;"></div>
 
       <div style="display:flex; flex-direction:column; gap:6px;">
-        <button type="button" class="btn-m" style="min-height:38px;" onclick="ejecutarExportacionMidiSeleccionado()">⬇️ MIDI (.mid)</button>
+        <div class="grid-2-m">
+          <button type="button" class="btn-m" style="min-height:38px; border-color:var(--geo-acento); font-weight:800;" onclick="exportarGuitarProNativoTab()">⬇️ Guitar Pro (.gp)</button>
+          <button type="button" class="btn-m" style="min-height:38px;" onclick="ejecutarExportacionMidiSeleccionado()">⬇️ MIDI (.mid)</button>
+        </div>
         <div class="grid-2-m">
           <button type="button" class="btn-m" style="min-height:38px;" onclick="exportarMusicXmlTab()">⬇️ MusicXML</button>
           <button type="button" class="btn-m" style="min-height:38px;" onclick="cerrarModalTabId('modalExportarTab'); imprimirTablatura();">🖨️ PDF</button>
@@ -2401,7 +2677,8 @@
       </div>
     </div>
   </div>
-<!-- ========== FIN BLOQUE 21C | HTML - Modal Tabs: Afinación, Capo, Perfiles Mapa MIDI y Exportar ========== -->
+<!-- ========== FIN BLOQUE 21C | HTML - Modal Tabs: Exportar GP7, MIDI, MusicXML y PDF ========== -->
+
 <!-- ========== INICIO BLOQUE 22A | HTML - Modal Tabs: Editor de Notas, Técnicas y Batería GP5 ========== -->
   <!-- MODAL 4B: NUEVA TABLATURA EN BLANCO CON SELECTOR DE INSTRUMENTO -->
   <div id="modalNuevaTablaturaOpciones" class="modal-tab-overlay">
@@ -8759,7 +9036,23 @@
     }
 // ========== FIN BLOQUE 45A | JS - Sintetizador de Notas, Expresiones y Cursores en Hoja ==========
 
-// ========== INICIO BLOQUE 45B | JS - Sintetizador de Notas, Expresiones y Cursores en Hoja ==========
+// ========== INICIO BLOQUE 45B | JS - Sintetizador de Notas, Paneo Estéreo y Expresiones AlphaTab ==========
+    let tabPannersPorPista = [];
+
+    function obtenerDestinoConPaneoPista(trackIdx) {
+      const destinoBase = obtenerSalidaLimpiaTabs(audioCtx) || audioCtx.destination;
+      const cfg = tabMezclaTracks[trackIdx];
+      const panVal = (cfg && typeof cfg.pan === "number") ? Math.max(-1, Math.min(1, cfg.pan)) : 0;
+      if (panVal === 0 || typeof audioCtx.createStereoPanner !== "function") return destinoBase;
+      if (!tabPannersPorPista[trackIdx] || tabPannersPorPista[trackIdx].context !== audioCtx) {
+        const pn = audioCtx.createStereoPanner();
+        pn.connect(destinoBase);
+        tabPannersPorPista[trackIdx] = pn;
+      }
+      tabPannersPorPista[trackIdx].pan.setValueAtTime(panVal, audioCtx.currentTime);
+      return tabPannersPorPista[trackIdx];
+    }
+
     function aplicarExpresionesNodoMelodico(nodo, n, t0, dur) {
       if (!tabExpresionesGuitarraActivas || !nodo || !n) return;
       const paramDetune = nodo.detune || (nodo.source && nodo.source.detune);
@@ -8780,7 +9073,7 @@
           paramDetune.linearRampToValueAtTime(200, t0 + dur * 0.45);
         }
         if (Number(n.slideOutType) > 0) {
-          const dir = (n.slideOutType === 2) ? 200 : -200;
+          const dir = (n.slideOutType === 2 || n.slideOutType === 4) ? 200 : -200;
           paramDetune.linearRampToValueAtTime(Math.max(-1200, Math.min(1200, centsActual + dir)), t0 + dur);
         } else if (Number(n.vibrato) > 0 && dur > 0.25) {
           const pasos = Math.min(14, Math.max(4, Math.floor(dur * 10)));
@@ -8809,28 +9102,48 @@
         return;
       }
 
-      const notaFinal = Math.max(21, Math.min(108, ev.midi + tabTonoActual));
+      const nRef = ev.notaRef;
+      let notaFinal = Math.max(21, Math.min(108, ev.midi + tabTonoActual));
       const topeDur = ev.esLigada ? 12.0 : 2.6;
       let dur = Math.min(topeDur, Math.max(0.11, (ev.dur / tabVelocidad) * 0.96));
-      const nRef = ev.notaRef;
 
       if (tabExpresionesGuitarraActivas && nRef) {
-        if (nRef.isPalmMute && !ev.esLigada) dur = Math.max(0.075, dur * 0.38);
-        else if (nRef.isLetRing) dur = Math.min(topeDur, Math.max(dur, 1.8));
+        if (nRef.isDead) {
+          dur = 0.055;
+          volFinal *= 0.42;
+        } else if (nRef.isStaccato && !ev.esLigada) {
+          dur = Math.max(0.075, dur * 0.45);
+        } else if (nRef.isPalmMute && !ev.esLigada) {
+          dur = Math.max(0.075, dur * 0.38);
+        } else if (nRef.isLetRing) {
+          dur = Math.min(topeDur, Math.max(dur, 1.8));
+        }
         if (nRef.isGhost) volFinal *= 0.45;
+        if (Number(nRef.harmonicType) > 0) notaFinal = Math.min(108, notaFinal + 12);
       }
 
       const instGM = cfg.nombreGM ? tabInstrumentosCargados[cfg.nombreGM] : null;
       if (instGM && typeof instGM.play === "function") {
         try {
-          const nodoNota = instGM.play(notaFinal, t0, { duration: dur, gain: volFinal * 0.72 });
+          const destinoPista = obtenerDestinoConPaneoPista(ev.trackIdx);
+          const tremSpeed = (tabExpresionesGuitarraActivas && nRef && nRef.beat) ? Number(nRef.beat.tremoloSpeed || 0) : 0;
+          if (tremSpeed > 0 && dur > 0.14) {
+            const subPaso = tremSpeed === 32 ? 0.055 : (tremSpeed === 16 ? 0.08 : 0.11);
+            const reps = Math.min(16, Math.max(2, Math.floor(dur / subPaso)));
+            for (let r = 0; r < reps; r++) {
+              const nd = instGM.play(notaFinal, t0 + r * subPaso, { duration: subPaso * 0.9, gain: volFinal * 0.68, destination: destinoPista });
+              registrarNodoSonandoTab(nd, subPaso);
+            }
+            return;
+          }
+          const nodoNota = instGM.play(notaFinal, t0, { duration: dur, gain: volFinal * 0.72, destination: destinoPista });
           aplicarExpresionesNodoMelodico(nodoNota, nRef, t0, dur);
           registrarNodoSonandoTab(nodoNota, dur);
-          return;
         } catch (e) {}
       }
     }
-// ========== FIN BLOQUE 45B | JS - Sintetizador de Notas, Expresiones y Cursores en Hoja ==========
+// ========== FIN BLOQUE 45B | JS - Sintetizador de Notas, Paneo Estéreo y Expresiones AlphaTab ==========
+
 // ========== INICIO BLOQUE 45C | JS - Sintetizador de Notas, Expresiones y Cursores en Hoja ==========
     let tabCountInActivo = false, tabMetroActivo = false, tabUltimoBeatMetro = -1;
     let tabLatenciaSyncMs = Number(localStorage.getItem("geostudio_tab_sync_ms") || 0);
@@ -9094,7 +9407,23 @@
       if (tActual >= tabDuracionTotal) detenerTablatura();
     }
 // ========== FIN BLOQUE 46A | JS - Bucles, Loops de Reproducción, Gestos y Eventos AlphaTab ==========
-// ========== INICIO BLOQUE 46B | JS - Bucles, Loops de Reproducción, Gestos y Eventos AlphaTab ==========
+
+// ========== INICIO BLOQUE 46B | JS - Bucles, Loops de Reproducción, Modo Conductor y Eventos AlphaTab ==========
+    let tabVerTodasLasPistas = false;
+
+    function alternarVerTodasLasPistasTab() {
+      if (!alphaTabApi || !pistasTabActuales.length) return;
+      tabVerTodasLasPistas = !tabVerTodasLasPistas;
+      const btn = document.getElementById("btnVerTodasPistasTab");
+      if (btn) {
+        btn.style.border = tabVerTodasLasPistas ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
+        btn.style.color = tabVerTodasLasPistas ? "var(--geo-acento)" : "var(--geo-texto-btn)";
+      }
+      const mostrarPart = Boolean(document.getElementById("chkMostrarPartituraTab")?.checked);
+      aplicarPerfilVisualPistasTab(mostrarPart);
+      elEstado.innerText = tabVerTodasLasPistas ? "🎼 Mostrando todas las pistas juntas" : "🎸 Mostrando pista individual";
+    }
+
     function loopVisualTab() {
       if (!tabSonando || !audioCtx) return;
       const desfaseSeg = (tabLatenciaSyncMs / 1000) * tabVelocidad;
@@ -9137,7 +9466,11 @@
       } else {
         alphaTabApi.updateSettings();
       }
-      alphaTabApi.renderTracks([pistasTabActuales[pistaVisibleTabIdx]]);
+      if (tabVerTodasLasPistas) {
+        alphaTabApi.renderTracks(pistasTabActuales);
+      } else {
+        alphaTabApi.renderTracks([pistasTabActuales[pistaVisibleTabIdx]]);
+      }
       if (typeof renderizarDiapasonTrackTab === "function") renderizarDiapasonTrackTab();
     }
 
@@ -9181,8 +9514,10 @@
       const tDestino = comp.tIni + ratioBeat * (comp.tFin - comp.tIni);
       tabAutoScrollPausadoHasta = performance.now() + 1400;
       saltarATiempoEnTablatura(tDestino, beat);
+      if (typeof sincronizarUIEditorTab === "function") sincronizarUIEditorTab();
     }
-// ========== FIN BLOQUE 46B | JS - Bucles, Loops de Reproducción, Gestos y Eventos AlphaTab ==========
+// ========== FIN BLOQUE 46B | JS - Bucles, Loops de Reproducción, Modo Conductor y Eventos AlphaTab ==========
+
 // ========== INICIO BLOQUE 46C | JS - Bucles, Loops de Reproducción, Gestos y Eventos AlphaTab ==========
     function vincularGestosPinchZoomTab(visor) {
       if (!visor || visor._pinchZoomTabVinculado) return;
@@ -9304,14 +9639,8 @@
       });
     }
 // ========== FIN BLOQUE 46C | JS - Bucles, Loops de Reproducción, Gestos y Eventos AlphaTab ==========
-// ========== INICIO BLOQUE 47A | JS - Lector XML GPIF (Guitar Pro 8) y Dinámicas Individuales ==========
-    function cerrarPanelesFlotantesTab() {
-      ["panelRecientesTab", "panelHerramientasTab", "panelMezclaTab"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = "none";
-      });
-    }
 
+// ========== INICIO BLOQUE 47A | JS - Lector XML GPIF (Guitar Pro 8) y Dinámicas Individuales ==========
     let tabMapaDinamicasGp8Actual = null;
     let tabMarcadoresGp5Binario = null;
 
@@ -9342,6 +9671,7 @@
       return Object.keys(mapaGlobal).length ? mapaGlobal : null;
     }
 // ========== FIN BLOQUE 47A | JS - Lector XML GPIF (Guitar Pro 8) y Dinámicas Individuales ==========
+
 // ========== INICIO BLOQUE 47B | JS - Lector XML GPIF (Guitar Pro 8) y Dinámicas Individuales ==========
     function parsearDinamicasDesdeXmlGpif(xmlStr) {
       try {
@@ -9637,23 +9967,20 @@
       inp.value = "";
     }
 // ========== FIN BLOQUE 49A | JS - Apertura de Tablaturas, Mezclador de Pistas y Marcadores ==========
-// ========== INICIO BLOQUE 49B | JS - Apertura de Tablaturas, Mezclador de Pistas y Marcadores ==========
+
+// ========== INICIO BLOQUE 49B | JS - Mezclador de Pistas Fijo con Paneo Estéreo y Gestión ==========
+    function cerrarPanelesFlotantesTab() {
+      const pRec = document.getElementById("panelRecientesTab");
+      if (pRec) pRec.style.display = "none";
+    }
+
     function alternarPanelMezclaTab() {
-      const p = document.getElementById("panelMezclaTab");
-      if (!p) return;
-      const estabaAbierto = (p.style.display === "block");
-      cerrarPanelesFlotantesTab();
-      if (estabaAbierto) return;
+      cambiarSubtabInspectorPc("pistas");
       renderizarMezcladorPistasTab();
-      p.style.display = "block";
     }
 
     function alternarPanelHerramientasTab() {
-      const p = document.getElementById("panelHerramientasTab");
-      if (!p) return;
-      const estabaAbierto = (p.style.display === "block");
-      cerrarPanelesFlotantesTab();
-      if (!estabaAbierto) p.style.display = "block";
+      abrirModalConfigAlphaTab();
     }
 
     function alternarPartituraEnTabs(mostrar) {
@@ -9661,69 +9988,120 @@
       guardarTabRecienteYEstado();
     }
 
+    function renombrarPistaTab(idx) {
+      const tr = pistasTabActuales[idx];
+      if (!tr) return;
+      const nuevo = prompt("Nuevo nombre para esta pista:", tr.name || `Pista ${idx + 1}`);
+      if (!nuevo || !nuevo.trim()) return;
+      tr.name = nuevo.trim().slice(0, 32);
+      actualizarTextoPistaActivaTab();
+      renderizarMezcladorPistasTab();
+      if (alphaTabApi) alphaTabApi.render();
+    }
+
+    function eliminarPistaTab(idx) {
+      if (!alphaTabApi || !alphaTabApi.score || pistasTabActuales.length <= 1) {
+        elEstado.innerText = "⚠️ Debe quedar al menos una pista en la tablatura.";
+        return;
+      }
+      const tr = pistasTabActuales[idx];
+      if (!confirm(`¿Eliminar la pista "${tr?.name || idx + 1}"?`)) return;
+      alphaTabApi.score.tracks.splice(idx, 1);
+      pistasTabActuales = alphaTabApi.score.tracks;
+      tabMezclaTracks.splice(idx, 1);
+      pistaVisibleTabIdx = Math.max(0, Math.min(pistasTabActuales.length - 1, pistaVisibleTabIdx));
+      actualizarTextoPistaActivaTab();
+      renderizarMezcladorPistasTab();
+      refrezcarEdicionTab();
+    }
+
     function renderizarMezcladorPistasTab() {
       const cont = document.getElementById("panelMezclaTab");
       if (!cont) return;
-      cont.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid var(--geo-borde-sutil);">` +
-        `<span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🎸 Pistas y Mezcla</span>` +
-        `<button type="button" class="btn-mini-m" onclick="cerrarPanelesFlotantesTab()" style="font-weight:900;">✕</button></div>`;
+      cont.style.display = "flex";
+      cont.innerHTML = "";
 
       if (!pistasTabActuales.length) {
-        cont.innerHTML += `<div style="font-size:14px; color:var(--geo-texto-sub); text-align:center; padding:8px;">Carga un archivo .gp o .mid primero.</div>`;
+        cont.innerHTML = `<div style="font-size:13px; color:var(--geo-texto-sub); text-align:center; padding:8px;">Carga una tablatura para ver las pistas.</div>`;
         return;
       }
 
       pistasTabActuales.forEach((tr, idx) => {
         const esActiva = (idx === pistaVisibleTabIdx);
-        const cfg = tabMezclaTracks[idx] || { mute: false, solo: false, vol: 1.0 };
-        const row = document.createElement("div");
-        row.style.cssText = `display:flex; align-items:center; gap:6px; background:${esActiva ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${esActiva ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:7px; padding:6px 8px; margin-bottom:5px;`;
+        if (!tabMezclaTracks[idx]) tabMezclaTracks[idx] = { mute: false, solo: false, vol: 1.0, pan: 0, nombreGM: "" };
+        const cfg = tabMezclaTracks[idx];
+        const card = document.createElement("div");
+        card.style.cssText = `display:flex; flex-direction:column; gap:4px; background:${esActiva ? "var(--geo-card)" : "var(--geo-celda)"}; border:1px solid ${esActiva ? "var(--geo-acento)" : "var(--geo-borde-btn)"}; border-radius:6px; padding:5px 7px;`;
+
+        const topRow = document.createElement("div");
+        topRow.style.cssText = "display:flex; align-items:center; gap:4px;";
 
         const btnSel = document.createElement("button");
         btnSel.type = "button";
-        btnSel.style.cssText = `flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${esActiva ? "var(--geo-acento)" : "var(--geo-texto)"}; font-size:14px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; padding:2px 0;`;
-        btnSel.textContent = `${idx + 1}. ${tr.name || "Pista " + (idx + 1)}`;
+        btnSel.style.cssText = `flex:1; min-width:0; background:transparent; border:none; text-align:left; color:${esActiva ? "var(--geo-acento)" : "var(--geo-texto)"}; font-size:13px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; padding:1px 0;`;
+        btnSel.textContent = `${esActiva ? "▶ " : ""}${idx + 1}. ${tr.name || "Pista " + (idx + 1)}`;
         btnSel.onclick = () => {
           pistaVisibleTabIdx = idx;
           actualizarTextoPistaActivaTab();
           renderizarMezcladorPistasTab();
-          cerrarPanelesFlotantesTab();
           const mostrarPart = Boolean(document.getElementById("chkMostrarPartituraTab")?.checked);
           aplicarPerfilVisualPistasTab(mostrarPart);
+          if (typeof sincronizarUIEditorTab === "function") sincronizarUIEditorTab();
           guardarTabRecienteYEstado();
         };
+
+        const btnRen = document.createElement("button");
+        btnRen.type = "button"; btnRen.className = "btn-mini-m"; btnRen.textContent = "✏️"; btnRen.title = "Renombrar pista";
+        btnRen.style.cssText = "min-height:22px !important; height:22px !important; width:24px !important; padding:0 !important; font-size:11px !important;";
+        btnRen.onclick = () => renombrarPistaTab(idx);
+
+        const btnDel = document.createElement("button");
+        btnDel.type = "button"; btnDel.className = "btn-mini-m"; btnDel.textContent = "🗑️"; btnDel.title = "Eliminar pista";
+        btnDel.style.cssText = "min-height:22px !important; height:22px !important; width:24px !important; padding:0 !important; font-size:11px !important;";
+        btnDel.onclick = () => eliminarPistaTab(idx);
+
+        topRow.appendChild(btnSel); topRow.appendChild(btnRen); topRow.appendChild(btnDel);
+
+        const botRow = document.createElement("div");
+        botRow.style.cssText = "display:flex; align-items:center; gap:5px; font-size:11px;";
 
         const btnS = document.createElement("button");
-        btnS.type = "button"; btnS.className = "btn-mini-m"; btnS.textContent = "S";
-        btnS.style.background = cfg.solo ? "#d97706" : "var(--geo-btn)";
-        btnS.onclick = () => {
-          cfg.solo = !cfg.solo;
-          btnS.style.background = cfg.solo ? "#d97706" : "var(--geo-btn)";
-          guardarTabRecienteYEstado();
-        };
+        btnS.type = "button"; btnS.className = "btn-mini-m"; btnS.textContent = "S"; btnS.title = "Solo";
+        btnS.style.cssText = `min-height:22px !important; height:22px !important; width:24px !important; padding:0 !important; font-size:11px !important; font-weight:900; background:${cfg.solo ? "#d97706" : "var(--geo-btn)"};`;
+        btnS.onclick = () => { cfg.solo = !cfg.solo; btnS.style.background = cfg.solo ? "#d97706" : "var(--geo-btn)"; guardarTabRecienteYEstado(); };
 
         const btnM = document.createElement("button");
-        btnM.type = "button"; btnM.className = "btn-mini-m"; btnM.textContent = "M";
-        btnM.style.background = cfg.mute ? "#dc2626" : "var(--geo-btn)";
-        btnM.onclick = () => {
-          cfg.mute = !cfg.mute;
-          btnM.style.background = cfg.mute ? "#dc2626" : "var(--geo-btn)";
-          guardarTabRecienteYEstado();
-        };
+        btnM.type = "button"; btnM.className = "btn-mini-m"; btnM.textContent = "M"; btnM.title = "Mute";
+        btnM.style.cssText = `min-height:22px !important; height:22px !important; width:24px !important; padding:0 !important; font-size:11px !important; font-weight:900; background:${cfg.mute ? "#dc2626" : "var(--geo-btn)"};`;
+        btnM.onclick = () => { cfg.mute = !cfg.mute; btnM.style.background = cfg.mute ? "#dc2626" : "var(--geo-btn)"; guardarTabRecienteYEstado(); };
 
         const slVol = document.createElement("input");
         slVol.type = "range"; slVol.min = "0"; slVol.max = "100"; slVol.value = String(Math.round((cfg.vol ?? 1) * 100));
-        slVol.style.cssText = "width:68px; accent-color:var(--geo-acento);";
-        slVol.oninput = () => {
-          cfg.vol = Number(slVol.value) / 100;
-          guardarTabRecienteYEstado();
+        slVol.title = "Volumen"; slVol.style.cssText = "flex:1; min-width:50px; accent-color:var(--geo-acento); cursor:pointer;";
+        slVol.oninput = () => { cfg.vol = Number(slVol.value) / 100; guardarTabRecienteYEstado(); };
+
+        const lblPan = document.createElement("span");
+        lblPan.style.cssText = "font-weight:800; min-width:26px; text-align:right; color:var(--geo-texto-sub);";
+        const pInit = Math.round((cfg.pan ?? 0) * 100);
+        lblPan.textContent = pInit === 0 ? "C" : (pInit < 0 ? `L${Math.abs(pInit)}` : `R${pInit}`);
+
+        const slPan = document.createElement("input");
+        slPan.type = "range"; slPan.min = "-100"; slPan.max = "100"; slPan.value = String(pInit);
+        slPan.title = "Paneo Estéreo (Izq - Centro - Der)"; slPan.style.cssText = "width:56px; accent-color:#38bdf8; cursor:pointer;";
+        slPan.ondblclick = () => { slPan.value = "0"; cfg.pan = 0; lblPan.textContent = "C"; };
+        slPan.oninput = () => {
+          const v = Number(slPan.value);
+          cfg.pan = v / 100;
+          lblPan.textContent = v === 0 ? "C" : (v < 0 ? `L${Math.abs(v)}` : `R${v}`);
         };
 
-        row.appendChild(btnSel); row.appendChild(btnS); row.appendChild(btnM); row.appendChild(slVol);
-        cont.appendChild(row);
+        botRow.appendChild(btnS); botRow.appendChild(btnM); botRow.appendChild(slVol); botRow.appendChild(lblPan); botRow.appendChild(slPan);
+        card.appendChild(topRow); card.appendChild(botRow);
+        cont.appendChild(card);
       });
     }
-// ========== FIN BLOQUE 49B | JS - Apertura de Tablaturas, Mezclador de Pistas y Marcadores ==========
+// ========== FIN BLOQUE 49B | JS - Mezclador de Pistas Fijo con Paneo Estéreo y Gestión ==========
+
 // ========== INICIO BLOQUE 50A | JS - Modo Noche Tabs, Marcadores, Tono y Transporte ==========
     function aplicarEstadoNocheTab(activo) {
       const v = document.getElementById("contenedorAlphaTab");
@@ -10465,7 +10843,7 @@
     }
 // ========== FIN BLOQUE 51C | JS - Centro de Dinámica y Velocity (GP5 + Groove) ==========
 
-// ========== INICIO BLOQUE 52A | JS - Speed Trainer, Mapa de Compases y Mástil Interactivo ==========
+// ========== INICIO BLOQUE 52A | JS - Speed Trainer, Mapa de Compases y Mástil Clickable 0-24 ==========
     let tabSpeedTrainerCfg = { activo: false, bpmIni: 90, bpmFin: 120, paso: 5 };
     let tabDiapasonVisible = false;
     let tabUltimoCompasVivoUI = -1;
@@ -10575,6 +10953,46 @@
       if (tabDiapasonVisible) renderizarDiapasonTrackTab();
     }
 
+    function escribirNotaDesdeMastilVirtual(cuerdaNum, trasteNum, midiBaseCuerda) {
+      if (!alphaTabApi || !alphaTabApi.score || !pistasTabActuales.length) return;
+      const tr = pistasTabActuales[pistaVisibleTabIdx];
+      if (!tr || tr._esBateriaGeo || tr.isPercussion) return;
+      const beat = obtenerBeatActualEditor();
+      if (!beat || !window.alphaTab) return;
+
+      guardarSnapshotDeshacerEdit();
+      tabCuerdaActivaEdit = cuerdaNum;
+      if (!Array.isArray(beat.notes)) beat.notes = new Array();
+      let notaObj = beat.notes.find(n => Number(n.string) === cuerdaNum);
+
+      if (notaObj && Number(notaObj.fret) === trasteNum) {
+        const idx = beat.notes.indexOf(notaObj);
+        beat.notes.splice(idx, 1);
+        if (!beat.notes.length) { beat.isRest = true; tabNotaSeleccionadaRef = null; }
+        else tabNotaSeleccionadaRef = beat.notes[0];
+      } else {
+        beat.isRest = false;
+        if (!notaObj) {
+          notaObj = new window.alphaTab.model.Note();
+          notaObj.string = cuerdaNum;
+          beat.addNote(notaObj);
+        }
+        notaObj.fret = trasteNum;
+        tabNotaSeleccionadaRef = notaObj;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const cfg = tabMezclaTracks[pistaVisibleTabIdx];
+          const inst = cfg && cfg.nombreGM ? tabInstrumentosCargados[cfg.nombreGM] : null;
+          if (inst && typeof inst.play === "function") {
+            inst.play(midiBaseCuerda + trasteNum + tabTonoActual, audioCtx.currentTime, { duration: 0.45, gain: 0.65 });
+          }
+        } catch (e) {}
+      }
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
     function renderizarDiapasonTrackTab() {
       if (!tabDiapasonVisible || !pistasTabActuales.length) return;
       const tr = pistasTabActuales[pistaVisibleTabIdx];
@@ -10587,18 +11005,23 @@
       const nombresNotas = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
       for (let c = 0; c < tuning.length; c++) {
-        const notaCuerda = nombresNotas[(tuning[c] % 12 + 12) % 12] || "-";
+        const cuerdaNum = c + 1;
+        const midiCuerda = tuning[c];
+        const notaCuerda = nombresNotas[(midiCuerda % 12 + 12) % 12] || "-";
         const lbl = document.createElement("div");
         lbl.className = "traste-celda";
         lbl.style.cssText = "background:#1c1917; color:var(--geo-acento); font-weight:900;";
         lbl.textContent = notaCuerda;
         grid.appendChild(lbl);
 
-        for (let f = 0; f <= 15; f++) {
+        for (let f = 0; f <= 24; f++) {
           const cel = document.createElement("div");
           cel.className = "traste-celda";
-          cel.id = `fretCelda_${c + 1}_${f}`;
-          cel.textContent = f === 0 ? "0" : (c === tuning.length - 1 && (f === 3 || f === 5 || f === 7 || f === 9 || f === 12 || f === 15) ? "•" : "");
+          cel.id = `fretCelda_${cuerdaNum}_${f}`;
+          cel.title = `Cuerda ${cuerdaNum} · Traste ${f}`;
+          const esMarca = (c === tuning.length - 1 && [3, 5, 7, 9, 12, 15, 17, 19, 21, 24].includes(f));
+          cel.textContent = f === 0 ? "0" : (esMarca ? "•" : "");
+          cel.onclick = () => escribirNotaDesdeMastilVirtual(cuerdaNum, f, midiCuerda);
           grid.appendChild(cel);
         }
       }
@@ -10609,8 +11032,7 @@
       document.querySelectorAll("#gridDiapasonTab .activo-nota").forEach(el => {
         el.classList.remove("activo-nota");
         const partes = el.id.split("_");
-        if (partes[2] === "0") el.textContent = "0";
-        else el.textContent = "";
+        el.textContent = partes[2] === "0" ? "0" : "";
       });
       for (let i = 0; i < tabEventosAudio.length; i++) {
         const ev = tabEventosAudio[i];
@@ -10624,7 +11046,7 @@
         }
       }
     }
-// ========== FIN BLOQUE 52A | JS - Speed Trainer, Mapa de Compases y Mástil Interactivo ==========
+// ========== FIN BLOQUE 52A | JS - Speed Trainer, Mapa de Compases y Mástil Clickable 0-24 ==========
 
 // ========== INICIO BLOQUE 52B | JS - Afinaciones Predefinidas, Capo e Instrumentos General MIDI ==========
     const PRESETS_AFINACION_BASE = {
@@ -11047,23 +11469,33 @@
       aplicarVelocityDirectaBeatEdit(actual + delta);
     }
 // ========== FIN BLOQUE 53B | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
-// ========== INICIO BLOQUE 53C | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
-    function renderizarChipsNotasGolpeEditor(beat, esBat) {
-      const cont = document.getElementById("filaChipsNotasGolpeTab");
-      const btnQuitar = document.getElementById("btnQuitarNotaEncuadrada");
+
+// ========== INICIO BLOQUE 53C | JS - Pestañas del Inspector y Chips de Notas ==========
+    function cambiarSubtabInspectorPc(sub) {
+      const paneles = { notas: "inspSubpanelNotas", compas: "inspSubpanelCompas", pistas: "inspSubpanelPistas" };
+      const botones = { notas: "btnInspTabNotas", compas: "btnInspTabCompas", pistas: "btnInspTabPistas" };
+      Object.keys(paneles).forEach(k => {
+        const p = document.getElementById(paneles[k]);
+        const b = document.getElementById(botones[k]);
+        if (p) p.style.display = (k === sub) ? "flex" : "none";
+        if (b) b.classList.toggle("activo", k === sub);
+      });
+      if (sub === "pistas" && typeof renderizarMezcladorPistasTab === "function") {
+        renderizarMezcladorPistasTab();
+      }
+    }
+
+    function renderizarChipsEnContenedor(cont, beat, esBat) {
       if (!cont) return;
       cont.innerHTML = "";
       const notas = (beat && Array.isArray(beat.notes)) ? beat.notes : new Array();
       if (!notas.length) {
-        if (btnQuitar) btnQuitar.style.display = "none";
         cont.innerHTML = `<span style="font-size:12px; color:var(--geo-texto-sub);">Silencio (sin notas en este golpe)</span>`;
         return;
       }
       if (!tabNotaSeleccionadaRef || !notas.includes(tabNotaSeleccionadaRef)) {
         tabNotaSeleccionadaRef = notas[0];
       }
-      if (btnQuitar) btnQuitar.style.display = "inline-flex";
-
       const ordenadas = notas.slice().sort((a, b) => (Number(b.string) || 1) - (Number(a.string) || 1));
       ordenadas.forEach(n => {
         const esSel = (n === tabNotaSeleccionadaRef);
@@ -11075,7 +11507,7 @@
         const chip = document.createElement("button");
         chip.type = "button";
         chip.className = "btn-mini-m";
-        chip.style.cssText = `padding:3px 8px; min-height:28px; font-size:12px; font-weight:800; border:${esSel ? "2px solid #2563eb" : "1px solid var(--geo-borde-btn)"}; background:${esSel ? "var(--geo-card)" : "var(--geo-btn)"};`;
+        chip.style.cssText = `padding:2px 7px; min-height:26px !important; height:26px !important; font-size:12px; font-weight:800; border:${esSel ? "2px solid #2563eb" : "1px solid var(--geo-borde-btn)"}; background:${esSel ? "var(--geo-card)" : "var(--geo-btn)"};`;
         chip.textContent = (esSel ? "🔲 " : "") + etq;
         chip.onclick = () => {
           tabNotaSeleccionadaRef = n;
@@ -11086,6 +11518,16 @@
         };
         cont.appendChild(chip);
       });
+    }
+
+    function renderizarChipsNotasGolpeEditor(beat, esBat) {
+      const cont = document.getElementById("filaChipsNotasGolpeTab");
+      const contPc = document.getElementById("filaChipsInspectorPc");
+      const btnQuitar = document.getElementById("btnQuitarNotaEncuadrada");
+      const notas = (beat && Array.isArray(beat.notes)) ? beat.notes : new Array();
+      if (btnQuitar) btnQuitar.style.display = notas.length ? "inline-flex" : "none";
+      renderizarChipsEnContenedor(cont, beat, esBat);
+      renderizarChipsEnContenedor(contPc, beat, esBat);
     }
 
     function quitarNotaSeleccionadaActualEdit() {
@@ -11103,6 +11545,64 @@
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
+// ========== FIN BLOQUE 53C | JS - Pestañas del Inspector y Chips de Notas ==========
+
+// ========== INICIO BLOQUE 53D | JS - Sincronización en Vivo 100% Técnicas y Compás en Inspector ==========
+    function actualizarEstadosBotonesTecnicasPc(n, beat, mb) {
+      const setAct = (id, cond) => { const el = document.getElementById(id); if (el) el.classList.toggle("activo", Boolean(cond)); };
+      setAct("btnTecPmPc", n && n.isPalmMute);
+      setAct("btnTecGhostPc", n && n.isGhost);
+      setAct("btnTecDeadPc", n && n.isDead);
+      setAct("btnTecLetRingPc", n && n.isLetRing);
+      setAct("btnTecVibPc", n && Number(n.vibrato) > 0);
+      setAct("btnTecStaccatoPc", n && n.isStaccato);
+      setAct("btnTecMarcatoPc", n && Number(n.accentuated) === 2);
+      setAct("btnTecFadeInPc", beat && beat.fadeIn);
+      setAct("btnTecTapPc", beat && beat.tap);
+      setAct("btnTecSlapPc", n && Number(n.slapPop) > 0);
+      setAct("btnTecTremPickPc", beat && Number(beat.tremoloSpeed) > 0);
+      setAct("btnTecWhammyPc", beat && (beat.hasWhammyBar || (beat.whammyBarPoints && beat.whammyBarPoints.length)));
+      setAct("btnTecHarmPc", n && Number(n.harmonicType) > 0);
+      setAct("btnTecSlidePc", n && Number(n.slideOutType) > 0);
+      setAct("btnTecHoPc", n && n.isHammerPullOrigin);
+      setAct("btnTecBendPc", n && (n.hasBend || (n.bendPoints && n.bendPoints.length)));
+      setAct("btnTecLigPc", n && (n.tieDestination || n.isTieDestination));
+      setAct("btnTecBrushPc", beat && Number(beat.brushType) > 0);
+      setAct("btnTecCrescPc", beat && Number(beat.crescendo) > 0);
+      setAct("btnTecOctPc", beat && Number(beat.ottava) > 0);
+
+      const bPun = document.getElementById("btnPuntilloInspPc");
+      if (bPun) {
+        const d = beat ? (Number(beat.dots) || 0) : 0;
+        bPun.classList.toggle("activo", d > 0);
+        bPun.innerText = d === 2 ? ".." : ".";
+      }
+      const bTup = document.getElementById("btnTresilloInspPc");
+      if (bTup) {
+        const tn = beat ? (Number(beat.tupletNumerator) || 0) : 0;
+        bTup.classList.toggle("activo", tn > 0);
+        bTup.innerText = tn > 0 ? String(tn) : "3-6";
+      }
+      setAct("btnSilencioInspPc", beat && beat.isRest);
+      setAct("btnFermataPc", beat && beat.fermata);
+      setAct("btnDobleBarraPc", mb && mb.isDoubleBar);
+      setAct("btnAnacrusaPc", mb && mb.isAnacrusis);
+
+      const altEnd = mb ? (Number(mb.alternateEndings) || 0) : 0;
+      setAct("btnCasilla1Pc", (altEnd & 1) !== 0);
+      setAct("btnCasilla2Pc", (altEnd & 2) !== 0);
+
+      const selDurPc = document.getElementById("selDuracionInspPc");
+      if (selDurPc && beat) selDurPc.value = String(Math.abs(Number(beat.duration) || 4));
+      const selMetPc = document.getElementById("selMetricaInspPc");
+      if (selMetPc && mb) selMetPc.value = `${mb.timeSignatureNumerator || 4}/${mb.timeSignatureDenominator || 4}`;
+      const selArmPc = document.getElementById("selArmaduraInspPc");
+      if (selArmPc && mb) selArmPc.value = String(mb.keySignature || 0);
+      const inpTxtPc = document.getElementById("inpTextoLibreGolpePc");
+      if (inpTxtPc && beat) inpTxtPc.value = beat.text || "";
+      const inpTmpPc = document.getElementById("inpTempoCompasInspPc");
+      if (inpTmpPc && mb) inpTmpPc.value = (mb.tempoAutomation && mb.tempoAutomation.value > 0) ? String(mb.tempoAutomation.value) : "";
+    }
 
     function sincronizarUIEditorTab() {
       const idxComp = tabCompasSeleccionadoIdx || 0;
@@ -11110,6 +11610,7 @@
       const tr = hayScore ? pistasTabActuales[pistaVisibleTabIdx] : null;
       const stf = tr && tr.staves && tr.staves[0];
       const esBat = Boolean(tr && (tr._esBateriaGeo || tr.isPercussion));
+      const mb = (hayScore && alphaTabApi.score.masterBars) ? alphaTabApi.score.masterBars[idxComp] : null;
 
       const barAct = stf && stf.bars && stf.bars[idxComp];
       const listaBeats = (barAct && barAct.voices && barAct.voices[0] && barAct.voices[0].beats) || new Array();
@@ -11124,6 +11625,9 @@
       const tit = document.getElementById("tituloEditorNotaTab");
       if (tit) tit.innerText = `C${idxComp + 1} · G${Math.max(1, numGolpe)}/${Math.max(1, listaBeats.length)} · ${symDyn}(${velAct})`;
 
+      const titPc = document.getElementById("lblInspectorGolpePc");
+      if (titPc) titPc.innerText = hayScore ? `✏️ C${idxComp + 1} · G${Math.max(1, numGolpe)}/${Math.max(1, listaBeats.length)} (${symDyn})` : "✏️ Inspector de Golpe";
+
       const inpVel = document.getElementById("inpVelocityBeatEdit");
       if (inpVel) inpVel.value = String(velAct);
       const lblSym = document.getElementById("lblSimboloDinBeatEdit");
@@ -11131,15 +11635,20 @@
 
       const lblTitVal = document.getElementById("lblTituloValorNumericoEdit");
       const inpValNum = document.getElementById("inpValorNumericoNotaEdit");
-      if (lblTitVal) lblTitVal.innerText = esBat ? "🥁 Nota MIDI (27-87):" : "🔢 Traste en cuerda:";
-      if (inpValNum) {
-        inpValNum.min = esBat ? "27" : "0";
-        inpValNum.max = esBat ? "87" : "24";
-        inpValNum.disabled = !tabNotaSeleccionadaRef;
-        inpValNum.value = tabNotaSeleccionadaRef
-          ? String(esBat ? Number(tabNotaSeleccionadaRef._midiGeoPerc || tabNotaSeleccionadaRef.fret || 38) : Number(tabNotaSeleccionadaRef.fret || 0))
-          : "0";
-      }
+      const lblValPc = document.getElementById("lblInspectorValorPc");
+      const inpValPc = document.getElementById("inpInspectorTrastePc");
+
+      const textoEtqVal = esBat ? "🥁 Nota MIDI (27-87):" : "🔢 Traste en cuerda:";
+      const minV = esBat ? "27" : "0";
+      const maxV = esBat ? "87" : "24";
+      const valActualStr = tabNotaSeleccionadaRef
+        ? String(esBat ? Number(tabNotaSeleccionadaRef._midiGeoPerc || tabNotaSeleccionadaRef.fret || 38) : Number(tabNotaSeleccionadaRef.fret || 0))
+        : "0";
+
+      if (lblTitVal) lblTitVal.innerText = textoEtqVal;
+      if (inpValNum) { inpValNum.min = minV; inpValNum.max = maxV; inpValNum.disabled = !tabNotaSeleccionadaRef; inpValNum.value = valActualStr; }
+      if (lblValPc) lblValPc.innerText = textoEtqVal;
+      if (inpValPc) { inpValPc.min = minV; inpValPc.max = maxV; inpValPc.disabled = !tabNotaSeleccionadaRef; inpValPc.value = valActualStr; }
 
       const boxMel = document.getElementById("bloqueEditCuerdasMelodico");
       const boxPerc = document.getElementById("bloqueEditTablaPercusionGP5");
@@ -11170,9 +11679,12 @@
         const btnToggleC = document.getElementById("btnToggleNotaEnCuerda");
         if (btnToggleC) btnToggleC.innerText = notaEnCuerda ? "🗑️ Quitar" : "➕ Nota";
       }
+
+      actualizarEstadosBotonesTecnicasPc(tabNotaSeleccionadaRef, beat, mb);
     }
-// ========== FIN BLOQUE 53C | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
-// ========== INICIO BLOQUE 53D | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
+// ========== FIN BLOQUE 53D | JS - Sincronización en Vivo 100% Técnicas y Compás en Inspector ==========
+
+// ========== INICIO BLOQUE 53E | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
     function sincronizarDetallesBeatCompasUI() {
       const idxComp = tabCompasSeleccionadoIdx || 0;
       const hayScore = Boolean(alphaTabApi && alphaTabApi.score && pistasTabActuales.length);
@@ -11271,8 +11783,9 @@
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
-// ========== FIN BLOQUE 53D | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
-// ========== INICIO BLOQUE 53E | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
+// ========== FIN BLOQUE 53E | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
+
+// ========== INICIO BLOQUE 53F | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
     function alternarLigaduraNotaEdit() {
       const tr = pistasTabActuales[pistaVisibleTabIdx];
       const stf = tr && tr.staves && tr.staves[0];
@@ -11375,7 +11888,8 @@
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
-// ========== FIN BLOQUE 53E | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
+// ========== FIN BLOQUE 53F | JS - Editor de Notas, Técnicas, Batería GP5 y Pistas ==========
+
 // ========== INICIO BLOQUE 54A | JS - Compases, Pistas Nuevas y Perfiles Mapa MIDI ==========
     const CATALOGO_INSTRUMENTOS_TAB = {
       bateria: { nombre: "Batería", program: 0, esBat: true, tuning: new Array(0, 0, 0, 0, 0, 0) },
@@ -12097,7 +12611,7 @@
     }
 // ========== FIN BLOQUE 55D | JS - Importador MIDI (.mid), Portapapeles y Exportador Multipista ==========
 
-// ========== INICIO BLOQUE 55E | JS - Importador MIDI (.mid), Portapapeles y Exportador Multipista ==========
+// ========== INICIO BLOQUE 55E | JS - Técnicas Avanzadas AlphaTab y Edición de Notas ==========
     function pegarElementoTab(tipo) {
       if (!alphaTabApi || !alphaTabApi.score) return;
       const tr = pistasTabActuales[pistaVisibleTabIdx];
@@ -12196,6 +12710,7 @@
       if (!beat) return;
       guardarSnapshotDeshacerEdit();
       beat.duration = Number(val) || 4;
+      sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
 
@@ -12213,17 +12728,82 @@
     }
 
     function alternarTecnicaNotaEdit(tec) {
-      if (!tabNotaSeleccionadaRef) return;
-      guardarSnapshotDeshacerEdit();
+      const beat = obtenerBeatActualEditor();
       const n = tabNotaSeleccionadaRef;
+      if (!n && tec !== "fadein" && tec !== "tap") return;
+      guardarSnapshotDeshacerEdit();
       if (tec === "pm") n.isPalmMute = !n.isPalmMute;
       else if (tec === "ghost") n.isGhost = !n.isGhost;
+      else if (tec === "dead") n.isDead = !n.isDead;
       else if (tec === "letring") n.isLetRing = !n.isLetRing;
-      else if (tec === "accent") n.accentuated = n.accentuated ? 0 : 1;
+      else if (tec === "staccato") n.isStaccato = !n.isStaccato;
+      else if (tec === "accent") n.accentuated = Number(n.accentuated) === 1 ? 0 : 1;
+      else if (tec === "marcato") n.accentuated = Number(n.accentuated) === 2 ? 0 : 2;
       else if (tec === "vibrato") n.vibrato = n.vibrato ? 0 : 1;
       else if (tec === "harmonic") n.harmonicType = n.harmonicType ? 0 : 1;
       else if (tec === "slide") n.slideOutType = n.slideOutType ? 0 : 1;
       else if (tec === "ho") n.isHammerPullOrigin = !n.isHammerPullOrigin;
+      else if (tec === "fadein" && beat) beat.fadeIn = !beat.fadeIn;
+      else if (tec === "tap" && beat) beat.tap = !beat.tap;
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function ciclarSlapPopNotaEdit() {
+      if (!tabNotaSeleccionadaRef) return;
+      guardarSnapshotDeshacerEdit();
+      const cur = Number(tabNotaSeleccionadaRef.slapPop) || 0;
+      tabNotaSeleccionadaRef.slapPop = (cur + 1) % 3;
+      const noms = ["Off", "Slap", "Pop"];
+      elEstado.innerText = `🎸 Bajo Slap/Pop: ${noms[tabNotaSeleccionadaRef.slapPop]}`;
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function ciclarTremoloPickingEdit() {
+      const beat = obtenerBeatActualEditor();
+      if (!beat) return;
+      guardarSnapshotDeshacerEdit();
+      const seq = new Array(0, 8, 16, 32);
+      const idx = seq.indexOf(Number(beat.tremoloSpeed) || 0);
+      beat.tremoloSpeed = seq[(idx + 1) % seq.length];
+      elEstado.innerText = beat.tremoloSpeed ? `⚡ Trémolo Picking: 1/${beat.tremoloSpeed}` : "⚡ Trémolo Picking: Off";
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function ciclarArmonicoNotaEdit() {
+      if (!tabNotaSeleccionadaRef) return;
+      guardarSnapshotDeshacerEdit();
+      const cur = Number(tabNotaSeleccionadaRef.harmonicType) || 0;
+      tabNotaSeleccionadaRef.harmonicType = (cur + 1) % 6;
+      const noms = ["Off", "Natural (N.H.)", "Artificial (A.H.)", "Pinch (P.H.)", "Tap (T.H.)", "Semi (S.H.)"];
+      elEstado.innerText = `✨ Armónico: ${noms[tabNotaSeleccionadaRef.harmonicType]}`;
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function ciclarSlideNotaEdit() {
+      if (!tabNotaSeleccionadaRef) return;
+      guardarSnapshotDeshacerEdit();
+      const cur = Number(tabNotaSeleccionadaRef.slideOutType) || 0;
+      tabNotaSeleccionadaRef.slideOutType = (cur + 1) % 5;
+      const noms = ["Off", "Shift Slide", "Legato Slide", "Slide Abajo", "Slide Arriba"];
+      elEstado.innerText = `🎸 Slide: ${noms[tabNotaSeleccionadaRef.slideOutType]}`;
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function ciclarRasgueoBeatEdit() {
+      const beat = obtenerBeatActualEditor();
+      if (!beat) return;
+      guardarSnapshotDeshacerEdit();
+      const cur = Number(beat.brushType) || 0;
+      beat.brushType = (cur + 1) % 5;
+      if (beat.brushType > 0 && !beat.brushDuration) beat.brushDuration = 30;
+      const noms = ["Off", "Rasgueo Abajo ↓", "Rasgueo Arriba ↑", "Arpegio Abajo", "Arpegio Arriba"];
+      elEstado.innerText = `🎸 ${noms[beat.brushType]}`;
+      sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
 
@@ -12233,6 +12813,7 @@
       guardarSnapshotDeshacerEdit();
       const cur = Number(beat.pickStroke) || 0;
       beat.pickStroke = (cur + 1) % 3;
+      sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
 
@@ -12241,9 +12822,113 @@
       guardarSnapshotDeshacerEdit();
       const cur = Number(tabNotaSeleccionadaRef.leftHandFinger);
       tabNotaSeleccionadaRef.leftHandFinger = (isNaN(cur) || cur < 0 || cur >= 4) ? 0 : cur + 1;
+      sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
+// ========== FIN BLOQUE 55E | JS - Técnicas Avanzadas AlphaTab y Edición de Notas ==========
 
+// ========== INICIO BLOQUE 55F | JS - Atajos de Teclado Nativos de Windows (Pestaña Tabs) ==========
+    (function inicializarAtajosTecladoTabsPC() {
+      let ultimoDigitoTabMs = 0;
+      let ultimoDigitoTabVal = 0;
+
+      document.addEventListener("keydown", (e) => {
+        if (tabActivaActualId !== "tabTabs") return;
+        const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+        if (e.key === "Escape") {
+          if (document.body.classList.contains("tabs-fullscreen")) {
+            alternarPantallaCompletaTabs();
+            return;
+          }
+          cerrarPanelesFlotantesTab();
+          document.querySelectorAll(".modal-tab-overlay").forEach(m => { m.style.display = "none"; });
+          return;
+        }
+
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+          e.preventDefault();
+          deshacerCambioEditorTab();
+          return;
+        }
+
+        if (e.code === "Space") {
+          e.preventDefault();
+          alternarPlayTablatura();
+          return;
+        }
+
+        if (!alphaTabApi || !alphaTabApi.score || !pistasTabActuales.length) return;
+
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          navegarGolpeEditorTab(-1);
+          return;
+        }
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          navegarGolpeEditorTab(1);
+          return;
+        }
+
+        const tr = pistasTabActuales[pistaVisibleTabIdx];
+        const stf = tr && tr.staves && tr.staves[0];
+        const esBat = Boolean(tr && (tr._esBateriaGeo || tr.isPercussion));
+        const numCuerdas = (stf && Array.isArray(stf.tuning) && stf.tuning.length) ? stf.tuning.length : 6;
+
+        if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !esBat) {
+          e.preventDefault();
+          const deltaC = (e.key === "ArrowUp") ? -1 : 1;
+          tabCuerdaActivaEdit = Math.max(1, Math.min(numCuerdas, (tabCuerdaActivaEdit || 1) + deltaC));
+          const beat = obtenerBeatActualEditor();
+          const notaEnCuerda = (beat && beat.notes) ? beat.notes.find(n => Number(n.string) === tabCuerdaActivaEdit) : null;
+          if (notaEnCuerda) tabNotaSeleccionadaRef = notaEnCuerda;
+          sincronizarUIEditorTab();
+          return;
+        }
+
+        if (e.key === "Delete" || e.key === "Backspace") {
+          e.preventDefault();
+          quitarNotaSeleccionadaActualEdit();
+          return;
+        }
+
+        if (/^[0-9]$/.test(e.key) && !esBat) {
+          e.preventDefault();
+          const dig = Number(e.key);
+          const ahora = performance.now();
+          let trasteFinal = dig;
+          if ((ahora - ultimoDigitoTabMs) < 900 && ultimoDigitoTabVal > 0) {
+            const combinado = ultimoDigitoTabVal * 10 + dig;
+            if (combinado <= 24) trasteFinal = combinado;
+          }
+          ultimoDigitoTabMs = ahora;
+          ultimoDigitoTabVal = dig;
+
+          const beat = obtenerBeatActualEditor();
+          if (!beat || !window.alphaTab) return;
+          let notaObj = (beat.notes || []).find(n => Number(n.string) === (tabCuerdaActivaEdit || 1));
+          if (!notaObj) {
+            guardarSnapshotDeshacerEdit();
+            beat.isRest = false;
+            notaObj = new window.alphaTab.model.Note();
+            notaObj.string = tabCuerdaActivaEdit || 1;
+            notaObj.fret = trasteFinal;
+            beat.addNote(notaObj);
+            tabNotaSeleccionadaRef = notaObj;
+            sincronizarUIEditorTab();
+            refrezcarEdicionTab();
+          } else {
+            tabNotaSeleccionadaRef = notaObj;
+            aplicarValorNumericoANotaEncuadrada(trasteFinal);
+          }
+        }
+      });
+    })();
+// ========== FIN BLOQUE 55F | JS - Atajos de Teclado Nativos de Windows (Pestaña Tabs) ==========
+
+// ========== INICIO BLOQUE 55G | JS - Estructura Avanzada Compases, Casillas y Diagramas Acordes ==========
     function cambiarMetricaCompasEdit(str) {
       if (!alphaTabApi || !alphaTabApi.score) return;
       const [num, den] = str.split("/").map(Number);
@@ -12251,8 +12936,41 @@
       if (mb && num && den) {
         mb.timeSignatureNumerator = num;
         mb.timeSignatureDenominator = den;
+        sincronizarUIEditorTab();
         refrezcarEdicionTab();
       }
+    }
+
+    function cambiarArmaduraCompasEdit(valStr) {
+      if (!alphaTabApi || !alphaTabApi.score) return;
+      const mb = alphaTabApi.score.masterBars[tabCompasSeleccionadoIdx];
+      if (!mb) return;
+      mb.keySignature = Math.max(-7, Math.min(7, Number(valStr) || 0));
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function aplicarTempoEnCompasActualEdit(bpmRaw) {
+      if (!alphaTabApi || !alphaTabApi.score) return;
+      const mb = alphaTabApi.score.masterBars[tabCompasSeleccionadoIdx];
+      if (!mb) return;
+      const bpmVal = Math.round(Number(bpmRaw) || 0);
+      if (bpmVal <= 0) {
+        mb.tempoAutomation = null;
+        if (Array.isArray(mb.tempoAutomations)) mb.tempoAutomations = new Array();
+        elEstado.innerText = `⏱️ Cambio de tempo quitado en compás ${tabCompasSeleccionadoIdx + 1}`;
+      } else {
+        const clamped = Math.max(30, Math.min(280, bpmVal));
+        const aut = new window.alphaTab.model.Automation();
+        aut.type = window.alphaTab.model.AutomationType ? window.alphaTab.model.AutomationType.Tempo : 0;
+        aut.value = clamped;
+        mb.tempoAutomation = aut;
+        if (!Array.isArray(mb.tempoAutomations)) mb.tempoAutomations = new Array();
+        mb.tempoAutomations = new Array(aut);
+        elEstado.innerText = `⏱️ Tempo fijado a ${clamped} BPM en compás ${tabCompasSeleccionadoIdx + 1}`;
+      }
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
     }
 
     function alternarRepeticionCompasEdit(lado) {
@@ -12261,9 +12979,321 @@
       if (!mb) return;
       if (lado === "inicio") mb.isRepeatStart = !mb.isRepeatStart;
       else mb.repeatCount = (mb.repeatCount && mb.repeatCount > 1) ? 0 : 2;
+      sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
-// ========== FIN BLOQUE 55E | JS - Importador MIDI (.mid), Portapapeles y Exportador Multipista ==========
+
+    function alternarCasillaRepeticionEdit(numCasilla) {
+      if (!alphaTabApi || !alphaTabApi.score) return;
+      const mb = alphaTabApi.score.masterBars[tabCompasSeleccionadoIdx];
+      if (!mb) return;
+      const bit = numCasilla === 2 ? 2 : 1;
+      mb.alternateEndings = (Number(mb.alternateEndings) || 0) ^ bit;
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function insertarCompasEnPosicionEdit(duplicarActual = false) {
+      if (!alphaTabApi || !alphaTabApi.score || !window.alphaTab) return;
+      const score = alphaTabApi.score;
+      const idx = Math.max(0, Math.min(score.masterBars.length - 1, tabCompasSeleccionadoIdx));
+      const mbRef = score.masterBars[idx];
+      const mbNuevo = new window.alphaTab.model.MasterBar();
+      mbNuevo.timeSignatureNumerator = mbRef ? mbRef.timeSignatureNumerator : 4;
+      mbNuevo.timeSignatureDenominator = mbRef ? mbRef.timeSignatureDenominator : 4;
+      mbNuevo.keySignature = mbRef ? (mbRef.keySignature || 0) : 0;
+
+      const posInsert = duplicarActual ? idx + 1 : idx;
+      score.masterBars.splice(posInsert, 0, mbNuevo);
+      score.masterBars.forEach((m, i) => { m.index = i; });
+
+      pistasTabActuales.forEach(tr => {
+        (tr.staves || new Array()).forEach(stf => {
+          const barOrig = stf.bars && stf.bars[idx];
+          const barNuevo = new window.alphaTab.model.Bar();
+          const voiceNuevo = new window.alphaTab.model.Voice();
+          if (duplicarActual && barOrig && barOrig.voices && barOrig.voices[0]) {
+            (barOrig.voices[0].beats || new Array()).forEach(bOrig => {
+              const nb = new window.alphaTab.model.Beat();
+              nb.duration = bOrig.duration;
+              nb.dots = bOrig.dots || 0;
+              nb.pickStroke = bOrig.pickStroke || 0;
+              aplicarNotasClonadasABeat(nb, clonarNotasDeBeat(bOrig));
+              voiceNuevo.addBeat(nb);
+            });
+          } else {
+            const beat = new window.alphaTab.model.Beat();
+            beat.duration = 1;
+            beat.isRest = true;
+            voiceNuevo.addBeat(beat);
+          }
+          barNuevo.addVoice(voiceNuevo);
+          stf.bars.splice(posInsert, 0, barNuevo);
+          stf.bars.forEach((b, i) => { b.index = i; });
+        });
+      });
+
+      tabCompasSeleccionadoIdx = posInsert;
+      inicializarSelectoresCompasesTab(score.masterBars.length);
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+      elEstado.innerText = duplicarActual ? `📋 Compás ${idx + 1} duplicado` : `➕ Compás insertado en posición ${posInsert + 1}`;
+    }
+
+    function duplicarCompasActualEdit() {
+      insertarCompasEnPosicionEdit(true);
+    }
+
+    const BIBLIOTECA_DIAGRAMAS_ACORDES = {
+      "C":  { frets: new Array(0, 1, 0, 2, 3, -1), firstFret: 1 },
+      "D":  { frets: new Array(2, 3, 2, 0, -1, -1), firstFret: 1 },
+      "E":  { frets: new Array(0, 0, 1, 2, 2, 0), firstFret: 1 },
+      "F":  { frets: new Array(1, 1, 2, 3, 3, 1), firstFret: 1 },
+      "G":  { frets: new Array(3, 0, 0, 0, 2, 3), firstFret: 1 },
+      "A":  { frets: new Array(0, 2, 2, 2, 0, -1), firstFret: 1 },
+      "Am": { frets: new Array(0, 1, 2, 2, 0, -1), firstFret: 1 },
+      "Em": { frets: new Array(0, 0, 0, 2, 2, 0), firstFret: 1 },
+      "Dm": { frets: new Array(1, 3, 2, 0, -1, -1), firstFret: 1 },
+      "G7": { frets: new Array(1, 0, 0, 0, 2, 3), firstFret: 1 },
+      "E5": { frets: new Array(-1, -1, -1, 2, 2, 0), firstFret: 1 },
+      "A5": { frets: new Array(-1, -1, 2, 2, 0, -1), firstFret: 1 }
+    };
+
+    function aplicarAcordeBibliotecaEnGolpe(nombreAcorde) {
+      if (!nombreAcorde || !alphaTabApi || !alphaTabApi.score || !window.alphaTab) return;
+      const beat = obtenerBeatActualEditor();
+      const tr = pistasTabActuales[pistaVisibleTabIdx];
+      const stf = tr && tr.staves && tr.staves[0];
+      const defAc = BIBLIOTECA_DIAGRAMAS_ACORDES[nombreAcorde];
+      if (!beat || !stf || !defAc) return;
+
+      guardarSnapshotDeshacerEdit();
+      const chordObj = new window.alphaTab.model.Chord();
+      chordObj.name = nombreAcorde;
+      chordObj.firstFret = defAc.firstFret;
+      chordObj.strings = defAc.frets.slice();
+      chordObj.showDiagram = true;
+      chordObj.showName = true;
+
+      const chordId = `geo_ch_${nombreAcorde}`;
+      if (typeof stf.addChord === "function") stf.addChord(chordId, chordObj);
+      beat.chordId = chordId;
+      beat.text = nombreAcorde;
+
+      const sel = document.getElementById("selAcordeBibliotecaPc");
+      if (sel) sel.value = "";
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+      elEstado.innerText = `🎸 Diagrama de acorde "${nombreAcorde}" insertado`;
+    }
+// ========== FIN BLOQUE 55G | JS - Estructura Avanzada Compases, Casillas y Diagramas Acordes ==========
+
+// ========== INICIO BLOQUE 55H | JS - Exportador GP7 Nativo, Whammy Bar, Tuplets y Barras Especiales ==========
+    function exportarGuitarProNativoTab() {
+      if (!alphaTabApi || !alphaTabApi.score || !window.alphaTab) return;
+      try {
+        if (window.alphaTab.exporter && window.alphaTab.exporter.Gp7Exporter) {
+          const exporter = new window.alphaTab.exporter.Gp7Exporter();
+          const dataU8 = exporter.export(alphaTabApi.score, alphaTabApi.settings);
+          const blob = new Blob([dataU8], { type: "application/octet-stream" });
+          const nomBase = (tabNombreArchivoActual || "tablatura").replace(/\.[^/.]+$/, "");
+          bajarBlob(blob, `${nomBase}.gp`, "Tablaturas", () => {
+            tabTieneCambiosSinExportar = false;
+            elEstado.innerText = "✅ Archivo Guitar Pro (.gp) exportado";
+          });
+          cerrarModalTabId("modalExportarTab");
+          return;
+        }
+      } catch (e) {}
+      elEstado.innerText = "⚠️ Exportando como MusicXML compatible con Guitar Pro...";
+      exportarMusicXmlTab();
+    }
+
+    function ciclarPuntilloBeatEdit() {
+      const beat = obtenerBeatActualEditor();
+      if (!beat) return;
+      guardarSnapshotDeshacerEdit();
+      const cur = Number(beat.dots) || 0;
+      beat.dots = (cur + 1) % 3;
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function ciclarTupletBeatEdit() {
+      const beat = obtenerBeatActualEditor();
+      if (!beat) return;
+      guardarSnapshotDeshacerEdit();
+      const modos = [
+        { num: 0, den: 0, nom: "Normal" },
+        { num: 3, den: 2, nom: "Tresillo (3:2)" },
+        { num: 5, den: 4, nom: "Quintillo (5:4)" },
+        { num: 6, den: 4, nom: "Seisillo (6:4)" },
+        { num: 7, den: 4, nom: "Septillo (7:4)" }
+      ];
+      const cur = Number(beat.tupletNumerator) || 0;
+      const idx = modos.findIndex(m => m.num === cur);
+      const sig = modos[(idx + 1) % modos.length];
+      beat.tupletNumerator = sig.num;
+      beat.tupletDenominator = sig.den;
+      elEstado.innerText = `🎵 Grupo irregular: ${sig.nom}`;
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function ciclarWhammyBeatEdit() {
+      const beat = obtenerBeatActualEditor();
+      if (!beat) return;
+      guardarSnapshotDeshacerEdit();
+      const pts = beat.whammyBarPoints || new Array();
+      const minVal = pts.length ? Math.min(...pts.map(p => Number(p.value) || 0)) : 0;
+      if (minVal === 0) {
+        beat.hasWhammyBar = true;
+        beat.whammyBarPoints = new Array({ offset: 0, value: 0 }, { offset: 30, value: -4 }, { offset: 60, value: 0 });
+        elEstado.innerText = "🎸 Whammy Bar: Dip (-1 tono)";
+      } else if (minVal === -4) {
+        beat.hasWhammyBar = true;
+        beat.whammyBarPoints = new Array({ offset: 0, value: 0 }, { offset: 60, value: -8 });
+        elEstado.innerText = "🎸 Whammy Bar: Dive Bomb (-2 tonos)";
+      } else {
+        beat.hasWhammyBar = false;
+        beat.whammyBarPoints = new Array();
+        elEstado.innerText = "🎸 Whammy Bar: Off";
+      }
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function ciclarCrescendoBeatEdit() {
+      const beat = obtenerBeatActualEditor();
+      if (!beat) return;
+      guardarSnapshotDeshacerEdit();
+      const cur = Number(beat.crescendo) || 0;
+      beat.crescendo = (cur + 1) % 3;
+      const noms = ["Off", "Crescendo (<)", "Decrescendo (>)"];
+      elEstado.innerText = `🎚️ ${noms[beat.crescendo]}`;
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function ciclarOctavaBeatEdit() {
+      const beat = obtenerBeatActualEditor();
+      if (!beat) return;
+      guardarSnapshotDeshacerEdit();
+      const cur = Number(beat.ottava) || 0;
+      beat.ottava = (cur + 1) % 5;
+      const noms = ["Normal", "8va Alta", "8vb Baja", "15ma Alta", "15mb Baja"];
+      elEstado.innerText = `🎼 Octava: ${noms[beat.ottava]}`;
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function alternarDobleBarraCompasEdit() {
+      if (!alphaTabApi || !alphaTabApi.score) return;
+      const mb = alphaTabApi.score.masterBars[tabCompasSeleccionadoIdx];
+      if (!mb) return;
+      mb.isDoubleBar = !mb.isDoubleBar;
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function alternarFermataBeatEdit() {
+      const beat = obtenerBeatActualEditor();
+      if (!beat || !window.alphaTab) return;
+      guardarSnapshotDeshacerEdit();
+      if (beat.fermata) {
+        beat.fermata = null;
+      } else {
+        const f = new window.alphaTab.model.Fermata();
+        f.type = 1;
+        f.length = 1.5;
+        beat.fermata = f;
+      }
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function alternarAnacrusaCompasEdit() {
+      if (!alphaTabApi || !alphaTabApi.score) return;
+      const mb = alphaTabApi.score.masterBars[tabCompasSeleccionadoIdx];
+      if (!mb) return;
+      mb.isAnacrusis = !mb.isAnacrusis;
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+// ========== FIN BLOQUE 55H | JS - Exportador GP7 Nativo, Whammy Bar, Tuplets y Barras Especiales ==========
+
+// ========== INICIO BLOQUE 55I | JS - Metadatos Obra, Claves Sol/Fa/Do, Grace Note y Barra Punteada ==========
+    function cambiarClaveCompasEdit(claveStr) {
+      if (!alphaTabApi || !alphaTabApi.score || !pistasTabActuales.length) return;
+      const tr = pistasTabActuales[pistaVisibleTabIdx];
+      const bar = tr && tr.staves && tr.staves[0] && tr.staves[0].bars && tr.staves[0].bars[tabCompasSeleccionadoIdx];
+      if (!bar) return;
+      bar.clef = Math.max(1, Math.min(4, Number(claveStr) || 1));
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function alternarBarraPunteadaCompasEdit() {
+      if (!alphaTabApi || !alphaTabApi.score) return;
+      const mb = alphaTabApi.score.masterBars[tabCompasSeleccionadoIdx];
+      if (!mb) return;
+      mb.isDashedBar = !mb.isDashedBar;
+      const btn = document.getElementById("btnBarraPunteadaPc");
+      if (btn) btn.classList.toggle("activo", Boolean(mb.isDashedBar));
+      refrezcarEdicionTab();
+    }
+
+    function ciclarGraceNoteBeatEdit() {
+      const beat = obtenerBeatActualEditor();
+      if (!beat) return;
+      guardarSnapshotDeshacerEdit();
+      const cur = Number(beat.graceType) || 0;
+      beat.graceType = (cur + 1) % 3;
+      const noms = ["Off", "Antes del pulso", "En el pulso"];
+      const btn = document.getElementById("btnGraceNotePc");
+      if (btn) btn.classList.toggle("activo", beat.graceType > 0);
+      elEstado.innerText = `♪ Grace Note: ${noms[beat.graceType]}`;
+      refrezcarEdicionTab();
+    }
+
+    function alternarVibratoAmplioNotaEdit() {
+      if (!tabNotaSeleccionadaRef) return;
+      guardarSnapshotDeshacerEdit();
+      tabNotaSeleccionadaRef.vibrato = (Number(tabNotaSeleccionadaRef.vibrato) === 2) ? 0 : 2;
+      const btn = document.getElementById("btnVibWidePc");
+      if (btn) btn.classList.toggle("activo", Number(tabNotaSeleccionadaRef.vibrato) === 2);
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function editarMetadatosObraAlphaTab() {
+      if (!alphaTabApi || !alphaTabApi.score) return;
+      const sc = alphaTabApi.score;
+      const tit = prompt("Título de la obra:", sc.title || "");
+      if (tit === null) return;
+      const sub = prompt("Subtítulo:", sc.subTitle || "");
+      if (sub === null) return;
+      const art = prompt("Artista / Banda:", sc.artist || "");
+      if (art === null) return;
+      const alb = prompt("Álbum:", sc.album || "");
+      if (alb === null) return;
+      const aut = prompt("Letra y Música (Autor):", sc.wordsAndMusic || sc.music || "");
+      if (aut === null) return;
+      const cop = prompt("Copyright / Créditos:", sc.copyright || "");
+      if (cop === null) return;
+
+      sc.title = tit.trim();
+      sc.subTitle = sub.trim();
+      sc.artist = art.trim();
+      sc.album = alb.trim();
+      sc.wordsAndMusic = aut.trim();
+      sc.music = aut.trim();
+      sc.copyright = cop.trim();
+      refrezcarEdicionTab();
+      elEstado.innerText = "✅ Metadatos de la partitura actualizados";
+    }
+// ========== FIN BLOQUE 55I | JS - Metadatos Obra, Claves Sol/Fa/Do, Grace Note y Barra Punteada ==========
+
 // ========== INICIO BLOQUE 56A | JS - Exportador MIDI Multipista, MusicXML y Ajustes AlphaTab ==========
     function abrirModalExportarTab() {
       if (!alphaTabApi || !alphaTabApi.score || !pistasTabActuales.length) return;
