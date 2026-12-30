@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.30.V19-PC";
+    window.APP_BUILD_ID = "2026.12.30.V20-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -10888,7 +10888,7 @@
     }
 // ========== FIN BLOQUE 50B | JS - Modo Noche Tabs, Marcadores, Tono y Transporte ==========
 
-// ========== INICIO BLOQUE 50C | JS - Detener y Volver al Compás 1, BPM y Actualizaciones ==========
+// ========== INICIO BLOQUE 50C | JS - Detener y Volver al Compás 1, BPM Visual en Hoja y Actualizaciones ==========
     function irAlPrincipioTablatura() {
       tabCompasSeleccionadoIdx = 0;
       tabUltimoCompasVivoUI = 0;
@@ -10939,7 +10939,7 @@
     };
 
     function cambiarBpmDirectoTab(val) {
-      const nuevoBpm = Math.max(30, Math.min(260, Number(val) || tabBpmOriginalArchivo));
+      const nuevoBpm = Math.max(30, Math.min(260, Math.round(Number(val) || tabBpmOriginalArchivo || 120)));
       const lbl = document.getElementById("lblBpmTabValor");
       if (lbl) lbl.innerText = String(nuevoBpm);
       if (tabSonando && audioCtx) {
@@ -10947,11 +10947,20 @@
         tabInicioCtx = audioCtx.currentTime;
       }
       tabVelocidad = nuevoBpm / Math.max(1, tabBpmOriginalArchivo);
+      if (alphaTabApi && alphaTabApi.score) {
+        alphaTabApi.score.tempo = nuevoBpm;
+        const mb0 = alphaTabApi.score.masterBars && alphaTabApi.score.masterBars[0];
+        if (mb0 && mb0.tempoAutomation) mb0.tempoAutomation.value = nuevoBpm;
+        if (Array.isArray(mb0?.tempoAutomations)) {
+          mb0.tempoAutomations.forEach(a => { if (a) a.value = nuevoBpm; });
+        }
+        try { alphaTabApi.render(); } catch (e) {}
+      }
       guardarTabRecienteYEstado();
     }
 
     function ajustarBpmTabDelta(delta) {
-      const actual = Number(document.getElementById("lblBpmTabValor")?.innerText || tabBpmOriginalArchivo) || tabBpmOriginalArchivo;
+      const actual = Number(document.getElementById("inpBpmTabValor")?.value || document.getElementById("lblBpmTabValor")?.innerText || tabBpmOriginalArchivo) || tabBpmOriginalArchivo;
       cambiarBpmDirectoTab(actual + delta);
     }
 
@@ -11010,7 +11019,7 @@
         verificarActualizacionAlArranqueUnicamente();
       });
     }
-// ========== FIN BLOQUE 50C | JS - Detener y Volver al Compás 1, BPM y Actualizaciones ==========
+// ========== FIN BLOQUE 50C | JS - Detener y Volver al Compás 1, BPM Visual en Hoja y Actualizaciones ==========
 
 // ========== INICIO BLOQUE 51A | JS - Centro de Dinámica y Velocity (GP5 + Groove) ==========
     const DINAMICAS_GP5_LISTA = new Array(
@@ -14294,7 +14303,7 @@
     };
 // ========== FIN BLOQUE 55M | JS - Edición en Lote sobre Selección Azul e Indicador Llenado Compás Exacto ==========
 
-// ========== INICIO BLOQUE 55N | JS - Copiar/Pegar Compases Directo en Pista, Puntillo/Tuplet y Ligar ==========
+// ========== INICIO BLOQUE 55N | JS - Copiar y Pegar Compases Enlazando Voice Beats Reales ==========
     function copiarCompasesSeleccionadosTab(todasLasPistas, cortar = false) {
       if (!alphaTabApi?.score || !pistasTabActuales.length) return;
       const indices = (tabCompasesSeleccionadosSet && tabCompasesSeleccionadosSet.size > 0)
@@ -14311,12 +14320,10 @@
             tupletNumerator: b.tupletNumerator || 0, tupletDenominator: b.tupletDenominator || 0,
             pickStroke: b.pickStroke || 0, notes: clonarNotasDeBeat(b)
           }));
-          if (cortar && voice && window.alphaTab) {
-            voice.bar = stf.bars[bIdx];
-            voice.beats.length = 0;
-            const nb = new window.alphaTab.model.Beat();
-            nb.duration = 4; nb.isRest = true;
-            voice.addBeat(nb);
+          if (cortar && voice && Array.isArray(voice.beats) && voice.beats.length) {
+            const b0 = voice.beats[0];
+            b0.notes = new Array(); b0.isRest = true; b0.duration = 4; b0.dots = 0;
+            voice.beats.splice(1);
           }
           return beatsClon;
         });
@@ -14343,8 +14350,10 @@
       const maxCant = Math.max(1, ...datosTracks.map(arr => arr.length));
       const compasDestinoIni = Math.max(0, Number(tabCompasSeleccionadoIdx) || 0);
       const necesarios = compasDestinoIni + maxCant;
+      let creoCompases = false;
 
       while (sc.masterBars.length < necesarios) {
+        creoCompases = true;
         const mbNuevo = new window.alphaTab.model.MasterBar();
         const ultMb = sc.masterBars[sc.masterBars.length - 1];
         mbNuevo.timeSignatureNumerator = ultMb ? ultMb.timeSignatureNumerator : 4;
@@ -14360,6 +14369,9 @@
           });
         });
       }
+      if (creoCompases && typeof sc.finish === "function") {
+        try { sc.finish(alphaTabApi.settings); } catch (e) {}
+      }
 
       const defTuning = new Array(64, 59, 55, 50, 45, 40);
       datosTracks.forEach((listaBars, k) => {
@@ -14373,20 +14385,25 @@
 
         listaBars.forEach((beatsData, off) => {
           const destIdx = compasDestinoIni + off;
-          const voice = stf.bars?.[destIdx]?.voices?.[0];
+          const barDest = stf.bars?.[destIdx];
+          const voice = barDest?.voices?.[0];
           if (!voice) return;
-          voice.bar = stf.bars[destIdx];
-          voice.beats.length = 0;
-          const listaFinal = (beatsData && beatsData.length) ? beatsData : new Array({ duration: 4, dots: 0, isRest: true, tupletNumerator: 0, tupletDenominator: 0, pickStroke: 0, notes: new Array() });
-          listaFinal.forEach(bd => {
-            const nb = new window.alphaTab.model.Beat();
-            nb.duration = bd.duration || 4;
-            nb.dots = bd.dots || 0;
-            nb.pickStroke = bd.pickStroke || 0;
-            if (bd.tupletNumerator > 0 && bd.tupletDenominator > 0) {
-              nb.tupletNumerator = bd.tupletNumerator;
-              nb.tupletDenominator = bd.tupletDenominator;
-            }
+          voice.bar = barDest;
+          const listaFinal = (beatsData && beatsData.length)
+            ? beatsData
+            : new Array({ duration: 4, dots: 0, isRest: true, tupletNumerator: 0, tupletDenominator: 0, pickStroke: 0, notes: new Array() });
+
+          if (!Array.isArray(voice.beats)) voice.beats = new Array();
+          if (voice.beats.length > listaFinal.length) voice.beats.splice(listaFinal.length);
+
+          listaFinal.forEach((bd, bOrd) => {
+            let nb = voice.beats[bOrd];
+            const esNuevoBeat = !nb;
+            if (esNuevoBeat) nb = new window.alphaTab.model.Beat();
+            nb.voice = voice; nb.index = bOrd;
+            nb.duration = bd.duration || 4; nb.dots = bd.dots || 0; nb.pickStroke = bd.pickStroke || 0;
+            nb.tupletNumerator = (bd.tupletNumerator > 0 && bd.tupletDenominator > 0) ? bd.tupletNumerator : 0;
+            nb.tupletDenominator = (bd.tupletNumerator > 0 && bd.tupletDenominator > 0) ? bd.tupletDenominator : 0;
             const notasAjustadas = (bd.notes || new Array()).map(nt => {
               const cAj = Math.max(1, Math.min(maxCuerdasDest, Number(nt.string) || 1));
               const fAj = Number(nt.fret) || 0;
@@ -14395,7 +14412,7 @@
             });
             aplicarNotasClonadasABeat(nb, notasAjustadas);
             nb.isRest = bd.isRest || (!nb.notes || nb.notes.length === 0);
-            voice.addBeat(nb);
+            if (esNuevoBeat) voice.addBeat(nb);
           });
         });
       });
@@ -14407,90 +14424,10 @@
       tabCompasesSeleccionadosSet.clear();
       tabOrigenSeleccion = "hoja";
       inicializarSelectoresCompasesTab(sc.masterBars.length);
-      sincronizarUIEditorTab();
-      refrezcarEdicionTab();
-      renderizarMezcladorPistasTab();
+      sincronizarUIEditorTab(); refrezcarEdicionTab(); renderizarMezcladorPistasTab();
       elEstado.innerText = `📋 ${maxCant} compás(es) pegado(s)`;
     }
-
-    function establecerPuntilloBeatEdit(val) {
-      const d = Math.max(0, Math.min(2, Number(val) || 0));
-      tabHerramientasEnganchadas.dots = d;
-      const lista = obtenerBeatsObjetivoEdicionLote();
-      if (!lista.length) { sincronizarUIEditorTab(); return; }
-      guardarSnapshotDeshacerEdit();
-      lista.forEach(b => { b.dots = d; });
-      sincronizarUIEditorTab(); refrezcarEdicionTab();
-    }
-
-    function establecerTupletBeatEdit(numStr) {
-      const n = Number(numStr) || 0;
-      const denMap = { 3: 2, 5: 4, 6: 4, 7: 4, 9: 8, 10: 8, 11: 8, 12: 8, 13: 8 };
-      tabHerramientasEnganchadas.tupletNum = n;
-      tabHerramientasEnganchadas.tupletDen = denMap[n] || 0;
-      const lista = obtenerBeatsObjetivoEdicionLote();
-      if (!lista.length) { sincronizarUIEditorTab(); return; }
-      guardarSnapshotDeshacerEdit();
-      lista.forEach(b => { b.tupletNumerator = n; b.tupletDenominator = denMap[n] || 0; });
-      sincronizarUIEditorTab(); refrezcarEdicionTab();
-    }
-
-    function solicitarTupletPersonalizadoDesdeMenu() {
-      const val = prompt("Número de grupo irregular (3, 5, 6, 7, 9, 10, 11, 12, 13 o 0 para quitar):", "3");
-      if (val !== null) establecerTupletBeatEdit(val);
-    }
-
-    function ligarPulsoCompletoEdit() {
-      const tr = pistasTabActuales[pistaVisibleTabIdx];
-      const stf = tr?.staves?.[0];
-      const beat = obtenerBeatActualEditor();
-      if (!stf || !beat || !Array.isArray(beat.notes) || !beat.notes.length) return;
-      guardarSnapshotDeshacerEdit();
-      const todosBeats = new Array();
-      (stf.bars || new Array()).forEach(b => (b.voices?.[0]?.beats || new Array()).forEach(bt => todosBeats.push(bt)));
-      const idxB = todosBeats.indexOf(beat);
-      if (idxB === -1 || idxB + 1 >= todosBeats.length) return;
-      const sigBeat = todosBeats[idxB + 1];
-      const yaLigado = beat.notes.every(n => Boolean(n.tieDestination));
-      beat.notes.forEach(nAct => {
-        if (yaLigado) {
-          if (nAct.tieDestination) nAct.tieDestination.isTieDestination = false;
-          nAct.tieDestination = null; nAct.isTieDestination = false;
-        } else {
-          let sigN = (sigBeat.notes || new Array()).find(nx => Number(nx.string) === Number(nAct.string));
-          if (!sigN && window.alphaTab) {
-            sigBeat.isRest = false;
-            sigN = new window.alphaTab.model.Note();
-            sigN.string = nAct.string; sigN.fret = nAct.fret;
-            sigBeat.addNote(sigN);
-          }
-          if (sigN) { sigN.fret = nAct.fret; nAct.tieDestination = sigN; sigN.isTieDestination = true; }
-        }
-      });
-      sincronizarUIEditorTab(); refrezcarEdicionTab();
-    }
-
-    function establecerDedoManoIzqDirectoEdit(valStr) {
-      if (!tabNotaSeleccionadaRef) return;
-      guardarSnapshotDeshacerEdit();
-      tabNotaSeleccionadaRef.leftHandFinger = Number(valStr);
-      sincronizarUIEditorTab(); refrezcarEdicionTab();
-    }
-
-    function ciclarAcentoMarcatoNotaEdit() {
-      if (!tabNotaSeleccionadaRef) return;
-      guardarSnapshotDeshacerEdit();
-      tabNotaSeleccionadaRef.accentuated = ((Number(tabNotaSeleccionadaRef.accentuated) || 0) + 1) % 3;
-      sincronizarUIEditorTab(); refrezcarEdicionTab();
-    }
-
-    document.addEventListener("keydown", (e) => {
-      if (tabActivaActualId === "tabTabs" && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") {
-        const tag = (e.target?.tagName || "").toUpperCase();
-        if (tag !== "INPUT" && tag !== "TEXTAREA") { e.preventDefault(); seleccionarTodosCompasesGridTab(); }
-      }
-    });
-// ========== FIN BLOQUE 55N | JS - Copiar/Pegar Compases Directo en Pista, Puntillo/Tuplet y Ligar ==========
+// ========== FIN BLOQUE 55N | JS - Copiar y Pegar Compases Enlazando Voice Beats Reales ==========
 
 // ========== INICIO BLOQUE 55O | JS - Funciones Menú Compás, Métrica, Diagramas de Acorde y Duración ==========
     const BIBLIOTECA_DIAGRAMAS_ACORDES = {
@@ -14621,6 +14558,86 @@
       }
     };
 // ========== FIN BLOQUE 55O | JS - Funciones Menú Compás, Métrica, Diagramas de Acorde y Duración ==========
+
+// ========== INICIO BLOQUE 55P | JS - Puntillo/Tuplet en Lote, Ligar Pulso y Atajo Ctrl+A ==========
+    function establecerPuntilloBeatEdit(val) {
+      const d = Math.max(0, Math.min(2, Number(val) || 0));
+      tabHerramientasEnganchadas.dots = d;
+      const lista = obtenerBeatsObjetivoEdicionLote();
+      if (!lista.length) { sincronizarUIEditorTab(); return; }
+      guardarSnapshotDeshacerEdit();
+      lista.forEach(b => { b.dots = d; });
+      sincronizarUIEditorTab(); refrezcarEdicionTab();
+    }
+
+    function establecerTupletBeatEdit(numStr) {
+      const n = Number(numStr) || 0;
+      const denMap = { 3: 2, 5: 4, 6: 4, 7: 4, 9: 8, 10: 8, 11: 8, 12: 8, 13: 8 };
+      tabHerramientasEnganchadas.tupletNum = n;
+      tabHerramientasEnganchadas.tupletDen = denMap[n] || 0;
+      const lista = obtenerBeatsObjetivoEdicionLote();
+      if (!lista.length) { sincronizarUIEditorTab(); return; }
+      guardarSnapshotDeshacerEdit();
+      lista.forEach(b => { b.tupletNumerator = n; b.tupletDenominator = denMap[n] || 0; });
+      sincronizarUIEditorTab(); refrezcarEdicionTab();
+    }
+
+    function solicitarTupletPersonalizadoDesdeMenu() {
+      const val = prompt("Número de grupo irregular (3, 5, 6, 7, 9, 10, 11, 12, 13 o 0 para quitar):", "3");
+      if (val !== null) establecerTupletBeatEdit(val);
+    }
+
+    function ligarPulsoCompletoEdit() {
+      const tr = pistasTabActuales[pistaVisibleTabIdx];
+      const stf = tr?.staves?.[0];
+      const beat = obtenerBeatActualEditor();
+      if (!stf || !beat || !Array.isArray(beat.notes) || !beat.notes.length) return;
+      guardarSnapshotDeshacerEdit();
+      const todosBeats = new Array();
+      (stf.bars || new Array()).forEach(b => (b.voices?.[0]?.beats || new Array()).forEach(bt => todosBeats.push(bt)));
+      const idxB = todosBeats.indexOf(beat);
+      if (idxB === -1 || idxB + 1 >= todosBeats.length) return;
+      const sigBeat = todosBeats[idxB + 1];
+      const yaLigado = beat.notes.every(n => Boolean(n.tieDestination));
+      beat.notes.forEach(nAct => {
+        if (yaLigado) {
+          if (nAct.tieDestination) nAct.tieDestination.isTieDestination = false;
+          nAct.tieDestination = null; nAct.isTieDestination = false;
+        } else {
+          let sigN = (sigBeat.notes || new Array()).find(nx => Number(nx.string) === Number(nAct.string));
+          if (!sigN && window.alphaTab) {
+            sigBeat.isRest = false;
+            sigN = new window.alphaTab.model.Note();
+            sigN.string = nAct.string; sigN.fret = nAct.fret;
+            sigBeat.addNote(sigN);
+          }
+          if (sigN) { sigN.fret = nAct.fret; nAct.tieDestination = sigN; sigN.isTieDestination = true; }
+        }
+      });
+      sincronizarUIEditorTab(); refrezcarEdicionTab();
+    }
+
+    function establecerDedoManoIzqDirectoEdit(valStr) {
+      if (!tabNotaSeleccionadaRef) return;
+      guardarSnapshotDeshacerEdit();
+      tabNotaSeleccionadaRef.leftHandFinger = Number(valStr);
+      sincronizarUIEditorTab(); refrezcarEdicionTab();
+    }
+
+    function ciclarAcentoMarcatoNotaEdit() {
+      if (!tabNotaSeleccionadaRef) return;
+      guardarSnapshotDeshacerEdit();
+      tabNotaSeleccionadaRef.accentuated = ((Number(tabNotaSeleccionadaRef.accentuated) || 0) + 1) % 3;
+      sincronizarUIEditorTab(); refrezcarEdicionTab();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (tabActivaActualId === "tabTabs" && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") {
+        const tag = (e.target?.tagName || "").toUpperCase();
+        if (tag !== "INPUT" && tag !== "TEXTAREA") { e.preventDefault(); seleccionarTodosCompasesGridTab(); }
+      }
+    });
+// ========== FIN BLOQUE 55P | JS - Puntillo/Tuplet en Lote, Ligar Pulso y Atajo Ctrl+A ==========
 
 // ========== INICIO BLOQUE 56A | JS - Exportador MIDI Multipista, MusicXML y Ajustes AlphaTab ==========
     function abrirModalExportarTab() {
