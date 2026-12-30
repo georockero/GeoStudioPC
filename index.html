@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.30.V21-PC";
+    window.APP_BUILD_ID = "2026.12.30.V22-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9898,20 +9898,29 @@
       }
 
       alphaTabApi.scoreLoaded.on(async (score) => {
-        detenerTablatura();
         if (typeof tabRestaurandoUndoEnCurso !== "undefined") tabRestaurandoUndoEnCurso = false;
         const esRecargaUndo = tabIgnorarLimpiezaUndoUnaVez;
         const posUndo = tabRestaurandoPosUndo;
         tabIgnorarLimpiezaUndoUnaVez = false;
         tabRestaurandoPosUndo = null;
-        if (!esRecargaUndo && typeof limpiarHistorialDeshacerRehacerTab === "function") limpiarHistorialDeshacerRehacerTab();
+        if (!esRecargaUndo) {
+          detenerTablatura();
+          if (typeof limpiarHistorialDeshacerRehacerTab === "function") limpiarHistorialDeshacerRehacerTab();
+        } else {
+          if (tabTimerCountIn) { clearTimeout(tabTimerCountIn); tabTimerCountIn = null; }
+          tabSonando = false;
+          if (tabTimerAudio) { clearInterval(tabTimerAudio); tabTimerAudio = null; }
+          detenerBucleVisualSincronizadoTab();
+          if (typeof silenciarTodasLasNotasTabAhora === "function") silenciarTodasLasNotasTabAhora();
+          actualizarBotonPlayTabUI();
+        }
 
         const bPlay = document.getElementById("btnPlayTab"); if (bPlay) bPlay.disabled = true;
         const bStop = document.getElementById("btnStopTab"); if (bStop) bStop.disabled = true;
         const bFlot = document.getElementById("btnPlayFlotanteTab"); if (bFlot) bFlot.disabled = true;
 
         tabCompasSeleccionadoIdx = posUndo ? Math.max(0, Math.min((score.masterBars || new Array()).length - 1, posUndo.barIdx || 0)) : 0;
-        tabUltimoCompasVivoUI = -1;
+        tabUltimoCompasVivoUI = tabCompasSeleccionadoIdx;
         tabBeatSeleccionadoRef = null;
         tabNotaSeleccionadaRef = null;
         tabBeatsSeleccionadosHojaSet.clear();
@@ -9975,12 +9984,13 @@
           const beatsRest = pistasTabActuales[pistaVisibleTabIdx]?.staves?.[0]?.bars?.[tabCompasSeleccionadoIdx]?.voices?.[0]?.beats || new Array();
           const bTarget = beatsRest[Math.min(beatsRest.length - 1, posUndo.beatIdx)] || beatsRest[0] || null;
           tabBeatSeleccionadoRef = bTarget;
-          tabNotaSeleccionadaRef = (bTarget?.notes || new Array()).find(n => Number(n.string) === tabCuerdaActivaEdit) || null;
+          tabNotaSeleccionadaRef = (bTarget?.notes || new Array()).find(n => Number(n.string) === tabCuerdaActivaEdit) || (bTarget?.notes?.[0] || null);
+          if (typeof sincronizarUIEditorTab === "function") sincronizarUIEditorTab();
           const comp = tabMapaCompases.find(c => c.barIdx === tabCompasSeleccionadoIdx);
           if (comp && bTarget) {
             const relTicks = Math.max(0, Math.min(comp.ticksCompas - 1, obtenerTickInicioBeatEnCompas(bTarget)));
             const tEx = comp.tIni + (comp.ticksCompas > 0 ? (relTicks / comp.ticksCompas) : 0) * (comp.tFin - comp.tIni);
-            requestAnimationFrame(() => saltarATiempoEnTablatura(tEx, bTarget));
+            setTimeout(() => saltarATiempoEnTablatura(tEx, bTarget), 60);
           }
         }
 
@@ -9992,7 +10002,6 @@
       });
     }
 // ========== FIN BLOQUE 46D | JS - Eventos del Visor y ScoreLoaded de AlphaTab ==========
-
 
 // ========== INICIO BLOQUE 47A | JS - Lector XML GPIF (Guitar Pro 8) y Dinámicas Individuales ==========
     let tabMapaDinamicasGp8Actual = null;
@@ -14366,6 +14375,7 @@
       const { todasLasPistas, datosTracks } = tabClipboardCompasesMulti;
       const maxCant = Math.max(1, ...datosTracks.map(arr => arr.length));
       const compasDestinoIni = Math.max(0, Number(tabCompasSeleccionadoIdx) || 0);
+      const pistaDestinoIdx = Math.max(0, Number(pistaVisibleTabIdx) || 0);
       const necesarios = compasDestinoIni + maxCant;
 
       while (sc.masterBars.length < necesarios) {
@@ -14387,7 +14397,7 @@
 
       const defTuning = new Array(64, 59, 55, 50, 45, 40);
       datosTracks.forEach((listaBars, k) => {
-        const tIdx = todasLasPistas ? k : pistaVisibleTabIdx;
+        const tIdx = todasLasPistas ? k : pistaDestinoIdx;
         const trDest = pistasTabActuales[tIdx];
         const stf = trDest?.staves?.[0];
         if (!stf) return;
@@ -14426,8 +14436,9 @@
 
       tabCompasesSeleccionadosSet.clear();
       tabOrigenSeleccion = "hoja";
-      recargarScoreConParserLimpio(compasDestinoIni, 0, pistaVisibleTabIdx);
-      elEstado.innerText = `📋 ${maxCant} compás(es) pegado(s)`;
+      recargarScoreConParserLimpio(compasDestinoIni, 0, pistaDestinoIdx);
+      const nomDest = pistasTabActuales[pistaDestinoIdx]?.name || `Pista ${pistaDestinoIdx + 1}`;
+      elEstado.innerText = `📋 ${maxCant} compás(es) pegado(s) en ${nomDest} (C${compasDestinoIni + 1})`;
     }
 // ========== FIN BLOQUE 55N | JS - Copiar y Pegar Compases/Golpes vía Parser Limpio AlphaTab ==========
 
