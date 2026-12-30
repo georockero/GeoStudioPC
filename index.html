@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.30.V22-PC";
+    window.APP_BUILD_ID = "2026.12.30.V23-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -14395,20 +14395,19 @@
         });
       }
 
-      const defTuning = new Array(64, 59, 55, 50, 45, 40);
       datosTracks.forEach((listaBars, k) => {
         const tIdx = todasLasPistas ? k : pistaDestinoIdx;
         const trDest = pistasTabActuales[tIdx];
         const stf = trDest?.staves?.[0];
         if (!stf) return;
-        const esBatDest = Boolean(trDest._esBateriaGeo || trDest.isPercussion);
-        const tunDest = (Array.isArray(stf.tuning) && stf.tuning.length) ? stf.tuning : defTuning;
-        const maxCuerdasDest = tunDest.length || 6;
+        const maxCuerdasDest = (Array.isArray(stf.tuning) && stf.tuning.length) ? stf.tuning.length : 6;
 
         listaBars.forEach((beatsData, off) => {
           const destIdx = compasDestinoIni + off;
-          const voice = stf.bars?.[destIdx]?.voices?.[0];
+          const barDest = stf.bars?.[destIdx];
+          const voice = barDest?.voices?.[0];
           if (!voice) return;
+          voice.bar = barDest;
           const listaFinal = (beatsData && beatsData.length)
             ? beatsData
             : new Array({ duration: 4, dots: 0, isRest: true, tupletNumerator: 0, tupletDenominator: 0, pickStroke: 0, notes: new Array() });
@@ -14421,15 +14420,14 @@
             nb.pickStroke = bd.pickStroke || 0;
             nb.tupletNumerator = (bd.tupletNumerator > 0 && bd.tupletDenominator > 0) ? bd.tupletNumerator : 0;
             nb.tupletDenominator = (bd.tupletNumerator > 0 && bd.tupletDenominator > 0) ? bd.tupletDenominator : 0;
-            const notasAjustadas = (bd.notes || new Array()).map(nt => {
-              const cAj = Math.max(1, Math.min(maxCuerdasDest, Number(nt.string) || 1));
-              const fAj = Number(nt.fret) || 0;
-              const midiReal = esBatDest ? Number(nt._midiGeoPerc || fAj || 38) : ((Number(tunDest[cAj - 1]) || 40) + fAj);
-              return { ...nt, string: cAj, fret: fAj, realValue: midiReal };
-            });
+            voice.addBeat(nb);
+            const notasAjustadas = (bd.notes || new Array()).map(nt => ({
+              ...nt,
+              string: Math.max(1, Math.min(maxCuerdasDest, Number(nt.string) || 1)),
+              fret: Number(nt.fret) || 0
+            }));
             aplicarNotasClonadasABeat(nb, notasAjustadas);
             nb.isRest = bd.isRest || (!nb.notes || nb.notes.length === 0);
-            voice.beats.push(nb);
           });
         });
       });
