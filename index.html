@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.30.V20-PC";
+    window.APP_BUILD_ID = "2026.12.30.V21-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -14303,7 +14303,7 @@
     };
 // ========== FIN BLOQUE 55M | JS - Edición en Lote sobre Selección Azul e Indicador Llenado Compás Exacto ==========
 
-// ========== INICIO BLOQUE 55N | JS - Copiar y Pegar Compases Enlazando Voice Beats Reales ==========
+// ========== INICIO BLOQUE 55N | JS - Copiar y Pegar Compases/Golpes vía Parser Limpio AlphaTab ==========
     function copiarCompasesSeleccionadosTab(todasLasPistas, cortar = false) {
       if (!alphaTabApi?.score || !pistasTabActuales.length) return;
       const indices = (tabCompasesSeleccionadosSet && tabCompasesSeleccionadosSet.size > 0)
@@ -14339,6 +14339,23 @@
       elEstado.innerText = `📄 ${indices.length} compás(es) ${cortar ? "cortados" : "copiados"} (${todasLasPistas ? "Todas las pistas" : "Esta pista"})`;
     }
 
+    function recargarScoreConParserLimpio(barDestino, beatDestino, pistaDestino) {
+      const xmlStr = (typeof construirContenidoMusicXmlTab === "function") ? construirContenidoMusicXmlTab() : "";
+      if (!xmlStr || !alphaTabApi) return;
+      const bytesXml = new TextEncoder().encode(xmlStr);
+      tabBytesArchivoActual = bytesXml;
+      tabTieneCambiosSinExportar = true;
+      tabIgnorarLimpiezaUndoUnaVez = true;
+      tabRestaurandoPosUndo = {
+        barIdx: Math.max(0, barDestino),
+        beatIdx: Math.max(0, beatDestino),
+        cuerda: tabCuerdaActivaEdit || 6,
+        pistaIdx: Math.max(0, pistaDestino)
+      };
+      if (typeof renderizarBarraPestanasDocumentos === "function") renderizarBarraPestanasDocumentos();
+      alphaTabApi.load(bytesXml);
+    }
+
     function pegarCompasesSeleccionadosTab() {
       if (!tabClipboardCompasesMulti || !alphaTabApi?.score || !window.alphaTab) {
         elEstado.innerText = "⚠️ Copia primero uno o varios compases";
@@ -14350,10 +14367,8 @@
       const maxCant = Math.max(1, ...datosTracks.map(arr => arr.length));
       const compasDestinoIni = Math.max(0, Number(tabCompasSeleccionadoIdx) || 0);
       const necesarios = compasDestinoIni + maxCant;
-      let creoCompases = false;
 
       while (sc.masterBars.length < necesarios) {
-        creoCompases = true;
         const mbNuevo = new window.alphaTab.model.MasterBar();
         const ultMb = sc.masterBars[sc.masterBars.length - 1];
         mbNuevo.timeSignatureNumerator = ultMb ? ultMb.timeSignatureNumerator : 4;
@@ -14369,9 +14384,6 @@
           });
         });
       }
-      if (creoCompases && typeof sc.finish === "function") {
-        try { sc.finish(alphaTabApi.settings); } catch (e) {}
-      }
 
       const defTuning = new Array(64, 59, 55, 50, 45, 40);
       datosTracks.forEach((listaBars, k) => {
@@ -14385,23 +14397,18 @@
 
         listaBars.forEach((beatsData, off) => {
           const destIdx = compasDestinoIni + off;
-          const barDest = stf.bars?.[destIdx];
-          const voice = barDest?.voices?.[0];
+          const voice = stf.bars?.[destIdx]?.voices?.[0];
           if (!voice) return;
-          voice.bar = barDest;
           const listaFinal = (beatsData && beatsData.length)
             ? beatsData
             : new Array({ duration: 4, dots: 0, isRest: true, tupletNumerator: 0, tupletDenominator: 0, pickStroke: 0, notes: new Array() });
 
-          if (!Array.isArray(voice.beats)) voice.beats = new Array();
-          if (voice.beats.length > listaFinal.length) voice.beats.splice(listaFinal.length);
-
-          listaFinal.forEach((bd, bOrd) => {
-            let nb = voice.beats[bOrd];
-            const esNuevoBeat = !nb;
-            if (esNuevoBeat) nb = new window.alphaTab.model.Beat();
-            nb.voice = voice; nb.index = bOrd;
-            nb.duration = bd.duration || 4; nb.dots = bd.dots || 0; nb.pickStroke = bd.pickStroke || 0;
+          voice.beats = new Array();
+          listaFinal.forEach(bd => {
+            const nb = new window.alphaTab.model.Beat();
+            nb.duration = bd.duration || 4;
+            nb.dots = bd.dots || 0;
+            nb.pickStroke = bd.pickStroke || 0;
             nb.tupletNumerator = (bd.tupletNumerator > 0 && bd.tupletDenominator > 0) ? bd.tupletNumerator : 0;
             nb.tupletDenominator = (bd.tupletNumerator > 0 && bd.tupletDenominator > 0) ? bd.tupletDenominator : 0;
             const notasAjustadas = (bd.notes || new Array()).map(nt => {
@@ -14412,22 +14419,17 @@
             });
             aplicarNotasClonadasABeat(nb, notasAjustadas);
             nb.isRest = bd.isRest || (!nb.notes || nb.notes.length === 0);
-            if (esNuevoBeat) voice.addBeat(nb);
+            voice.beats.push(nb);
           });
         });
       });
 
-      const stfVis = pistasTabActuales[pistaVisibleTabIdx]?.staves?.[0];
-      tabCompasSeleccionadoIdx = compasDestinoIni;
-      tabBeatSeleccionadoRef = stfVis?.bars?.[compasDestinoIni]?.voices?.[0]?.beats?.[0] || null;
-      tabNotaSeleccionadaRef = (tabBeatSeleccionadoRef?.notes && tabBeatSeleccionadoRef.notes[0]) || null;
       tabCompasesSeleccionadosSet.clear();
       tabOrigenSeleccion = "hoja";
-      inicializarSelectoresCompasesTab(sc.masterBars.length);
-      sincronizarUIEditorTab(); refrezcarEdicionTab(); renderizarMezcladorPistasTab();
+      recargarScoreConParserLimpio(compasDestinoIni, 0, pistaVisibleTabIdx);
       elEstado.innerText = `📋 ${maxCant} compás(es) pegado(s)`;
     }
-// ========== FIN BLOQUE 55N | JS - Copiar y Pegar Compases Enlazando Voice Beats Reales ==========
+// ========== FIN BLOQUE 55N | JS - Copiar y Pegar Compases/Golpes vía Parser Limpio AlphaTab ==========
 
 // ========== INICIO BLOQUE 55O | JS - Funciones Menú Compás, Métrica, Diagramas de Acorde y Duración ==========
     const BIBLIOTECA_DIAGRAMAS_ACORDES = {
