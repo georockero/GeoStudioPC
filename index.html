@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.30.V14-PC";
+    window.APP_BUILD_ID = "2026.12.30.V15-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -1022,7 +1022,7 @@
     }
 /* ========== FIN BLOQUE 06B | CSS - Pestaña Ensayo (Metrónomo, Afinador y Caja de Ritmos) ========== */
 
-/* ========== INICIO BLOQUE 07A | CSS - Pestaña Tabs (Menús Clásicos Windows y Barra Rápida) ========== */
+/* ========== INICIO BLOQUE 07A | CSS - Pestaña Tabs (Menús Windows, Barra Rápida y Pestañas Multi-Documento GP8) ========== */
     #tabTabs.activo {
       flex: 1;
       min-height: 0;
@@ -1051,190 +1051,95 @@
       gap: 2px;
       user-select: none;
     }
-    .win-menu-wrap {
-      position: relative;
-      display: inline-flex;
-      height: 100%;
-    }
+    .win-menu-wrap { position: relative; display: inline-flex; height: 100%; }
     .win-menu-btn {
-      background: transparent;
-      border: none;
-      color: var(--geo-texto);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 0 11px;
-      height: 100%;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      border-radius: 4px;
+      background: transparent; border: none; color: var(--geo-texto);
+      font-size: 13px; font-weight: 600; padding: 0 11px; height: 100%;
+      cursor: pointer; display: inline-flex; align-items: center; border-radius: 4px;
     }
-    .win-menu-btn:hover,
-    .win-menu-btn.abierto {
-      background: var(--geo-btn);
-      color: var(--geo-acento);
-    }
+    .win-menu-btn:hover, .win-menu-btn.abierto { background: var(--geo-btn); color: var(--geo-acento); }
     .win-menu-dropdown {
-      display: none;
-      position: absolute;
-      top: 100%;
-      left: 0;
-      min-width: 265px;
-      max-height: 76vh;
-      overflow-y: auto;
-      background: var(--geo-card);
-      border: 1px solid var(--geo-borde-card);
-      border-radius: 6px;
-      padding: 5px;
-      z-index: 850;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78);
-      flex-direction: column;
-      gap: 2px;
+      display: none; position: absolute; top: 100%; left: 0; min-width: 265px;
+      max-height: 76vh; overflow-y: auto; background: var(--geo-card);
+      border: 1px solid var(--geo-borde-card); border-radius: 6px; padding: 5px;
+      z-index: 850; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78);
+      flex-direction: column; gap: 2px;
     }
-    .win-menu-dropdown.abierto {
-      display: flex;
-    }
+    .win-menu-dropdown.abierto { display: flex; }
     .win-menu-item {
-      background: transparent;
-      border: none;
-      color: var(--geo-texto);
-      font-size: 13px;
-      font-weight: 500;
-      padding: 6px 10px;
-      border-radius: 4px;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      white-space: nowrap;
+      background: transparent; border: none; color: var(--geo-texto);
+      font-size: 13px; font-weight: 500; padding: 6px 10px; border-radius: 4px;
+      text-align: left; cursor: pointer; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; white-space: nowrap;
     }
-    .win-menu-item:hover {
-      background: var(--geo-btn);
-      color: var(--geo-acento);
-    }
-    .win-menu-shortcut {
-      font-size: 11px;
-      color: var(--geo-texto-sub);
-      opacity: 0.75;
-    }
-    .win-menu-sep {
-      height: 1px;
-      background: var(--geo-borde-sutil);
-      margin: 4px 6px;
-    }
+    .win-menu-item:hover { background: var(--geo-btn); color: var(--geo-acento); }
+    .win-menu-shortcut { font-size: 11px; color: var(--geo-texto-sub); opacity: 0.75; }
+    .win-menu-sep { height: 1px; background: var(--geo-borde-sutil); margin: 4px 6px; }
     .win-menu-subtit {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--geo-acento);
-      padding: 4px 10px 2px 10px;
-      opacity: 0.9;
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      color: var(--geo-acento); padding: 4px 10px 2px 10px; opacity: 0.9;
     }
     .tabs-quickbar-pc {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      min-height: 42px;
+      display: flex; flex-wrap: wrap; align-items: center;
+      gap: 6px; padding: 5px 12px; min-height: 40px;
     }
-    .tabs-quickbar-pc .btn-mini-m,
-    .tabs-quickbar-pc .btn-m {
-      min-height: 30px !important;
-      height: 30px !important;
-      padding: 2px 9px !important;
-      font-size: 13px !important;
-      border-radius: 6px;
+    .tabs-quickbar-pc .btn-mini-m, .tabs-quickbar-pc .btn-m {
+      min-height: 30px !important; height: 30px !important;
+      padding: 2px 9px !important; font-size: 13px !important; border-radius: 6px;
     }
     .tabs-quickbar-pc .btn-ico-real {
-      width: 32px !important;
-      min-width: 32px !important;
-      max-width: 32px !important;
-      padding: 0 !important;
+      width: 32px !important; min-width: 32px !important; max-width: 32px !important; padding: 0 !important;
     }
-    .tabs-quickbar-pc .grupo-triple-fijo > .btn-mini-m {
-      min-height: 28px !important;
-      height: 28px !important;
-    }
-    .tabs-ribbon-sep {
-      width: 1px;
-      height: 20px;
-      background: var(--geo-borde-sutil);
-      margin: 0 2px;
-      flex-shrink: 0;
-    }
+    .tabs-ribbon-sep { width: 1px; height: 20px; background: var(--geo-borde-sutil); margin: 0 2px; flex-shrink: 0; }
     .tabs-grupo-inline {
-      display: inline-flex;
-      align-items: center;
-      background: var(--geo-celda);
-      border: 1px solid var(--geo-borde-celda);
-      border-radius: 6px;
-      padding: 1px 4px;
-      gap: 3px;
-      height: 30px;
-      flex-shrink: 0;
+      display: inline-flex; align-items: center; background: var(--geo-celda);
+      border: 1px solid var(--geo-borde-celda); border-radius: 6px;
+      padding: 1px 4px; gap: 3px; height: 30px; flex-shrink: 0;
+    }
+    .gp8-doc-tabs-bar {
+      display: flex; align-items: stretch; background: var(--geo-bg);
+      border-top: 1px solid var(--geo-borde-sutil);
+      height: 28px; padding: 2px 6px 0 6px; gap: 2px;
+      overflow-x: auto; overflow-y: hidden; user-select: none;
+    }
+    .gp8-doc-tab {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-width: 110px; max-width: 210px; padding: 0 8px;
+      background: var(--geo-celda); color: var(--geo-texto-sub);
+      border: 1px solid var(--geo-borde-sutil); border-bottom: none;
+      border-radius: 5px 5px 0 0; font-size: 12px; font-weight: 700;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .gp8-doc-tab.activa {
+      background: var(--geo-card); color: var(--geo-acento);
+      border-color: var(--geo-borde-card); border-top: 2px solid var(--geo-acento);
+      font-weight: 800;
+    }
+    .gp8-doc-tab-close {
+      background: transparent; border: none; color: inherit; opacity: 0.7;
+      font-size: 11px; font-weight: 900; padding: 1px 4px; border-radius: 3px; cursor: pointer;
+    }
+    .gp8-doc-tab-close:hover { opacity: 1; background: rgba(239, 68, 68, 0.25); color: #f87171; }
+    .gp8-doc-tab-add {
+      background: var(--geo-btn); color: var(--geo-texto-btn);
+      border: 1px solid var(--geo-borde-btn); border-bottom: none;
+      border-radius: 5px 5px 0 0; width: 28px; min-width: 28px;
+      font-size: 14px; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .panel-flotante-tab-drop {
-      display: none;
-      position: absolute;
-      top: 100%;
-      left: 12px;
-      width: 380px;
-      max-width: 90vw;
-      z-index: 860;
-      background: var(--geo-bg);
-      border: 1.5px solid var(--geo-acento);
-      border-radius: 10px;
-      padding: 10px;
-      margin-top: 4px;
-      max-height: 55vh;
-      overflow-y: auto;
+      display: none; position: absolute; top: 100%; left: 12px;
+      width: 380px; max-width: 90vw; z-index: 860; background: var(--geo-bg);
+      border: 1.5px solid var(--geo-acento); border-radius: 10px; padding: 10px;
+      margin-top: 4px; max-height: 55vh; overflow-y: auto;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78);
     }
-    .tabs-workspace-pc {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: row;
-      width: 100%;
-      overflow: hidden;
-    }
-    .tabs-visor-col-pc {
-      flex: 1;
-      min-width: 0;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .visor-tab-box {
-      position: relative;
-      z-index: 1;
-      flex: 1;
-      min-height: 0;
-      display: block;
-      width: 100%;
-      overflow: auto;
-      background: #ffffff;
-      color: #111827;
-      padding: 8px;
-    }
-    .visor-tab-box.modo-noche-tab {
-      background: #121212 !important;
-      color: #f8fafc !important;
-    }
-    .visor-tab-box.modo-noche-tab > * {
-      filter: invert(0.92) hue-rotate(180deg);
-    }
+    .visor-tab-box.modo-noche-tab { background: #121212 !important; color: #f8fafc !important; }
+    .visor-tab-box.modo-noche-tab > * { filter: invert(0.92) hue-rotate(180deg); }
     .visor-tab-box.ocultar-acordes .at-chord-diagram { display: none !important; }
     .visor-letras-bloc, .visor-letras-bloc *, .hoja-letras-edit-directa, .hoja-letras-edit-directa *,
-    .visor-tab-box, .visor-tab-box * {
-      text-shadow: none !important;
-      letter-spacing: normal !important;
-    }
-/* ========== FIN BLOQUE 07A | CSS - Pestaña Tabs (Menús Clásicos Windows y Barra Rápida) ========== */
+    .visor-tab-box, .visor-tab-box * { text-shadow: none !important; letter-spacing: normal !important; }
+/* ========== FIN BLOQUE 07A | CSS - Pestaña Tabs (Menús Windows, Barra Rápida y Pestañas Multi-Documento GP8) ========== */
 
 /* ========== INICIO BLOQUE 07B | CSS - Pestaña Tabs (Arquitectura GP8 3 Paneles, Cursor Amarillo y Panel Inferior) ========== */
     .tabs-workspace-pc {
@@ -2280,7 +2185,7 @@
         </div>
 <!-- ========== FIN BLOQUE 17C | HTML - Pestaña Tabs (Menú Clásico Windows: Compás) ========== -->
 
-<!-- ========== INICIO BLOQUE 17D | HTML - Pestaña Tabs (Menús Pista/Ensayo y Barra 3 Paneles + Play/Stop/BPM/Deshacer/Rehacer) ========== -->
+<!-- ========== INICIO BLOQUE 17D | HTML - Pestaña Tabs (Menús Pista/Ensayo, Barra Rápida y Pestañas GP8) ========== -->
         <!-- MENÚ 6: PISTA -->
         <div class="win-menu-wrap">
           <button type="button" class="win-menu-btn" onclick="alternarMenuWinTab('menuWinPista', this)" onmouseenter="hoverMenuWinTab('menuWinPista', this)">Pista</button>
@@ -2344,8 +2249,11 @@
 
         <button type="button" id="btnAbrirPanelFlotanteBat" class="btn-mini-m btn-texto-real" style="display:none; border-color:var(--geo-acento); font-weight:800;" onclick="alternarVisibilidadPanelBateriaFlotante()" title="Mostrar u ocultar ventana flotante de batería">🥁 Batería</button>
       </div>
+
+      <!-- PESTAÑAS MULTI-DOCUMENTO ESTILO GUITAR PRO 8 -->
+      <div class="gp8-doc-tabs-bar" id="tabsDocBar"></div>
     </div>
-<!-- ========== FIN BLOQUE 17D | HTML - Pestaña Tabs (Menús Pista/Ensayo y Barra 3 Paneles + Play/Stop/BPM/Deshacer/Rehacer) ========== -->
+<!-- ========== FIN BLOQUE 17D | HTML - Pestaña Tabs (Menús Pista/Ensayo, Barra Rápida y Pestañas GP8) ========== -->
 
 <!-- ========== INICIO BLOQUE 18A | HTML - Pestaña Tabs (Panel Izquierdo: Duración SVG Nítida + Split Tresillo y Dinámica) ========== -->
     <div class="tabs-workspace-pc">
@@ -9441,20 +9349,20 @@
     }
 // ========== FIN BLOQUE 45C | JS - Sintetizador de Notas, Expresiones y Cursores en Hoja ==========
 
-// ========== INICIO BLOQUE 45D | JS - Cursor Cuadrito Amarillo GP5 Calibrado X/Y y Selección en Hoja ==========
+// ========== INICIO BLOQUE 45D | JS - Cursor Cuadrito Amarillo GP5 Calibrado X/Y, Auto-Scroll y Selección en Hoja ==========
     let tabOrigenSeleccion = "hoja";
 
     function obtenerGeometriaCuerdasCompas(vb, barIdx, numCuerdas) {
       const nC = Math.max(1, numCuerdas || 6);
       const scale = (alphaTabApi?.settings?.display?.scale) || 1.15;
       const pasoFallback = 10 * scale;
-      let yLineas = [];
+      let yLineas = new Array();
 
       try {
         const visor = document.getElementById("contenedorAlphaTab");
         if (visor) {
           const rVisor = visor.getBoundingClientRect();
-          const candY = [];
+          const candY = new Array();
           visor.querySelectorAll("svg rect, svg line, svg path").forEach(el => {
             const rb = el.getBoundingClientRect();
             if (rb.width < Math.max(24, vb.w * 0.65) || rb.height > 2.6 || rb.width === 0) return;
@@ -9529,7 +9437,7 @@
       let beatBounds = (beatExacto && typeof lookup.findBeat === "function") ? lookup.findBeat(beatExacto) : null;
       if (!beatBounds && Array.isArray(mbBounds.bars) && mbBounds.bars.length) {
         const barObj = mbBounds.bars.find(b => b.bar?.staff?.track?.index === pistaVisibleTabIdx) || mbBounds.bars[0];
-        const beats = (barObj && barObj.beats) ? barObj.beats : [];
+        const beats = (barObj && barObj.beats) ? barObj.beats : new Array();
         if (beats.length) {
           beatBounds = beats[0];
           let tickAcumBeat = 0;
@@ -9554,6 +9462,15 @@
       curBeat.style.cssText = `position:absolute; left:${Math.round(xBeat - 1)}px; top:${vb.y}px; width:2px; height:${vb.h}px; display:block;`;
       posicionarCuadritoNotaSeleccionada(beatBounds, vb, barIdx);
       pintarSeleccionCompasesEnHoja();
+
+      if (!tabSonando && visor.clientHeight > 0) {
+        const margen = 22;
+        if (vb.y < visor.scrollTop + margen) {
+          visor.scrollTop = Math.max(0, vb.y - margen);
+        } else if ((vb.y + vb.h) > (visor.scrollTop + visor.clientHeight - margen)) {
+          visor.scrollTop = Math.max(0, (vb.y + vb.h) - visor.clientHeight + margen);
+        }
+      }
       return { yTop: vb.y, yHeight: vb.h };
     }
 
@@ -9570,7 +9487,7 @@
       posicionarCursorDirectoEnHoja(pos.barIdx, pos.tickRel, pos.ticksCompas, beatForzado);
       if (typeof actualizarContadorCompasVivoUI === "function") actualizarContadorCompasVivoUI(pos.barIdx);
     }
-// ========== FIN BLOQUE 45D | JS - Cursor Cuadrito Amarillo GP5 Calibrado X/Y y Selección en Hoja ==========
+// ========== FIN BLOQUE 45D | JS - Cursor Cuadrito Amarillo GP5 Calibrado X/Y, Auto-Scroll y Selección en Hoja ==========
 
 // ========== INICIO BLOQUE 46A | JS - Bucles, Loops de Reproducción, Gestos y Eventos AlphaTab ==========
     function inicializarSelectoresCompasesTab(totalCompases) {
@@ -9906,6 +9823,7 @@
 
       alphaTabApi.scoreLoaded.on(async (score) => {
         detenerTablatura();
+        if (typeof tabRestaurandoUndoEnCurso !== "undefined") tabRestaurandoUndoEnCurso = false;
         const esRecargaUndo = tabIgnorarLimpiezaUndoUnaVez;
         const posUndo = tabRestaurandoPosUndo;
         tabIgnorarLimpiezaUndoUnaVez = false;
@@ -9923,6 +9841,7 @@
         tabBeatsSeleccionadosHojaSet.clear();
         normalizarPistasBateriaParaTablatura(score);
         if (typeof aplicarVelocitiesMidiImportadasAScore === "function") aplicarVelocitiesMidiImportadasAScore(score);
+        if (typeof aplicarAgrupacionBarrasRitmoScore === "function") aplicarAgrupacionBarrasRitmoScore(score);
         pistasTabActuales = score.tracks || new Array();
 
         tabBpmOriginalArchivo = Math.round(score.tempo || 120);
@@ -9974,6 +9893,7 @@
         aplicarPerfilVisualPistasTab(mostrarPart);
         if (typeof sincronizarUIEditorTab === "function") sincronizarUIEditorTab();
         if (typeof actualizarBotonesDeshacerRehacerUI === "function") actualizarBotonesDeshacerRehacerUI();
+        if (typeof sincronizarPestanaActivaConScore === "function") sincronizarPestanaActivaConScore();
 
         if (posUndo && posUndo.beatIdx >= 0) {
           const beatsRest = pistasTabActuales[pistaVisibleTabIdx]?.staves?.[0]?.bars?.[tabCompasSeleccionadoIdx]?.voices?.[0]?.beats || new Array();
@@ -9996,6 +9916,7 @@
       });
     }
 // ========== FIN BLOQUE 46D | JS - Eventos del Visor y ScoreLoaded de AlphaTab ==========
+
 
 // ========== INICIO BLOQUE 47A | JS - Lector XML GPIF (Guitar Pro 8) y Dinámicas Individuales ==========
     let tabMapaDinamicasGp8Actual = null;
@@ -10416,6 +10337,7 @@
       const mostrarPart = Boolean(document.getElementById("chkMostrarPartituraTab")?.checked);
       aplicarPerfilVisualPistasTab(mostrarPart);
       renderizarMezcladorPistasTab();
+      if (typeof sincronizarUIEditorTab === "function") sincronizarUIEditorTab();
       const comp = tabMapaCompases.find(c => c.barIdx === barIdx);
       if (comp) saltarATiempoEnTablatura(comp.tIni, tabBeatSeleccionadoRef);
     }
@@ -10775,6 +10697,7 @@
     }
 
     function arrancarMotorAudioTab() {
+      tabAutoScrollPausadoHasta = 0;
       if (tabBucleActivo && tabTiempoPausa === 0) {
         const r = obtenerRangoBucleTab();
         if (r) saltarATiempoEnTablatura(r.tIni);
@@ -11938,9 +11861,12 @@
 // ========== FIN BLOQUE 53B | JS - Tabla de Percusión GP5 (Toggle) y Captura Limpia MusicXML para Undo/Redo ==========
 
 // ========== INICIO BLOQUE 53C | JS - Restauración Deshacer/Rehacer por Copia Limpia MusicXML ==========
+    let tabRestaurandoUndoEnCurso = false;
+
     function restaurarEstadoCompletoScoreEdit(snap) {
-      if (!snap || !snap.xml || !alphaTabApi) return;
+      if (!snap || !snap.xml || !alphaTabApi || tabRestaurandoUndoEnCurso) return;
       try {
+        tabRestaurandoUndoEnCurso = true;
         const bytesXml = new TextEncoder().encode(snap.xml);
         tabBytesArchivoActual = bytesXml;
         tabIgnorarLimpiezaUndoUnaVez = true;
@@ -11952,16 +11878,21 @@
         };
         alphaTabApi.load(bytesXml);
         actualizarBotonesDeshacerRehacerUI();
+        setTimeout(() => { tabRestaurandoUndoEnCurso = false; }, 350);
       } catch (e) {
+        tabRestaurandoUndoEnCurso = false;
         tabIgnorarLimpiezaUndoUnaVez = false;
         tabRestaurandoPosUndo = null;
       }
     }
 
     function guardarSnapshotDeshacerEdit() {
+      if (tabRestaurandoUndoEnCurso) return;
       try {
         const snap = capturarEstadoCompletoScoreEdit();
-        if (!snap) return;
+        if (!snap || !snap.xml) return;
+        const ult = tabHistorialDeshacerEdit[tabHistorialDeshacerEdit.length - 1];
+        if (ult && ult.xml === snap.xml) return;
         tabHistorialDeshacerEdit.push(snap);
         if (tabHistorialDeshacerEdit.length > 35) tabHistorialDeshacerEdit.shift();
         tabHistorialRehacerEdit = new Array();
@@ -11970,18 +11901,24 @@
     }
 
     function deshacerCambioEditorTab() {
-      if (!tabHistorialDeshacerEdit.length || !alphaTabApi || !alphaTabApi.score) return;
+      if (tabRestaurandoUndoEnCurso || !tabHistorialDeshacerEdit.length || !alphaTabApi || !alphaTabApi.score) return;
       const actualSnap = capturarEstadoCompletoScoreEdit();
-      if (actualSnap) tabHistorialRehacerEdit.push(actualSnap);
-      restaurarEstadoCompletoScoreEdit(tabHistorialDeshacerEdit.pop());
+      const prev = tabHistorialDeshacerEdit.pop();
+      if (actualSnap && (!prev || actualSnap.xml !== prev.xml)) {
+        tabHistorialRehacerEdit.push(actualSnap);
+      }
+      restaurarEstadoCompletoScoreEdit(prev);
       elEstado.innerText = "↩ Cambio deshecho";
     }
 
     function rehacerCambioEditorTab() {
-      if (!tabHistorialRehacerEdit.length || !alphaTabApi || !alphaTabApi.score) return;
+      if (tabRestaurandoUndoEnCurso || !tabHistorialRehacerEdit.length || !alphaTabApi || !alphaTabApi.score) return;
       const actualSnap = capturarEstadoCompletoScoreEdit();
-      if (actualSnap) tabHistorialDeshacerEdit.push(actualSnap);
-      restaurarEstadoCompletoScoreEdit(tabHistorialRehacerEdit.pop());
+      const sig = tabHistorialRehacerEdit.pop();
+      if (actualSnap && (!sig || actualSnap.xml !== sig.xml)) {
+        tabHistorialDeshacerEdit.push(actualSnap);
+      }
+      restaurarEstadoCompletoScoreEdit(sig);
       elEstado.innerText = "↪ Cambio rehecho";
     }
 // ========== FIN BLOQUE 53C | JS - Restauración Deshacer/Rehacer por Copia Limpia MusicXML ==========
@@ -13161,27 +13098,29 @@
 
 // ========== INICIO BLOQUE 55E | JS - Técnicas Avanzadas AlphaTab, Unión de Barras Abajo y Cursor Inmóvil ==========
     function aplicarAgrupacionBarrasRitmoScore(score) {
-      if (!score || !window.alphaTab?.model?.BeatBeamingMode) return;
-      const BMode = window.alphaTab.model.BeatBeamingMode;
-      (score.masterBars || []).forEach(mb => { mb.beamingRules = null; });
-      (score.tracks || []).forEach(tr => {
-        (tr.staves || []).forEach(stf => {
-          (stf.bars || []).forEach((bar, bIdx) => {
+      if (!score) return;
+      const BMode = window.alphaTab?.rendering?.BeatBeamingMode || window.alphaTab?.model?.BeatBeamingMode || { Auto: 0, ForceMergeWithNext: 1, ForceSplitToNext: 2 };
+      (score.masterBars || new Array()).forEach(mb => { mb.beamingRules = null; });
+      (score.tracks || new Array()).forEach(tr => {
+        (tr.staves || new Array()).forEach(stf => {
+          (stf.bars || new Array()).forEach((bar, bIdx) => {
             const den = score.masterBars[bIdx]?.timeSignatureDenominator || 4;
             const ticksPulso = (4 / den) * 960;
-            (bar.voices || []).forEach(voice => {
-              const beats = voice.beats || [];
+            (bar.voices || new Array()).forEach(voice => {
+              const beats = voice.beats || new Array();
               let tickAcum = 0;
               for (let i = 0; i < beats.length; i++) {
                 const b = beats[i], d = Math.abs(Number(b.duration) || 4);
                 const ticksB = calcularTicksDeBeatSinPlayback(b);
                 const sig = beats[i + 1], dSig = sig ? Math.abs(Number(sig.duration) || 4) : 0;
-                const pIni = Math.floor((tickAcum + 2) / ticksPulso);
-                const pFin = Math.floor((tickAcum + ticksB - 2) / ticksPulso);
-                const mismo = sig && (pIni === pFin) && (Math.floor((tickAcum + ticksB + 2) / ticksPulso) === pIni);
-                if (d >= 8 && !b.isRest && sig && dSig >= 8 && !sig.isRest && mismo) b.beamingMode = BMode.ForceMergeWithNext;
-                else if (d >= 8) b.beamingMode = BMode.ForceSplitToNext;
-                else b.beamingMode = BMode.Auto;
+                const ticksSig = sig ? calcularTicksDeBeatSinPlayback(sig) : 0;
+                const pIni = Math.floor((tickAcum + 4) / ticksPulso);
+                const pFin = Math.floor((tickAcum + ticksB - 4) / ticksPulso);
+                const pFinSig = sig ? Math.floor((tickAcum + ticksB + ticksSig - 8) / ticksPulso) : -1;
+                const mismo = sig && (pIni === pFin) && (pFinSig === pIni);
+                if (d >= 8 && !b.isRest && sig && dSig >= 8 && !sig.isRest && mismo) b.beamingMode = BMode.ForceMergeWithNext ?? 1;
+                else if (d >= 8) b.beamingMode = BMode.ForceSplitToNext ?? 2;
+                else b.beamingMode = BMode.Auto ?? 0;
                 tickAcum += ticksB;
               }
             });
@@ -13220,6 +13159,8 @@
 
     function refrezcarEdicionTab() {
       if (!alphaTabApi?.score) return;
+      tabTieneCambiosSinExportar = true;
+      if (typeof renderizarBarraPestanasDocumentos === "function") renderizarBarraPestanasDocumentos();
       aplicarAgrupacionBarrasRitmoScore(alphaTabApi.score);
       if (typeof alphaTabApi.score.finish === "function") {
         try { alphaTabApi.score.finish(alphaTabApi.settings); } catch (e) {}
@@ -13236,7 +13177,6 @@
         requestAnimationFrame(() => saltarATiempoEnTablatura(tExacto, beatAct));
       }
     }
-
     function aplicarValorNumericoANotaEncuadrada(valorCrudo) {
       if (!tabNotaSeleccionadaRef) return;
       const tr = pistasTabActuales[pistaVisibleTabIdx];
@@ -13247,7 +13187,7 @@
       if (esBat) {
         tabNotaSeleccionadaRef._midiGeoPerc = nuevo;
         const beat = obtenerBeatActualEditor();
-        const ocupadas = new Set(((beat && beat.notes) || []).filter(x => x !== tabNotaSeleccionadaRef).map(x => Number(x.string) || 1));
+        const ocupadas = new Set(((beat && beat.notes) || new Array()).filter(x => x !== tabNotaSeleccionadaRef).map(x => Number(x.string) || 1));
         tabNotaSeleccionadaRef.string = buscarCuerdaAdyacenteLibreBateria(obtenerCuerdaTablaturaBateria(nuevo), ocupadas);
       }
       sincronizarUIEditorTab(); refrezcarEdicionTab();
@@ -13284,7 +13224,7 @@
 
     function alternarTecnicaNotaEdit(tec) {
       const beat = obtenerBeatActualEditor(), n = tabNotaSeleccionadaRef;
-      if (["pm", "vibrato", "letring", "staccato", "ghost", "dead"].includes(tec)) tabHerramientasEnganchadas[tec] = !tabHerramientasEnganchadas[tec];
+      if (new Array("pm", "vibrato", "letring", "staccato", "ghost", "dead").includes(tec)) tabHerramientasEnganchadas[tec] = !tabHerramientasEnganchadas[tec];
       if (!n && tec !== "fadein" && tec !== "tap") { sincronizarUIEditorTab(); return; }
       guardarSnapshotDeshacerEdit();
       if (tec === "pm") n.isPalmMute = tabHerramientasEnganchadas.pm;
@@ -14123,7 +14063,7 @@
     };
 // ========== FIN BLOQUE 55M | JS - Edición en Lote sobre Selección Azul e Indicador Llenado Compás Exacto ==========
 
-// ========== INICIO BLOQUE 55N | JS - Copiar/Pegar Compases, Puntillo/Tuplet Enganchados y Ligar Pulso ==========
+// ========== INICIO BLOQUE 55N | JS - Copiar/Pegar Compases Sin Aplastar, Puntillo/Tuplet y Ligar Pulso ==========
     function copiarCompasesSeleccionadosTab(todasLasPistas, cortar = false) {
       if (!alphaTabApi?.score || !pistasTabActuales.length) return;
       const indices = tabCompasesSeleccionadosSet.size ? Array.from(tabCompasesSeleccionadosSet).sort((a, b) => a - b) : [tabCompasSeleccionadoIdx];
@@ -14133,13 +14073,16 @@
         const stf = pistasTabActuales[tIdx]?.staves?.[0];
         return indices.map(bIdx => {
           const voice = stf?.bars?.[bIdx]?.voices?.[0];
-          const beatsClon = ((voice && voice.beats) || []).map(b => ({ duration: b.duration, dots: b.dots || 0, pickStroke: b.pickStroke || 0, notes: clonarNotasDeBeat(b) }));
+          const beatsClon = ((voice && voice.beats) || new Array()).map(b => ({
+            duration: b.duration, dots: b.dots || 0, isRest: Boolean(b.isRest),
+            tupletNumerator: b.tupletNumerator || 0, tupletDenominator: b.tupletDenominator || 0,
+            pickStroke: b.pickStroke || 0, notes: clonarNotasDeBeat(b)
+          }));
           if (cortar && voice && window.alphaTab) {
             voice.bar = stf.bars[bIdx];
             voice.beats.length = 0;
             const nb = new window.alphaTab.model.Beat();
-            nb.duration = 1;
-            nb.isRest = true;
+            nb.duration = 4; nb.isRest = true;
             voice.addBeat(nb);
           }
           return beatsClon;
@@ -14150,18 +14093,16 @@
         const stfAct = pistasTabActuales[pistaVisibleTabIdx]?.staves?.[0];
         tabBeatSeleccionadoRef = stfAct?.bars?.[indices[0] || 0]?.voices?.[0]?.beats?.[0] || null;
         tabNotaSeleccionadaRef = null;
-        sincronizarUIEditorTab();
-        refrezcarEdicionTab();
-        renderizarMezcladorPistasTab();
+        sincronizarUIEditorTab(); refrezcarEdicionTab(); renderizarMezcladorPistasTab();
       }
       elEstado.innerText = `📄 ${indices.length} compás(es) ${cortar ? "cortados" : "copiados"} (${todasLasPistas ? "Todas las pistas" : "Esta pista"})`;
     }
 
     function pegarCompasesSeleccionadosTab() {
-      if (!tabClipboardCompasesMulti || !alphaTabApi?.score) return;
+      if (!tabClipboardCompasesMulti || !alphaTabApi?.score || !window.alphaTab) return;
       guardarSnapshotDeshacerEdit();
       const { todasLasPistas, datosTracks } = tabClipboardCompasesMulti;
-      const totBars = (alphaTabApi.score.masterBars || []).length;
+      const totBars = (alphaTabApi.score.masterBars || new Array()).length;
       datosTracks.forEach((listaBars, k) => {
         const tIdx = todasLasPistas ? k : pistaVisibleTabIdx;
         const stf = pistasTabActuales[tIdx]?.staves?.[0];
@@ -14173,15 +14114,28 @@
           if (!voice) return;
           voice.bar = stf.bars[destIdx];
           voice.beats.length = 0;
-          beatsData.forEach(bd => {
+          const listaFinal = (beatsData && beatsData.length) ? beatsData : [{ duration: 4, dots: 0, isRest: true, tupletNumerator: 0, tupletDenominator: 0, pickStroke: 0, notes: new Array() }];
+          listaFinal.forEach(bd => {
             const nb = new window.alphaTab.model.Beat();
-            nb.duration = bd.duration; nb.dots = bd.dots; nb.pickStroke = bd.pickStroke;
+            nb.duration = bd.duration || 4;
+            nb.dots = bd.dots || 0;
+            nb.pickStroke = bd.pickStroke || 0;
+            if (bd.tupletNumerator > 0 && bd.tupletDenominator > 0) {
+              nb.tupletNumerator = bd.tupletNumerator;
+              nb.tupletDenominator = bd.tupletDenominator;
+            }
             aplicarNotasClonadasABeat(nb, bd.notes);
+            nb.isRest = bd.isRest || (!nb.notes || nb.notes.length === 0);
             voice.addBeat(nb);
           });
         });
       });
-      refrezcarEdicionTab(); renderizarMezcladorPistasTab();
+      const xmlPega = (typeof construirContenidoMusicXmlTab === "function") ? construirContenidoMusicXmlTab() : "";
+      if (xmlPega && typeof restaurarEstadoCompletoScoreEdit === "function") {
+        restaurarEstadoCompletoScoreEdit({ xml: xmlPega, barIdx: tabCompasSeleccionadoIdx, beatIdx: 0, cuerda: tabCuerdaActivaEdit, pistaIdx: pistaVisibleTabIdx });
+      } else {
+        refrezcarEdicionTab(); renderizarMezcladorPistasTab();
+      }
       elEstado.innerText = "📋 Compases pegados";
     }
 
@@ -14218,8 +14172,8 @@
       const beat = obtenerBeatActualEditor();
       if (!stf || !beat || !Array.isArray(beat.notes) || !beat.notes.length) return;
       guardarSnapshotDeshacerEdit();
-      const todosBeats = [];
-      (stf.bars || []).forEach(b => (b.voices?.[0]?.beats || []).forEach(bt => todosBeats.push(bt)));
+      const todosBeats = new Array();
+      (stf.bars || new Array()).forEach(b => (b.voices?.[0]?.beats || new Array()).forEach(bt => todosBeats.push(bt)));
       const idxB = todosBeats.indexOf(beat);
       if (idxB === -1 || idxB + 1 >= todosBeats.length) return;
       const sigBeat = todosBeats[idxB + 1];
@@ -14229,7 +14183,7 @@
           if (nAct.tieDestination) nAct.tieDestination.isTieDestination = false;
           nAct.tieDestination = null; nAct.isTieDestination = false;
         } else {
-          let sigN = (sigBeat.notes || []).find(nx => Number(nx.string) === Number(nAct.string));
+          let sigN = (sigBeat.notes || new Array()).find(nx => Number(nx.string) === Number(nAct.string));
           if (!sigN && window.alphaTab) {
             sigBeat.isRest = false;
             sigN = new window.alphaTab.model.Note();
@@ -14262,7 +14216,7 @@
         if (tag !== "INPUT" && tag !== "TEXTAREA") { e.preventDefault(); seleccionarTodosCompasesGridTab(); }
       }
     });
-// ========== FIN BLOQUE 55N | JS - Copiar/Pegar Compases, Puntillo/Tuplet Enganchados y Ligar Pulso ==========
+// ========== FIN BLOQUE 55N | JS - Copiar/Pegar Compases Sin Aplastar, Puntillo/Tuplet y Ligar Pulso ==========
 
 // ========== INICIO BLOQUE 55O | JS - Funciones Menú Compás, Métrica, Diagramas de Acorde y Duración ==========
     const BIBLIOTECA_DIAGRAMAS_ACORDES = {
@@ -14594,7 +14548,7 @@
     }
 // ========== FIN BLOQUE 56B | JS - Exportador MIDI Multipista, MusicXML y Ajustes AlphaTab ==========
 
-// ========== INICIO BLOQUE 56C | JS - Exportador MusicXML Exacto (Cuerdas Reales, Bajo 4c y Ritmo para Undo/Redo) ==========
+// ========== INICIO BLOQUE 56C | JS - Exportador MusicXML Exacto (Cuerdas Reales, Instrumentos Exactos y Ritmo) ==========
     function obtenerTagRitmoMusicXmlDesdeBeat(beat) {
       const d = Math.abs(Number(beat?.duration) || 4);
       const mapaTipo = { 1: "whole", 2: "half", 4: "quarter", 8: "eighth", 16: "16th", 32: "32nd", 64: "64th" };
@@ -14619,9 +14573,11 @@
       pistasTabActuales.forEach((tr, idx) => {
         const nomEsc = String(tr.name || `Pista ${idx + 1}`).replace(/[<>&]/g, "");
         const esPerc = Boolean(tr._esBateriaGeo || tr.isPercussion);
+        const progExacto = (tr.playbackInfo && typeof tr.playbackInfo.program === "number") ? tr.playbackInfo.program : 30;
+        const chMidi = (idx < 9) ? (idx + 1) : ((idx % 6) + 11);
         const midiInfo = esPerc
-          ? `<midi-instrument id="P${idx + 1}-I1"><midi-channel>10</midi-channel><midi-program>1</midi-program></midi-instrument>`
-          : `<midi-instrument id="P${idx + 1}-I1"><midi-channel>${(idx % 8) + 1}</midi-channel><midi-program>${(tr.playbackInfo && tr.playbackInfo.program ? tr.playbackInfo.program : 25) + 1}</midi-program></midi-instrument>`;
+          ? `<midi-instrument id="P${idx + 1}-I1"><midi-channel>10</midi-channel><midi-program>0</midi-program></midi-instrument>`
+          : `<midi-instrument id="P${idx + 1}-I1"><midi-channel>${chMidi}</midi-channel><midi-program>${progExacto}</midi-program></midi-instrument>`;
         xml += `    <score-part id="P${idx + 1}"><part-name>${nomEsc}</part-name>${midiInfo}</score-part>\n`;
       });
       xml += `  </part-list>\n`;
@@ -14692,11 +14648,12 @@
       const nomBase = (tabNombreArchivoActual || "tablatura").replace(/\.[^/.]+$/, "");
       bajarBlob(blob, `${nomBase}.musicxml`, "Tablaturas", () => {
         tabTieneCambiosSinExportar = false;
+        if (typeof renderizarBarraPestanasDocumentos === "function") renderizarBarraPestanasDocumentos();
         elEstado.innerText = "✅ MusicXML exportado para Guitar Pro";
       });
       cerrarModalTabId("modalExportarTab");
     }
-// ========== FIN BLOQUE 56C | JS - Exportador MusicXML Exacto (Cuerdas Reales, Bajo 4c y Ritmo para Undo/Redo) ==========
+// ========== FIN BLOQUE 56C | JS - Exportador MusicXML Exacto (Cuerdas Reales, Instrumentos Exactos y Ritmo) ==========
 
 // ========== INICIO BLOQUE 56D | JS - Exportador MIDI Multipista, MusicXML y Ajustes AlphaTab ==========
     const STORAGE_KEY_ALPHATAB_CFG = "geostudio_alphatab_visual_v3";
@@ -15771,7 +15728,7 @@
     }
 // ========== FIN BLOQUE 56K | JS - Gestos Visor Letras, Apertura y Guardado Nativo APK ==========
 
-// ========== INICIO BLOQUE 56L | JS - Nueva Hoja/Tablatura Banda GP5 (6 Pistas) en 1 Compás Inicial en Negra ==========
+// ========== INICIO BLOQUE 56L | JS - Nueva Hoja/Tablatura Banda GP5 (Instrumentos Exactos) y Pestañas ==========
     function ejecutarLimpiezaHojaLetra() {
       detenerAutoScrollLetraMovil();
       if (typeof registrarHistorialLetra === "function") registrarHistorialLetra();
@@ -15803,10 +15760,10 @@
       if (m) m.style.display = "flex";
     }
 
-    function construirPartXmlNuevaTab(partId, nombrePista, progMidi, esBat, esBajo, beatsNum, beatType, cantComp) {
+    function construirPartXmlNuevaTab(partId, nombrePista, progMidi, chMidi, esBat, esBajo, beatsNum, beatType, cantComp) {
       const midiInfoXml = esBat
-        ? `<midi-instrument id="${partId}-I1"><midi-channel>10</midi-channel><midi-program>1</midi-program></midi-instrument>`
-        : `<midi-instrument id="${partId}-I1"><midi-channel>1</midi-channel><midi-program>${progMidi + 1}</midi-program></midi-instrument>`;
+        ? `<midi-instrument id="${partId}-I1"><midi-channel>10</midi-channel><midi-program>0</midi-program></midi-instrument>`
+        : `<midi-instrument id="${partId}-I1"><midi-channel>${chMidi}</midi-channel><midi-program>${progMidi}</midi-program></midi-instrument>`;
 
       const staffTuningXml = esBajo
         ? `<staff-lines>4</staff-lines><staff-tuning line="1"><tuning-step>E</tuning-step><tuning-octave>1</tuning-octave></staff-tuning><staff-tuning line="2"><tuning-step>A</tuning-step><tuning-octave>1</tuning-octave></staff-tuning><staff-tuning line="3"><tuning-step>D</tuning-step><tuning-octave>2</tuning-octave></staff-tuning><staff-tuning line="4"><tuning-step>G</tuning-step><tuning-octave>2</tuning-octave></staff-tuning>`
@@ -15828,17 +15785,19 @@
       };
     }
 
-    async function confirmarCrearNuevaTablaturaElegida() {
+    async function confirmarCrearNuevaTablaturaElegida(nombreForzado = "") {
       cerrarModalTabId("modalNuevaTablaturaOpciones");
       const tipo = document.getElementById("selInstrumentoNuevaTab")?.value || "banda_gp5";
       const metricaStr = document.getElementById("selMetricaNuevaTab")?.value || "4/4";
       const cantComp = Math.max(1, Math.min(64, Number(document.getElementById("selCantidadCompasesNuevaTab")?.value || 1)));
       const [beatsNum, beatType] = metricaStr.split("/").map(Number);
 
+      if (typeof guardarEstadoPestanaActiva === "function") guardarEstadoPestanaActiva();
       detenerTablatura();
       tabTieneCambiosSinExportar = false;
       tabRutaNativaApk = "";
-      tabNombreArchivoActual = "Nueva_Tablatura.musicxml";
+      const nomDoc = nombreForzado || ((typeof generarNombreNuevaPestanaTab === "function") ? generarNombreNuevaPestanaTab() : "Empty.musicxml");
+      tabNombreArchivoActual = nomDoc;
       tabBytesArchivoActual = null;
       await inicializarAlphaTabDiferido();
       if (!alphaTabApi) return;
@@ -15861,7 +15820,8 @@
 
       let partListAll = "", partBodiesAll = "";
       pistasDefinicion.forEach((p, idx) => {
-        const res = construirPartXmlNuevaTab(`P${idx + 1}`, p.nom, p.prog, p.esBat, p.esBajo, beatsNum, beatType, cantComp);
+        const chMidi = (idx < 9) ? (idx + 1) : ((idx % 6) + 11);
+        const res = construirPartXmlNuevaTab(`P${idx + 1}`, p.nom, p.prog, chMidi, p.esBat, p.esBajo, beatsNum, beatType, cantComp);
         partListAll += res.partList;
         partBodiesAll += res.partBody;
       });
@@ -15869,6 +15829,9 @@
       const xmlNuevo = `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://musicxml.org"><score-partwise version="3.1"><part-list>${partListAll}</part-list>${partBodiesAll}</score-partwise>`;
       const bytesNuevos = new TextEncoder().encode(xmlNuevo);
       tabBytesArchivoActual = bytesNuevos;
+      if (typeof registrarDocumentoEnPestanasTab === "function") {
+        registrarDocumentoEnPestanasTab(nomDoc, bytesNuevos, true);
+      }
       try {
         alphaTabApi.load(bytesNuevos);
         elEstado.innerText = tipo === "banda_gp5"
@@ -15880,12 +15843,7 @@
     function solicitarNuevaTablaturaMovil() {
       cerrarPanelesFlotantesTab();
       detenerTablatura();
-      if (!pistasTabActuales.length || !tabTieneCambiosSinExportar) {
-        abrirModalNuevaTablaturaOpciones();
-        return;
-      }
-      contextoNuevoDocPendiente = "tab";
-      document.getElementById("modalConfirmarNuevoDoc").style.display = "flex";
+      abrirModalNuevaTablaturaOpciones();
     }
 
     function confirmarLimpiarSinGuardarDoc() {
@@ -15903,7 +15861,7 @@
       else ejecutarLimpiezaHojaLetra();
       contextoNuevoDocPendiente = "";
     }
-// ========== FIN BLOQUE 56L | JS - Nueva Hoja/Tablatura Banda GP5 (6 Pistas) en 1 Compás Inicial en Negra ==========
+// ========== FIN BLOQUE 56L | JS - Nueva Hoja/Tablatura Banda GP5 (Instrumentos Exactos) y Pestañas ==========
 
 // ========== INICIO BLOQUE 56M | JS - Nueva Hoja/Tablatura, Controlador de Teclado y Borrador ==========
     function actualizarTonoAutomaticoHojaDirecta() {
@@ -16184,6 +16142,164 @@
       elEstado.innerText = "↩ Cambio deshecho";
     }
 // ========== FIN BLOQUE 56N | JS - Borrador Automático, Deshacer en Hoja y Tablaturas ASCII ==========
+
+// ========== INICIO BLOQUE 56O | JS - Sistema de Pestañas Multi-Documento Estilo Guitar Pro 8 ==========
+    let tabDocumentosAbiertos = new Array();
+    let tabDocActivoIdx = -1;
+
+    function generarNombreNuevaPestanaTab() {
+      const usados = new Set(tabDocumentosAbiertos.map(d => d.nombre.replace(/\.[^/.]+$/, "")));
+      if (!usados.has("Empty")) return "Empty.musicxml";
+      let k = 1;
+      while (usados.has(`Empty(${k})`)) k++;
+      return `Empty(${k}).musicxml`;
+    }
+
+    function guardarEstadoPestanaActiva() {
+      if (tabDocActivoIdx < 0 || !tabDocumentosAbiertos[tabDocActivoIdx]) return;
+      const doc = tabDocumentosAbiertos[tabDocActivoIdx];
+      const xmlAct = (alphaTabApi?.score && typeof construirContenidoMusicXmlTab === "function") ? construirContenidoMusicXmlTab() : "";
+      if (xmlAct) doc.bytes = new TextEncoder().encode(xmlAct);
+      else if (tabBytesArchivoActual) doc.bytes = tabBytesArchivoActual;
+      doc.nombre = tabNombreArchivoActual || doc.nombre;
+      doc.sucio = Boolean(tabTieneCambiosSinExportar);
+      doc.pistaIdx = pistaVisibleTabIdx || 0;
+      doc.barIdx = tabCompasSeleccionadoIdx || 0;
+      doc.bpm = Number(document.getElementById("inpBpmTabValor")?.value || tabBpmOriginalArchivo || 120);
+      doc.tono = tabTonoActual || 0;
+      doc.undo = Array.isArray(tabHistorialDeshacerEdit) ? tabHistorialDeshacerEdit.slice() : new Array();
+      doc.redo = Array.isArray(tabHistorialRehacerEdit) ? tabHistorialRehacerEdit.slice() : new Array();
+    }
+
+    function registrarDocumentoEnPestanasTab(nombre, bytes, forzarNueva = false) {
+      const nom = nombre || "Empty.musicxml";
+      if (!forzarNueva && tabDocActivoIdx >= 0 && tabDocumentosAbiertos[tabDocActivoIdx]) {
+        const cur = tabDocumentosAbiertos[tabDocActivoIdx];
+        if (!cur.sucio && /^Empty(?:\(\d+\))?\.musicxml$/i.test(cur.nombre)) {
+          cur.nombre = nom; cur.bytes = bytes; cur.sucio = false;
+          cur.undo = new Array(); cur.redo = new Array();
+          renderizarBarraPestanasDocumentos();
+          return;
+        }
+      }
+      tabDocumentosAbiertos.push({
+        nombre: nom, bytes, sucio: false, pistaIdx: 0, barIdx: 0,
+        bpm: 120, tono: 0, undo: new Array(), redo: new Array()
+      });
+      tabDocActivoIdx = tabDocumentosAbiertos.length - 1;
+      renderizarBarraPestanasDocumentos();
+    }
+
+    function sincronizarPestanaActivaConScore() {
+      if (!tabDocumentosAbiertos.length && tabNombreArchivoActual && tabBytesArchivoActual) {
+        registrarDocumentoEnPestanasTab(tabNombreArchivoActual, tabBytesArchivoActual, true);
+        return;
+      }
+      if (tabDocActivoIdx >= 0 && tabDocumentosAbiertos[tabDocActivoIdx]) {
+        tabDocumentosAbiertos[tabDocActivoIdx].nombre = tabNombreArchivoActual || tabDocumentosAbiertos[tabDocActivoIdx].nombre;
+        tabDocumentosAbiertos[tabDocActivoIdx].sucio = Boolean(tabTieneCambiosSinExportar);
+      }
+      renderizarBarraPestanasDocumentos();
+    }
+
+    function cambiarAPestanaDocumentoTab(idx) {
+      if (idx === tabDocActivoIdx || idx < 0 || idx >= tabDocumentosAbiertos.length || !alphaTabApi) return;
+      guardarEstadoPestanaActiva();
+      detenerTablatura();
+      tabDocActivoIdx = idx;
+      const doc = tabDocumentosAbiertos[idx];
+      tabNombreArchivoActual = doc.nombre;
+      tabBytesArchivoActual = doc.bytes;
+      tabTieneCambiosSinExportar = Boolean(doc.sucio);
+      tabHistorialDeshacerEdit = Array.isArray(doc.undo) ? doc.undo.slice() : new Array();
+      tabHistorialRehacerEdit = Array.isArray(doc.redo) ? doc.redo.slice() : new Array();
+      tabIgnorarLimpiezaUndoUnaVez = true;
+      tabRestaurandoPosUndo = { barIdx: doc.barIdx || 0, beatIdx: 0, cuerda: 6, pistaIdx: doc.pistaIdx || 0 };
+      renderizarBarraPestanasDocumentos();
+      try { alphaTabApi.load(doc.bytes); } catch (e) { tabIgnorarLimpiezaUndoUnaVez = false; }
+    }
+
+    function cerrarPestanaDocumentoTab(idx, ev) {
+      if (ev) ev.stopPropagation();
+      if (idx < 0 || idx >= tabDocumentosAbiertos.length) return;
+      const doc = tabDocumentosAbiertos[idx];
+      if (doc.sucio && !confirm(`"${doc.nombre.replace(/\.[^/.]+$/, "")}" tiene cambios sin exportar. ¿Cerrar pestaña?`)) return;
+      tabDocumentosAbiertos.splice(idx, 1);
+      if (!tabDocumentosAbiertos.length) {
+        tabDocActivoIdx = -1;
+        confirmarCrearNuevaTablaturaElegida("Empty.musicxml");
+        return;
+      }
+      const nuevoIdx = Math.max(0, Math.min(tabDocumentosAbiertos.length - 1, idx >= tabDocActivoIdx ? tabDocActivoIdx - 1 : tabDocActivoIdx));
+      tabDocActivoIdx = -1;
+      cambiarAPestanaDocumentoTab(nuevoIdx);
+    }
+
+    function crearNuevaPestanaDesdeBotonMas() {
+      guardarEstadoPestanaActiva();
+      const nom = generarNombreNuevaPestanaTab();
+      const selInst = document.getElementById("selInstrumentoNuevaTab");
+      const selMet = document.getElementById("selMetricaNuevaTab");
+      const selComp = document.getElementById("selCantidadCompasesNuevaTab");
+      if (selInst) selInst.value = "banda_gp5";
+      if (selMet) selMet.value = "4/4";
+      if (selComp) selComp.value = "1";
+      confirmarCrearNuevaTablaturaElegida(nom);
+    }
+
+    function renderizarBarraPestanasDocumentos() {
+      const bar = document.getElementById("tabsDocBar");
+      if (!bar) return;
+      bar.innerHTML = "";
+      tabDocumentosAbiertos.forEach((doc, idx) => {
+        const activa = (idx === tabDocActivoIdx);
+        const tab = document.createElement("div");
+        tab.className = "gp8-doc-tab" + (activa ? " activa" : "");
+        tab.title = doc.nombre;
+        tab.onclick = () => cambiarAPestanaDocumentoTab(idx);
+
+        const tit = document.createElement("span");
+        tit.style.cssText = "flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
+        tit.textContent = doc.nombre.replace(/_Tab\.musicxml$/i, "").replace(/\.[^/.]+$/, "");
+        tab.appendChild(tit);
+
+        if (doc.sucio) {
+          const dot = document.createElement("span");
+          dot.textContent = "•";
+          dot.style.cssText = "color:var(--geo-acento); font-weight:900;";
+          tab.appendChild(dot);
+        }
+
+        const btnX = document.createElement("button");
+        btnX.type = "button";
+        btnX.className = "gp8-doc-tab-close";
+        btnX.textContent = "✕";
+        btnX.title = "Cerrar pestaña";
+        btnX.onclick = (ev) => cerrarPestanaDocumentoTab(idx, ev);
+        tab.appendChild(btnX);
+        bar.appendChild(tab);
+      });
+
+      const btnAdd = document.createElement("button");
+      btnAdd.type = "button";
+      btnAdd.className = "gp8-doc-tab-add";
+      btnAdd.textContent = "+";
+      btnAdd.title = "Nueva pestaña en blanco";
+      btnAdd.onclick = () => crearNuevaPestanaDesdeBotonMas();
+      bar.appendChild(btnAdd);
+    }
+
+    const _abrirBytesOrig56o = abrirBytesTablatura;
+    abrirBytesTablatura = async function(nombre, bytes) {
+      if (!/\.midi?$/i.test(nombre || "")) {
+        guardarEstadoPestanaActiva();
+        const bytesU8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+        registrarDocumentoEnPestanasTab(nombre, bytesU8, false);
+      }
+      return _abrirBytesOrig56o(nombre, bytes);
+    };
+// ========== FIN BLOQUE 56O | JS - Sistema de Pestañas Multi-Documento Estilo Guitar Pro 8 ==========
+
 // ========== INICIO BLOQUE 57A | JS - Edición Directa Hoja Letras y Conexión Firebase ==========
     function activarModoEdicionHojaLetra(esNuevaEnBlanco = false) {
       cerrarPanelesFlotantesLetras();
