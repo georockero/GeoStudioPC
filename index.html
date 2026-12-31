@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V57-PC";
+    window.APP_BUILD_ID = "2026.12.31.V58-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8500,19 +8500,16 @@
       if (!tabBusGainMaestro || tabBusGainMaestro.context !== ctx) {
         tabBusGainMaestro = ctx.createGain();
         tabBusGainMaestro.gain.setValueAtTime(0.88, ctx.currentTime);
-
         tabBusFiltroSubGrave = ctx.createBiquadFilter();
         tabBusFiltroSubGrave.type = "highpass";
         tabBusFiltroSubGrave.frequency.setValueAtTime(90, ctx.currentTime);
         tabBusFiltroSubGrave.Q.setValueAtTime(0.75, ctx.currentTime);
-
         tabBusCompresorMaestro = ctx.createDynamicsCompressor();
         tabBusCompresorMaestro.threshold.setValueAtTime(-2.5, ctx.currentTime);
         tabBusCompresorMaestro.knee.setValueAtTime(8, ctx.currentTime);
         tabBusCompresorMaestro.ratio.setValueAtTime(12, ctx.currentTime);
         tabBusCompresorMaestro.attack.setValueAtTime(0.002, ctx.currentTime);
         tabBusCompresorMaestro.release.setValueAtTime(0.09, ctx.currentTime);
-
         tabBusGainMaestro.connect(tabBusFiltroSubGrave);
         tabBusFiltroSubGrave.connect(tabBusCompresorMaestro);
         tabBusCompresorMaestro.connect(ctx.destination);
@@ -8520,23 +8517,49 @@
       return tabBusGainMaestro;
     }
 
-    const NOMBRES_GM_BASICOS = {
-      0: "acoustic_grand_piano", 4: "electric_piano_1", 24: "acoustic_guitar_nylon",
-      25: "acoustic_guitar_steel", 26: "electric_guitar_jazz", 27: "electric_guitar_clean",
-      28: "electric_guitar_muted", 29: "overdriven_guitar", 30: "distortion_guitar",
-      31: "guitar_harmonics", 32: "acoustic_bass", 33: "electric_bass_finger",
-      34: "electric_bass_pick", 35: "fretless_bass", 36: "slap_bass_1",
-      38: "synth_bass_1", 40: "violin", 48: "string_ensemble_1", 56: "trumpet",
-      65: "alto_sax", 73: "flute", 80: "lead_1_square", 81: "lead_2_sawtooth"
-    };
+    const LISTA_GM_0_63 = [
+      "acoustic_grand_piano", "bright_acoustic_piano", "electric_grand_piano", "honkytonk_piano",
+      "electric_piano_1", "electric_piano_2", "harpsichord", "clavinet",
+      "celesta", "glockenspiel", "music_box", "vibraphone",
+      "marimba", "xylophone", "tubular_bells", "dulcimer",
+      "drawbar_organ", "percussive_organ", "rock_organ", "church_organ",
+      "reed_organ", "accordion", "harmonica", "tango_accordion",
+      "acoustic_guitar_nylon", "acoustic_guitar_steel", "electric_guitar_jazz", "electric_guitar_clean",
+      "electric_guitar_muted", "overdriven_guitar", "distortion_guitar", "guitar_harmonics",
+      "acoustic_bass", "electric_bass_finger", "electric_bass_pick", "fretless_bass",
+      "slap_bass_1", "slap_bass_2", "synth_bass_1", "synth_bass_2",
+      "violin", "viola", "cello", "contrabass",
+      "tremolo_strings", "pizzicato_strings", "orchestral_harp", "timpani",
+      "string_ensemble_1", "string_ensemble_2", "synth_strings_1", "synth_strings_2",
+      "choir_aahs", "voice_oohs", "synth_choir", "orchestra_hit",
+      "trumpet", "trombone", "tuba", "muted_trumpet",
+      "french_horn", "brass_section", "synth_brass_1", "synth_brass_2"
+    ];
+    const LISTA_GM_64_127 = [
+      "soprano_sax", "alto_sax", "tenor_sax", "baritone_sax",
+      "oboe", "english_horn", "bassoon", "clarinet",
+      "piccolo", "flute", "recorder", "pan_flute",
+      "blown_bottle", "shakuhachi", "whistle", "ocarina",
+      "lead_1_square", "lead_2_sawtooth", "lead_3_calliope", "lead_4_chiff",
+      "lead_5_charang", "lead_6_voice", "lead_7_fifths", "lead_8_bass__lead",
+      "pad_1_new_age", "pad_2_warm", "pad_3_polysynth", "pad_4_choir",
+      "pad_5_bowed", "pad_6_metallic", "pad_7_halo", "pad_8_sweep",
+      "fx_1_rain", "fx_2_soundtrack", "fx_3_crystal", "fx_4_atmosphere",
+      "fx_5_brightness", "fx_6_goblins", "fx_7_echoes", "fx_8_scifi",
+      "sitar", "banjo", "shamisen", "koto",
+      "kalimba", "bagpipe", "fiddle", "shanai",
+      "tinkle_bell", "agogo", "steel_drums", "woodblock",
+      "taiko_drum", "melodic_tom", "synth_drum", "reverse_cymbal",
+      "guitar_fret_noise", "breath_noise", "seashore", "bird_tweet",
+      "telephone_ring", "helicopter", "applause", "gunshot"
+    ];
+
+    const LISTA_128_GM_SOUNDFONT = LISTA_GM_0_63.concat(LISTA_GM_64_127);
+    const NOMBRES_GM_BASICOS = Object.fromEntries(LISTA_128_GM_SOUNDFONT.map((n, i) => [i, n]));
 
     function obtenerNombreInstrumentoGM(programa) {
-      const p = Number(programa) || 0;
-      if (NOMBRES_GM_BASICOS[p]) return NOMBRES_GM_BASICOS[p];
-      if (p >= 24 && p <= 31) return "electric_guitar_clean";
-      if (p >= 32 && p <= 39) return "electric_bass_finger";
-      if (p >= 40 && p <= 51) return "string_ensemble_1";
-      return "acoustic_grand_piano";
+      const p = Math.max(0, Math.min(127, Math.round(Number(programa) || 0)));
+      return LISTA_128_GM_SOUNDFONT[p] || "acoustic_grand_piano";
     }
 // ========== FIN BLOQUE 42A | JS - SoundFont General MIDI y Samples Reales de Batería ==========
 
@@ -10790,11 +10813,31 @@
       tabMezclaTracks[idx] = tabMezclaTracks[dest];
       tabMezclaTracks[dest] = mTmp;
 
+      if (Array.isArray(tabGainsPorPista) && tabGainsPorPista.length > Math.max(idx, dest)) {
+        const gTmp = tabGainsPorPista[idx]; tabGainsPorPista[idx] = tabGainsPorPista[dest]; tabGainsPorPista[dest] = gTmp;
+      }
+      if (Array.isArray(tabPannersPorPista) && tabPannersPorPista.length > Math.max(idx, dest)) {
+        const pTmp = tabPannersPorPista[idx]; tabPannersPorPista[idx] = tabPannersPorPista[dest]; tabPannersPorPista[dest] = pTmp;
+      }
+      if (Array.isArray(tabEventosAudio)) {
+        tabEventosAudio.forEach(ev => {
+          if (ev.trackIdx === idx) ev.trackIdx = dest;
+          else if (ev.trackIdx === dest) ev.trackIdx = idx;
+        });
+      }
+
       if (pistaVisibleTabIdx === idx) pistaVisibleTabIdx = dest;
       else if (pistaVisibleTabIdx === dest) pistaVisibleTabIdx = idx;
+      pistaRenderizadaActualIdx = pistaVisibleTabIdx;
 
       actualizarTextoPistaActivaTab();
       renderizarMezcladorPistasTab();
+      if (tabSonando) {
+        tabTieneCambiosSinExportar = true;
+        if (typeof renderizarBarraPestanasDocumentos === "function") renderizarBarraPestanasDocumentos();
+        if (tabVerTodasLasPistas) alphaTabApi.renderTracks(pistasTabActuales);
+        return;
+      }
       refrezcarEdicionTab();
     }
 
@@ -10870,21 +10913,18 @@
     }
 // ========== FIN BLOQUE 49B | JS - Panel Inferior Clásico GP5 + Cambio Fluido de Pista Sincronizado ==========
 
-// ========== INICIO BLOQUE 49C | JS - Selección de Compases por Pista, Sliders GP5 y Edición Inline ==========
+// ========== INICIO BLOQUE 49C | JS - Selección de Compases por Pista, Sliders GP5 (128 GM) y Edición Inline ==========
     let tabCompasesSeleccionadosSet = new Set();
     let tabArrastreSeleccionActivo = false;
     let tabArrastreInicioBar = -1;
     let tabClipboardCompasesMulti = null;
 
-    const NOMBRES_GM_GP5_EXACTOS = {
-      0: "Acoustic Grand Piano", 4: "Electric Piano 1", 24: "Acoustic Guitar (nylon)",
-      25: "Acoustic Guitar (steel)", 26: "Electric Guitar (jazz)", 27: "Electric Guitar (clean)",
-      28: "Electric Guitar (muted)", 29: "Overdriven Guitar", 30: "Distortion Guitar",
-      31: "Guitar Harmonics", 32: "Acoustic Bass", 33: "Electric Bass (finger)",
-      34: "Electric Bass (pick)", 35: "Fretless Bass", 36: "Slap Bass 1",
-      38: "Synth Bass 1", 40: "Violin", 48: "String Ensemble 1", 56: "Trumpet",
-      65: "Alto Sax", 73: "Flute", 80: "Lead 1 (square)", 81: "Lead 2 (sawtooth)"
-    };
+    const NOMBRES_GM_GP5_EXACTOS = Object.fromEntries(
+      (typeof LISTA_128_GM_SOUNDFONT !== "undefined" ? LISTA_128_GM_SOUNDFONT : []).map((raw, idx) => [
+        idx,
+        raw.replace(/__/g, " & ").replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())
+      ])
+    );
 
     function actualizarRangoSeleccionCompases(ini, fin, trackSoloIdx = pistaVisibleTabIdx) {
       const a = Math.min(ini, fin), b = Math.max(ini, fin);
@@ -10960,7 +11000,7 @@
       inp.focus();
       inp.select();
     }
-// ========== FIN BLOQUE 49C | JS - Selección de Compases por Pista, Sliders GP5 y Edición Inline ==========
+// ========== FIN BLOQUE 49C | JS - Selección de Compases por Pista, Sliders GP5 (128 GM) y Edición Inline ==========
 
 // ========== INICIO BLOQUE 49D | JS - Renderizado de Tabla de Pistas GP5 y Cuadrícula de Compases ==========
     let tabVolumenMaster16 = 12;
