@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V47-PC";
+    window.APP_BUILD_ID = "2026.12.31.V48-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9713,7 +9713,7 @@
         if (yVisTop < visor.scrollTop + margen) visor.scrollTop = Math.max(0, yVisTop - margen);
         else if ((yVisTop + vb.h) > (visor.scrollTop + visor.clientHeight - margen)) visor.scrollTop = Math.max(0, (yVisTop + vb.h) - visor.clientHeight + margen);
       }
-      return { yTop: offY + vb.y, yHeight: vb.h };
+      return { yTop: offY + vb.y, yHeight: vb.h, xIni: offX + geom.xIniCuerdas, xFin: offX + geom.xFinCuerdas };
     }
 
     function recalibrarCursoresTrasRenderTab() {
@@ -9835,7 +9835,7 @@
     }
 // ========== FIN BLOQUE 46A | JS - Bucles, Loops de Reproducción, Gestos y Eventos AlphaTab ==========
 
-// ========== INICIO BLOQUE 46B | JS - Clic Directo en Cuerda Real, Cinta Horizontal Continua y Hoja GP8 ==========
+// ========== INICIO BLOQUE 46B | JS - Clic Directo en Cuerda Real, Salto por Página Horizontal y Hoja GP8 ==========
     let tabVerTodasLasPistas = false;
 
     function alternarVerTodasLasPistasTab() {
@@ -9855,12 +9855,11 @@
       if (coords && performance.now() > tabAutoScrollPausadoHasta) {
         const visor = document.getElementById("contenedorAlphaTab");
         if (visor) {
-          if (tabEsHorizontal && visor.clientWidth > 0) {
-            const curBeat = visor.querySelector(".geo-cursor-beat");
-            const xCursor = curBeat ? parseFloat(curBeat.style.left || "0") : 0;
-            if (xCursor > 0) {
-              const anclaIzq = Math.round(visor.clientWidth * 0.26);
-              visor.scrollLeft = Math.max(0, xCursor - anclaIzq);
+          if (tabEsHorizontal && visor.clientWidth > 0 && typeof coords.xIni === "number") {
+            const visIzq = visor.scrollLeft;
+            const visDer = visIzq + visor.clientWidth;
+            if (coords.xFin > (visDer + 24) || coords.xIni < (visIzq - 10)) {
+              visor.scrollLeft = Math.max(0, Math.round(coords.xIni - 18));
             }
           } else {
             const destinoTop = Math.max(0, coords.yTop - 16);
@@ -9979,7 +9978,7 @@
       if (typeof renderizarMezcladorPistasTab === "function") renderizarMezcladorPistasTab();
       if (typeof sincronizarUIEditorTab === "function") sincronizarUIEditorTab();
     }
-// ========== FIN BLOQUE 46B | JS - Clic Directo en Cuerda Real, Cinta Horizontal Continua y Hoja GP8 ==========
+// ========== FIN BLOQUE 46B | JS - Clic Directo en Cuerda Real, Salto por Página Horizontal y Hoja GP8 ==========
 
 // ========== INICIO BLOQUE 46C | JS - Selección Continua por Arrastre en Hoja (Escritorio PC) ==========
     let tabBeatsSeleccionadosHojaSet = new Set();
