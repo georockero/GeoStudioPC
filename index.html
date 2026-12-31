@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V48-PC";
+    window.APP_BUILD_ID = "2026.12.31.V49-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9708,12 +9708,21 @@
       renderizarAnotacionesInferioresYDedosTab();
       if (typeof pintarSeleccionBeatsEnHoja === "function") pintarSeleccionBeatsEnHoja();
 
-      if (!tabSonando && visor.clientHeight > 0) {
-        const margen = 22, yVisTop = offY + vb.y;
-        if (yVisTop < visor.scrollTop + margen) visor.scrollTop = Math.max(0, yVisTop - margen);
-        else if ((yVisTop + vb.h) > (visor.scrollTop + visor.clientHeight - margen)) visor.scrollTop = Math.max(0, (yVisTop + vb.h) - visor.clientHeight + margen);
+      const xIniAbs = offX + geom.xIniCuerdas;
+      const xFinAbs = offX + geom.xFinCuerdas;
+      if (!tabSonando) {
+        if (visor.clientHeight > 0) {
+          const margen = 22, yVisTop = offY + vb.y;
+          if (yVisTop < visor.scrollTop + margen) visor.scrollTop = Math.max(0, yVisTop - margen);
+          else if ((yVisTop + vb.h) > (visor.scrollTop + visor.clientHeight - margen)) visor.scrollTop = Math.max(0, (yVisTop + vb.h) - visor.clientHeight + margen);
+        }
+        if (tabEsHorizontal && visor.clientWidth > 0) {
+          if (xFinAbs > (visor.scrollLeft + visor.clientWidth - 18) || xIniAbs < (visor.scrollLeft + 10)) {
+            visor.scrollLeft = Math.max(0, Math.round(xIniAbs - 18));
+          }
+        }
       }
-      return { yTop: offY + vb.y, yHeight: vb.h, xIni: offX + geom.xIniCuerdas, xFin: offX + geom.xFinCuerdas };
+      return { yTop: offY + vb.y, yHeight: vb.h, xIni: xIniAbs, xFin: xFinAbs };
     }
 
     function recalibrarCursoresTrasRenderTab() {
@@ -9884,6 +9893,7 @@
         : window.alphaTab.StaveProfile.Tab;
       if (typeof aplicarConfigVisualAlphaTab === "function") aplicarConfigVisualAlphaTab(false);
       else alphaTabApi.updateSettings();
+      if (typeof limpiarSuperficieSvgAlphaTab === "function") limpiarSuperficieSvgAlphaTab();
       if (tabVerTodasLasPistas) alphaTabApi.renderTracks(pistasTabActuales);
       else alphaTabApi.renderTracks([pistasTabActuales[pistaVisibleTabIdx]]);
       if (typeof renderizarDiapasonTrackTab === "function") renderizarDiapasonTrackTab();
@@ -15461,6 +15471,14 @@
       try { localStorage.setItem(STORAGE_KEY_ALPHATAB_CFG, JSON.stringify(configAlphaTabVisual)); } catch (e) {}
     }
 
+    function limpiarSuperficieSvgAlphaTab() {
+      const visor = document.getElementById("contenedorAlphaTab");
+      if (!visor) return;
+      visor.querySelectorAll(".at-surface, svg").forEach(el => {
+        if (!el.closest(".geo-cursors-layer")) el.remove();
+      });
+    }
+
     function calcularFactorProporcionalVisor() {
       const visor = document.getElementById("contenedorAlphaTab");
       const anchoVisor = (visor && visor.clientWidth > 120) ? visor.clientWidth : (window.innerWidth || 1280);
@@ -15484,7 +15502,7 @@
 
       s.display.scale = tabZoomActual;
       s.display.layoutMode = tabEsHorizontal ? window.alphaTab.LayoutMode.Horizontal : window.alphaTab.LayoutMode.Page;
-      s.display.barsPerRow = Number(cfg.barsPerRow);
+      s.display.barsPerRow = tabEsHorizontal ? -1 : Number(cfg.barsPerRow);
       s.display.stretchForce = Number(cfg.stretchForce) || 1;
       const px = Number(cfg.padX) || 0, py = Number(cfg.padY) || 0;
       s.display.padding = [px, py, px, py];
@@ -15530,7 +15548,10 @@
       }
 
       alphaTabApi.updateSettings();
-      if (redibujar && pistasTabActuales.length) alphaTabApi.render();
+      if (redibujar && pistasTabActuales.length) {
+        limpiarSuperficieSvgAlphaTab();
+        alphaTabApi.render();
+      }
     }
 // ========== FIN BLOQUE 56D | JS - Exportador MIDI Multipista, MusicXML y Ajustes AlphaTab ==========
 
