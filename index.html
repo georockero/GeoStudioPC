@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.30.V27-PC";
+    window.APP_BUILD_ID = "2026.12.30.V28-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -14356,16 +14356,21 @@
       box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-weight:900; color:#38bdf8;"><span>🔍 ${titulo}</span><button type="button" onclick="this.parentElement.parentElement.remove()" style="background:#dc2626; color:#fff; border:none; border-radius:4px; padding:1px 6px; cursor:pointer;">✕</button></div><div style="white-space:pre-wrap; word-break:break-word;">${detalle}</div>`;
     }
 
+    function parsearXmlMusicXmlSeguro(xmlStr) {
+      const sinDoctype = String(xmlStr || "").replace(/<!DOCTYPE[^>]*>/i, "");
+      return new DOMParser().parseFromString(sinDoctype, "application/xml");
+    }
+
     function extraerMedidasPorPistaDesdeXml(xmlStr) {
-      const doc = new DOMParser().parseFromString(xmlStr, "text/xml");
+      const doc = parsearXmlMusicXmlSeguro(xmlStr);
       const ser = new XMLSerializer();
-      const mapaPistas = new Array();
+      const mapaPistas = Array.of();
       doc.querySelectorAll("part").forEach(partNode => {
-        const medidas = new Array();
+        const medidas = Array.of();
         partNode.querySelectorAll("measure").forEach(measNode => {
           let inner = "";
           Array.from(measNode.childNodes).forEach(ch => {
-            inner += ser.serializeToString(ch);
+            inner += ser.serializeToString(ch).replace(/\s+xmlns="[^"]*"/g, "");
           });
           medidas.push(inner);
         });
@@ -14375,7 +14380,7 @@
     }
 
     function ensamblarXmlConMedidas(xmlBase, mapaPistas) {
-      const doc = new DOMParser().parseFromString(xmlBase, "text/xml");
+      const doc = parsearXmlMusicXmlSeguro(xmlBase);
       const ser = new XMLSerializer();
       const parts = Array.from(doc.querySelectorAll("part"));
       parts.forEach((partNode, pIdx) => {
@@ -14387,10 +14392,10 @@
           nuevoPartXml += `  <measure number="${mIdx + 1}">${inner}</measure>\n`;
         });
         nuevoPartXml += `</part>`;
-        const nuevoNode = new DOMParser().parseFromString(nuevoPartXml, "text/xml").documentElement;
+        const nuevoNode = parsearXmlMusicXmlSeguro(nuevoPartXml).documentElement;
         partNode.parentNode.replaceChild(doc.importNode(nuevoNode, true), partNode);
       });
-      return ser.serializeToString(doc);
+      return `<?xml version="1.0" encoding="UTF-8"?>\n` + ser.serializeToString(doc.documentElement);
     }
 
     function recargarScoreDesdeXmlTexto(xmlStr, barDestino, beatDestino, pistaDestino) {
@@ -14416,11 +14421,11 @@
         const mapaPistas = extraerMedidasPorPistaDesdeXml(xmlActual);
         const indices = (tabCompasesSeleccionadosSet && tabCompasesSeleccionadosSet.size > 0)
           ? Array.from(tabCompasesSeleccionadosSet).sort((a, b) => a - b)
-          : new Array(tabCompasSeleccionadoIdx);
-        const pistasOrigen = todasLasPistas ? mapaPistas.map((_, i) => i) : new Array(pistaVisibleTabIdx);
+          : Array.of(Number(tabCompasSeleccionadoIdx) || 0);
+        const pistasOrigen = todasLasPistas ? mapaPistas.map((_, i) => i) : Array.of(Number(pistaVisibleTabIdx) || 0);
 
         const medidasCopiadas = pistasOrigen.map(tIdx => {
-          const arrM = mapaPistas[tIdx] || new Array();
+          const arrM = mapaPistas[tIdx] || Array.of();
           return indices.map(bIdx => {
             let contenido = arrM[bIdx] || `<note><rest/><duration>480</duration><type>quarter</type></note>`;
             contenido = contenido.replace(/<attributes>[\s\S]*?<\/attributes>/g, "").replace(/<sound[^>]*\/>/g, "");
@@ -14431,7 +14436,7 @@
         tabClipboardCompasesMulti = { todasLasPistas, medidasCopiadas };
         tabUltimoTipoCopiado = "compases";
 
-        const fretsCop = (medidasCopiadas[0] || new Array()).join("").match(/<fret>\d+<\/fret>/g) || new Array();
+        const fretsCop = (medidasCopiadas[0] || Array.of()).join("").match(/<fret>\d+<\/fret>/g) || Array.of();
         if (cortar) {
           guardarSnapshotDeshacerEdit();
           pistasOrigen.forEach(tIdx => {
@@ -14502,7 +14507,7 @@
         tabOrigenSeleccion = "hoja";
         recargarScoreDesdeXmlTexto(xmlFinal, compasDestIni, 0, pistaDestIdx);
 
-        const fretsTot = (xmlFinal.match(/<fret>\d+<\/fret>/g) || new Array()).map(x => x.replace(/<\/?fret>/g, ""));
+        const fretsTot = (xmlFinal.match(/<fret>\d+<\/fret>/g) || Array.of()).map(x => x.replace(/<\/?fret>/g, ""));
         mostrarDiagnosticoPegadoEnPantalla(
           "COMPÁS PEGADO (DOM)",
           `Destino: ${pistasTabActuales[pistaDestIdx]?.name || ""} · C${compasDestIni + 1}\nFrets totales en hoja: [${fretsTot.join(",") || "NINGUNO"}]`
