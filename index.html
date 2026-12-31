@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V54-PC";
+    window.APP_BUILD_ID = "2026.12.31.V55-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9661,6 +9661,8 @@
 // ========== FIN BLOQUE 45E | JS - Offset, Selección Compases y Círculos de Dedos GP5 ==========
 
 // ========== INICIO BLOQUE 45F | JS - Cursor Cuadrito Amarillo GP5 Calibrado X/Y, Scroll Suave y Recalibración ==========
+    let tabRenderEnCurso = false;
+
     function posicionarCuadritoNotaSeleccionada(beatBounds, vb, geom, offX = 0, offY = 0) {
       const visor = document.getElementById("contenedorAlphaTab");
       if (!visor) return;
@@ -9681,6 +9683,7 @@
     }
 
     function posicionarCursorDirectoEnHoja(barIdx, tickRel, ticksCompas, beatExacto = null) {
+      if (tabRenderEnCurso) return null;
       const visor = document.getElementById("contenedorAlphaTab");
       if (!visor || !alphaTabApi?.renderer?.boundsLookup) return null;
 
@@ -9757,7 +9760,7 @@
     }
 
     function recalibrarCursoresTrasRenderTab() {
-      if (!alphaTabApi?.score || !pistasTabActuales.length) return;
+      if (tabRenderEnCurso || !alphaTabApi?.score || !pistasTabActuales.length) return;
       const bIdx = Math.max(0, Math.min((alphaTabApi.score.masterBars || Array.of()).length - 1, tabCompasSeleccionadoIdx || 0));
       const beatAct = (typeof obtenerBeatActualEditor === "function") ? obtenerBeatActualEditor() : tabBeatSeleccionadoRef;
       const comp = tabMapaCompases.find(c => c.barIdx === bIdx);
@@ -9888,7 +9891,7 @@
     }
 
     function loopVisualTab() {
-      if (!tabSonando || !audioCtx) return;
+      if (!tabSonando || !audioCtx || tabRenderEnCurso) return;
       const desfaseSeg = (tabLatenciaSyncMs / 1000) * tabVelocidad;
       const tVisual = Math.max(0, (tabTiempoPausa + (audioCtx.currentTime - tabInicioCtx) * tabVelocidad) - desfaseSeg);
       const pos = calcularPosicionVisualEnTiempo(tVisual);
@@ -9920,9 +9923,17 @@
       if (typeof iluminarDiapasonEnTiempo === "function") iluminarDiapasonEnTiempo(tVisual);
     }
 
+    function limpiarSuperficieSvgAntesDeRenderTab() {
+      const visor = document.getElementById("contenedorAlphaTab");
+      const surf = visor?.querySelector(".at-surface");
+      if (surf) surf.innerHTML = "";
+    }
+
     function aplicarPerfilVisualPistasTab(mostrarPartitura) {
       if (!alphaTabApi || !pistasTabActuales.length) return;
+      tabRenderEnCurso = true;
       if (typeof invalidarCacheGeometriaSvgTab === "function") invalidarCacheGeometriaSvgTab();
+      limpiarSuperficieSvgAntesDeRenderTab();
       const nuevoProfile = mostrarPartitura
         ? window.alphaTab.StaveProfile.ScoreTab
         : window.alphaTab.StaveProfile.Tab;
@@ -10223,6 +10234,7 @@
             rafRender1 = 0;
             rafRender2 = requestAnimationFrame(() => {
               rafRender2 = 0;
+              tabRenderEnCurso = false;
               if (typeof invalidarCacheGeometriaSvgTab === "function") invalidarCacheGeometriaSvgTab();
               const fnPend = tabAccionPendienteTrasRender;
               tabAccionPendienteTrasRender = null;
@@ -10681,6 +10693,8 @@
 // ========== FIN BLOQUE 49A | JS - Apertura de Tablaturas, Mezclador de Pistas y Marcadores ==========
 
 // ========== INICIO BLOQUE 49B | JS - Panel Inferior Clásico GP5 + Cambio Fluido de Pista Sincronizado ==========
+    let timerCambioPistaRapidoTab = null;
+
     function cerrarPanelesFlotantesTab() {
       const pRec = document.getElementById("panelRecientesTab");
       if (pRec) pRec.style.display = "none";
@@ -10788,10 +10802,15 @@
       };
 
       if (cambioDePista) {
+        tabRenderEnCurso = true;
+        if (timerCambioPistaRapidoTab) clearTimeout(timerCambioPistaRapidoTab);
         if (typeof invalidarCacheGeometriaSvgTab === "function") invalidarCacheGeometriaSvgTab();
         if (typeof iniciarTransicionSuaveHojaTab === "function") iniciarTransicionSuaveHojaTab(ejecutarPosicionTrasRender);
-        const mostrarPart = Boolean(document.getElementById("chkMostrarPartituraTab")?.checked);
-        aplicarPerfilVisualPistasTab(mostrarPart);
+        timerCambioPistaRapidoTab = setTimeout(() => {
+          timerCambioPistaRapidoTab = null;
+          const mostrarPart = Boolean(document.getElementById("chkMostrarPartituraTab")?.checked);
+          aplicarPerfilVisualPistasTab(mostrarPart);
+        }, 70);
       } else {
         ejecutarPosicionTrasRender();
       }
