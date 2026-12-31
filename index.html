@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V51-PC";
+    window.APP_BUILD_ID = "2026.12.31.V52-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9479,6 +9479,7 @@
       const nC = Math.max(1, numCuerdas || 6);
       const scale = (alphaTabApi?.settings?.display?.scale) || 1.4;
       const pasoFallback = 10.95 * scale;
+      const maxGrosor = Math.max(2.0, 2.2 * scale);
       const sysVb = mbBounds?._sysVisualBounds || vb;
       let yLineas = Array.of(), candYs = Array.of();
 
@@ -9495,7 +9496,7 @@
             const svgOffY = rSvg.top - rRef.top;
             svg.querySelectorAll("rect, line").forEach(el => {
               const rb = el.getBoundingClientRect();
-              if (rb.width < 22 || rb.height > 1.75 || rb.width === 0) return;
+              if (rb.width < 22 || rb.height > maxGrosor || rb.width === 0) return;
               const yRel = (rb.top - rRef.top) + (rb.height * 0.5);
               if (yRel >= yMinRenglon && yRel <= yMaxRenglon) {
                 if (!candYs.some(y0 => Math.abs(y0 - yRel) < 3.2)) candYs.push(yRel);
@@ -9635,7 +9636,7 @@
     }
 // ========== FIN BLOQUE 45E | JS - Offset, Selección Compases y Círculos de Dedos GP5 ==========
 
-// ========== INICIO BLOQUE 45F | JS - Cursor Cuadrito Amarillo GP5 Calibrado X/Y, Auto-Scroll y Recalibración ==========
+// ========== INICIO BLOQUE 45F | JS - Cursor Cuadrito Amarillo GP5 Calibrado X/Y, Scroll Suave y Recalibración ==========
     function posicionarCuadritoNotaSeleccionada(beatBounds, vb, geom, offX = 0, offY = 0) {
       const visor = document.getElementById("contenedorAlphaTab");
       if (!visor) return;
@@ -9704,15 +9705,21 @@
       const xIniAbs = offX + geom.xIniCuerdas;
       const xFinAbs = offX + geom.xFinCuerdas;
       if (!tabSonando) {
+        let destLeft = visor.scrollLeft, destTop = visor.scrollTop, mover = false;
         if (visor.clientHeight > 0) {
           const margen = 22, yVisTop = offY + vb.y;
-          if (yVisTop < visor.scrollTop + margen) visor.scrollTop = Math.max(0, yVisTop - margen);
-          else if ((yVisTop + vb.h) > (visor.scrollTop + visor.clientHeight - margen)) visor.scrollTop = Math.max(0, (yVisTop + vb.h) - visor.clientHeight + margen);
+          if (yVisTop < visor.scrollTop + margen) { destTop = Math.max(0, yVisTop - margen); mover = true; }
+          else if ((yVisTop + vb.h) > (visor.scrollTop + visor.clientHeight - margen)) { destTop = Math.max(0, (yVisTop + vb.h) - visor.clientHeight + margen); mover = true; }
         }
         if (tabEsHorizontal && visor.clientWidth > 0) {
           if (xFinAbs > (visor.scrollLeft + visor.clientWidth - 18) || xIniAbs < (visor.scrollLeft + 10)) {
-            visor.scrollLeft = Math.max(0, Math.round(xIniAbs - 18));
+            destLeft = Math.max(0, Math.round(xIniAbs - 18));
+            mover = true;
           }
+        }
+        if (mover) {
+          try { visor.scrollTo({ left: destLeft, top: destTop, behavior: "smooth" }); }
+          catch (e) { visor.scrollLeft = destLeft; visor.scrollTop = destTop; }
         }
       }
       return { yTop: offY + vb.y, yHeight: vb.h, xIni: xIniAbs, xFin: xFinAbs };
@@ -9738,7 +9745,7 @@
       posicionarCursorDirectoEnHoja(pos.barIdx, pos.tickRel, pos.ticksCompas, beatForzado);
       if (typeof actualizarContadorCompasVivoUI === "function") actualizarContadorCompasVivoUI(pos.barIdx);
     }
-// ========== FIN BLOQUE 45F | JS - Cursor Cuadrito Amarillo GP5 Calibrado X/Y, Auto-Scroll y Recalibración ==========
+// ========== FIN BLOQUE 45F | JS - Cursor Cuadrito Amarillo GP5 Calibrado X/Y, Scroll Suave y Recalibración ==========
 
 // ========== INICIO BLOQUE 46A | JS - Bucles, Loops de Reproducción, Gestos y Eventos AlphaTab ==========
     function inicializarSelectoresCompasesTab(totalCompases) {
@@ -9837,8 +9844,9 @@
     }
 // ========== FIN BLOQUE 46A | JS - Bucles, Loops de Reproducción, Gestos y Eventos AlphaTab ==========
 
-// ========== INICIO BLOQUE 46B | JS - Clic Directo en Cuerda Real, Salto por Página Horizontal y Hoja GP8 ==========
+// ========== INICIO BLOQUE 46B | JS - Clic Directo en Cuerda Real, Salto Suave por Página y Hoja GP8 ==========
     let tabVerTodasLasPistas = false;
+    let tabScrollAnimandoHasta = 0;
 
     function alternarVerTodasLasPistasTab() {
       if (!alphaTabApi || !pistasTabActuales.length) return;
@@ -9854,18 +9862,26 @@
       const tVisual = Math.max(0, (tabTiempoPausa + (audioCtx.currentTime - tabInicioCtx) * tabVelocidad) - desfaseSeg);
       const pos = calcularPosicionVisualEnTiempo(tVisual);
       const coords = posicionarCursorDirectoEnHoja(pos.barIdx, pos.tickRel, pos.ticksCompas, null);
-      if (coords && performance.now() > tabAutoScrollPausadoHasta) {
+      const ahora = performance.now();
+      if (coords && ahora > tabAutoScrollPausadoHasta && ahora > tabScrollAnimandoHasta) {
         const visor = document.getElementById("contenedorAlphaTab");
         if (visor) {
           if (tabEsHorizontal && visor.clientWidth > 0 && typeof coords.xIni === "number") {
             const visIzq = visor.scrollLeft;
             const visDer = visIzq + visor.clientWidth;
             if (coords.xFin > (visDer + 24) || coords.xIni < (visIzq - 10)) {
-              visor.scrollLeft = Math.max(0, Math.round(coords.xIni - 18));
+              const destX = Math.max(0, Math.round(coords.xIni - 18));
+              tabScrollAnimandoHasta = ahora + 380;
+              try { visor.scrollTo({ left: destX, behavior: "smooth" }); }
+              catch (e) { visor.scrollLeft = destX; }
             }
           } else {
             const destinoTop = Math.max(0, coords.yTop - 16);
-            if (Math.abs(visor.scrollTop - destinoTop) > 12) visor.scrollTop = destinoTop;
+            if (Math.abs(visor.scrollTop - destinoTop) > 12) {
+              tabScrollAnimandoHasta = ahora + 340;
+              try { visor.scrollTo({ top: destinoTop, behavior: "smooth" }); }
+              catch (e) { visor.scrollTop = destinoTop; }
+            }
           }
         }
       }
@@ -9939,7 +9955,7 @@
       if (typeof actualizarRangoSeleccionCompases === "function") actualizarRangoSeleccionCompases(barEncontrado, barEncontrado);
 
       const vb = mbBounds.visualBounds;
-      const geom = obtenerGeometriaCuerdasCompas(vb, barEncontrado, numCuerdas);
+      const geom = obtenerGeometriaCuerdasCompas(vb, barEncontrado, numCuerdas, mbBounds);
       let idxVisual = 0, mejorDistY = Infinity;
       geom.yLineas.forEach((yL, idx) => {
         const d = Math.abs(ySurf - yL);
@@ -9980,7 +9996,7 @@
       if (typeof renderizarMezcladorPistasTab === "function") renderizarMezcladorPistasTab();
       if (typeof sincronizarUIEditorTab === "function") sincronizarUIEditorTab();
     }
-// ========== FIN BLOQUE 46B | JS - Clic Directo en Cuerda Real, Salto por Página Horizontal y Hoja GP8 ==========
+// ========== FIN BLOQUE 46B | JS - Clic Directo en Cuerda Real, Salto Suave por Página y Hoja GP8 ==========
 
 // ========== INICIO BLOQUE 46C | JS - Selección Continua por Arrastre en Hoja (Escritorio PC) ==========
     let tabBeatsSeleccionadosHojaSet = new Set();
@@ -10065,7 +10081,40 @@
     }
 // ========== FIN BLOQUE 46C | JS - Selección Continua por Arrastre en Hoja (Escritorio PC) ==========
 
-// ========== INICIO BLOQUE 46D | JS - Eventos del Visor, Auto-Scroll Lento al Arrastrar y RenderFinished ==========
+// ========== INICIO BLOQUE 46D | JS - Eventos del Visor, Sincronizador Oficial RenderFinished y Transición Suave ==========
+    let tabAccionPendienteTrasRender = null;
+
+    function iniciarTransicionSuaveHojaTab(accionPostRender = null) {
+      if (typeof accionPostRender === "function") tabAccionPendienteTrasRender = accionPostRender;
+      const visor = document.getElementById("contenedorAlphaTab");
+      if (!visor) return;
+      const surf = visor.querySelector(".at-surface");
+      const capa = visor.querySelector(".geo-cursors-layer");
+      if (surf) {
+        surf.style.transition = "opacity 0.11s ease";
+        surf.style.opacity = "0.28";
+      }
+      if (capa) {
+        capa.style.transition = "opacity 0.11s ease";
+        capa.style.opacity = "0";
+      }
+    }
+
+    function finalizarTransicionSuaveHojaTab() {
+      const visor = document.getElementById("contenedorAlphaTab");
+      if (!visor) return;
+      const surf = visor.querySelector(".at-surface");
+      const capa = visor.querySelector(".geo-cursors-layer");
+      if (surf) {
+        surf.style.transition = "opacity 0.14s ease";
+        surf.style.opacity = "1";
+      }
+      if (capa) {
+        capa.style.transition = "opacity 0.14s ease";
+        capa.style.opacity = "1";
+      }
+    }
+
     function vincularEventosAlphaTab() {
       if (!alphaTabApi) return;
       const visor = document.getElementById("contenedorAlphaTab");
@@ -10131,18 +10180,28 @@
       if (alphaTabApi.renderFinished && typeof alphaTabApi.renderFinished.on === "function") {
         let timerRecalibrarRender = null;
         alphaTabApi.renderFinished.on(() => {
-          const ejecutarRecalibracion = () => {
-            if (!tabSonando && typeof recalibrarCursoresTrasRenderTab === "function") recalibrarCursoresTrasRenderTab();
+          const ejecutarSincronizado = () => {
+            const fnPend = tabAccionPendienteTrasRender;
+            tabAccionPendienteTrasRender = null;
+            if (typeof fnPend === "function") {
+              fnPend();
+            } else if (tabSonando && typeof loopVisualTab === "function") {
+              loopVisualTab();
+            } else if (typeof recalibrarCursoresTrasRenderTab === "function") {
+              recalibrarCursoresTrasRenderTab();
+            }
+            finalizarTransicionSuaveHojaTab();
           };
-          requestAnimationFrame(ejecutarRecalibracion);
           if (timerRecalibrarRender) clearTimeout(timerRecalibrarRender);
-          timerRecalibrarRender = setTimeout(ejecutarRecalibracion, 75);
+          requestAnimationFrame(() => {
+            timerRecalibrarRender = setTimeout(ejecutarSincronizado, 35);
+          });
         });
       }
 
       if (typeof vincularScoreLoadedAlphaTab === "function") vincularScoreLoadedAlphaTab();
     }
-// ========== FIN BLOQUE 46D | JS - Eventos del Visor, Auto-Scroll Lento al Arrastrar y RenderFinished ==========
+// ========== FIN BLOQUE 46D | JS - Eventos del Visor, Sincronizador Oficial RenderFinished y Transición Suave ==========
 
 // ========== INICIO BLOQUE 46E | JS - Manejador ScoreLoaded y Restauración de Estado en AlphaTab ==========
     function vincularScoreLoadedAlphaTab() {
@@ -10581,7 +10640,7 @@
     }
 // ========== FIN BLOQUE 49A | JS - Apertura de Tablaturas, Mezclador de Pistas y Marcadores ==========
 
-// ========== INICIO BLOQUE 49B | JS - Panel Inferior Clásico GP5 + Cambio Fluido de Pista en Vivo ==========
+// ========== INICIO BLOQUE 49B | JS - Panel Inferior Clásico GP5 + Cambio Fluido de Pista Sincronizado ==========
     function cerrarPanelesFlotantesTab() {
       const pRec = document.getElementById("panelRecientesTab");
       if (pRec) pRec.style.display = "none";
@@ -10607,6 +10666,7 @@
     }
 
     function alternarPartituraEnTabs(mostrar) {
+      if (typeof iniciarTransicionSuaveHojaTab === "function") iniciarTransicionSuaveHojaTab();
       aplicarPerfilVisualPistasTab(Boolean(mostrar));
       guardarTabRecienteYEstado();
     }
@@ -10661,6 +10721,7 @@
     }
 
     function seleccionarPistaYCompasDesdeGp5(tIdx, barIdx, soloCambioVisualPista = false) {
+      const cambioDePista = (tIdx !== pistaVisibleTabIdx);
       pistaVisibleTabIdx = tIdx;
       const barObjetivo = soloCambioVisualPista
         ? (tabSonando ? Math.max(0, tabUltimoCompasVivoUI) : tabCompasSeleccionadoIdx)
@@ -10672,19 +10733,26 @@
       tabBeatSeleccionadoRef = (bar && bar.voices && bar.voices[0] && bar.voices[0].beats && bar.voices[0].beats[0]) || null;
       tabNotaSeleccionadaRef = (tabBeatSeleccionadoRef && tabBeatSeleccionadoRef.notes && tabBeatSeleccionadoRef.notes[0]) || null;
       actualizarTextoPistaActivaTab();
-      const mostrarPart = Boolean(document.getElementById("chkMostrarPartituraTab")?.checked);
-      aplicarPerfilVisualPistasTab(mostrarPart);
       renderizarMezcladorPistasTab();
       if (typeof sincronizarUIEditorTab === "function") sincronizarUIEditorTab();
 
-      if (soloCambioVisualPista && tabSonando) {
-        if (typeof loopVisualTab === "function") loopVisualTab();
-        return;
+      const ejecutarPosicionTrasRender = () => {
+        if (soloCambioVisualPista && tabSonando) {
+          if (typeof loopVisualTab === "function") loopVisualTab();
+          return;
+        }
+        const comp = tabMapaCompases.find(c => c.barIdx === tabCompasSeleccionadoIdx);
+        if (comp) saltarATiempoEnTablatura(comp.tIni, tabBeatSeleccionadoRef);
+      };
+
+      if (cambioDePista && typeof iniciarTransicionSuaveHojaTab === "function") {
+        iniciarTransicionSuaveHojaTab(ejecutarPosicionTrasRender);
       }
-      const comp = tabMapaCompases.find(c => c.barIdx === tabCompasSeleccionadoIdx);
-      if (comp) saltarATiempoEnTablatura(comp.tIni, tabBeatSeleccionadoRef);
+      const mostrarPart = Boolean(document.getElementById("chkMostrarPartituraTab")?.checked);
+      aplicarPerfilVisualPistasTab(mostrarPart);
+      if (!cambioDePista) ejecutarPosicionTrasRender();
     }
-// ========== FIN BLOQUE 49B | JS - Panel Inferior Clásico GP5 + Cambio Fluido de Pista en Vivo ==========
+// ========== FIN BLOQUE 49B | JS - Panel Inferior Clásico GP5 + Cambio Fluido de Pista Sincronizado ==========
 
 // ========== INICIO BLOQUE 49C | JS - Selección de Compases por Pista, Sliders GP5 y Edición Inline ==========
     let tabCompasesSeleccionadosSet = new Set();
