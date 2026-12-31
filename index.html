@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.30.V25-PC";
+    window.APP_BUILD_ID = "2026.12.30.V26-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -14344,7 +14344,7 @@
     };
 // ========== FIN BLOQUE 55M | JS - Edición en Lote sobre Selección Azul e Indicador Llenado Compás Exacto ==========
 
-// ========== INICIO BLOQUE 55N | JS - Copiar y Pegar Compases (.forEach) con Cartel Diagnóstico ==========
+// ========== INICIO BLOQUE 55N | JS - Copiar, Cortar y Pegar Compases vía XML Puro (Con Cartel Diagnóstico) ==========
     function mostrarDiagnosticoPegadoEnPantalla(titulo, detalle) {
       let box = document.getElementById("geoDiagCopiarPegarBox");
       if (!box) {
@@ -14356,66 +14356,40 @@
       box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-weight:900; color:#38bdf8;"><span>🔍 ${titulo}</span><button type="button" onclick="this.parentElement.parentElement.remove()" style="background:#dc2626; color:#fff; border:none; border-radius:4px; padding:1px 6px; cursor:pointer;">✕</button></div><div style="white-space:pre-wrap; word-break:break-word;">${detalle}</div>`;
     }
 
-    function copiarCompasesSeleccionadosTab(todasLasPistas, cortar = false) {
-      try {
-        if (!alphaTabApi?.score || !pistasTabActuales.length) return;
-        const indices = (tabCompasesSeleccionadosSet && tabCompasesSeleccionadosSet.size > 0)
-          ? Array.from(tabCompasesSeleccionadosSet).sort((a, b) => a - b)
-          : new Array(tabCompasSeleccionadoIdx);
-        const pistasOrigen = todasLasPistas ? pistasTabActuales.map((_, i) => i) : new Array(pistaVisibleTabIdx);
-        if (cortar) guardarSnapshotDeshacerEdit();
-
-        const resumen = new Array();
-        const datosTracks = pistasOrigen.map(tIdx => {
-          const stf = pistasTabActuales[tIdx]?.staves?.[0];
-          return indices.map(bIdx => {
-            const voice = stf?.bars?.[bIdx]?.voices?.[0];
-            const beatsClon = new Array();
-            if (voice && voice.beats && typeof voice.beats.forEach === "function") {
-              voice.beats.forEach(b => {
-                if (!b) return;
-                const nClon = clonarNotasDeBeat(b);
-                if (tIdx === pistaVisibleTabIdx) {
-                  resumen.push(nClon.length ? nClon.map(n => `C${n.string}:T${n.fret}`).join(",") : "R");
-                }
-                beatsClon.push({
-                  duration: b.duration, dots: b.dots || 0, isRest: Boolean(b.isRest),
-                  tupletNumerator: b.tupletNumerator || 0, tupletDenominator: b.tupletDenominator || 0,
-                  pickStroke: b.pickStroke || 0, notes: nClon
-                });
-              });
-            }
-            if (cortar && voice && voice.beats) {
-              const b0 = voice.beats[0];
-              if (b0) {
-                b0.notes = new Array(); b0.isRest = true; b0.duration = 4; b0.dots = 0;
-                voice.beats = new Array(b0);
-              }
-            }
-            return beatsClon;
-          });
-        });
-
-        tabClipboardCompasesMulti = { todasLasPistas, datosTracks };
-        tabUltimoTipoCopiado = "compases";
-        if (cortar) {
-          const stfAct = pistasTabActuales[pistaVisibleTabIdx]?.staves?.[0];
-          tabBeatSeleccionadoRef = stfAct?.bars?.[indices[0] || 0]?.voices?.[0]?.beats?.[0] || null;
-          tabNotaSeleccionadaRef = null;
-          sincronizarUIEditorTab(); refrezcarEdicionTab(); renderizarMezcladorPistasTab();
+    function extraerMedidasPorPistaDesdeXml(xmlStr) {
+      const mapaPistas = new Array();
+      const rePart = /<part id="P(\d+)">([\s\S]*?)<\/part>/g;
+      let mPart;
+      while ((mPart = rePart.exec(xmlStr)) !== null) {
+        const medidas = new Array();
+        const reMeas = /<measure number="\d+">([\s\S]*?)<\/measure>/g;
+        let mMeas;
+        while ((mMeas = reMeas.exec(mPart[2])) !== null) {
+          medidas.push(mMeas[1]);
         }
-        mostrarDiagnosticoPegadoEnPantalla(
-          cortar ? "COMPÁS CORTADO" : "COMPÁS COPIADO",
-          `Pista: ${pistasTabActuales[pistaVisibleTabIdx]?.name || ""} (${todasLasPistas ? "Todas" : "Solo esta"})\nCompases: [${indices.map(x => x + 1).join(", ")}]\nGolpes: [${resumen.join(" | ")}]`
-        );
-      } catch (err) {
-        mostrarDiagnosticoPegadoEnPantalla("ERROR AL COPIAR", String(err && err.stack ? err.stack : err));
+        mapaPistas.push(medidas);
       }
+      return mapaPistas;
     }
 
-    function recargarScoreConParserLimpio(barDestino, beatDestino, pistaDestino) {
-      const xmlStr = (typeof construirContenidoMusicXmlTab === "function") ? construirContenidoMusicXmlTab() : "";
-      if (!xmlStr || !alphaTabApi) return "";
+    function ensamblarXmlConMedidas(xmlBase, mapaPistas) {
+      let idxP = 0;
+      return xmlBase.replace(/<part id="P\d+">[\s\S]*?<\/part>/g, (bloqueOrig) => {
+        const medidas = mapaPistas[idxP++];
+        if (!medidas) return bloqueOrig;
+        const mId = bloqueOrig.match(/<part id="(P\d+)">/);
+        const pId = mId ? mId[1] : `P${idxP}`;
+        let cuerpo = `  <part id="${pId}">\n`;
+        medidas.forEach((inner, idxM) => {
+          cuerpo += `    <measure number="${idxM + 1}">${inner}</measure>\n`;
+        });
+        cuerpo += `  </part>`;
+        return cuerpo;
+      });
+    }
+
+    function recargarScoreDesdeXmlTexto(xmlStr, barDestino, beatDestino, pistaDestino) {
+      if (!xmlStr || !alphaTabApi) return;
       const bytesXml = new TextEncoder().encode(xmlStr);
       tabBytesArchivoActual = bytesXml;
       tabTieneCambiosSinExportar = true;
@@ -14428,92 +14402,113 @@
       };
       if (typeof renderizarBarraPestanasDocumentos === "function") renderizarBarraPestanasDocumentos();
       alphaTabApi.load(bytesXml);
-      return xmlStr;
+    }
+
+    function copiarCompasesSeleccionadosTab(todasLasPistas, cortar = false) {
+      try {
+        if (!alphaTabApi?.score || !pistasTabActuales.length) return;
+        const xmlActual = construirContenidoMusicXmlTab();
+        const mapaPistas = extraerMedidasPorPistaDesdeXml(xmlActual);
+        const indices = (tabCompasesSeleccionadosSet && tabCompasesSeleccionadosSet.size > 0)
+          ? Array.from(tabCompasesSeleccionadosSet).sort((a, b) => a - b)
+          : new Array(tabCompasSeleccionadoIdx);
+        const pistasOrigen = todasLasPistas ? mapaPistas.map((_, i) => i) : new Array(pistaVisibleTabIdx);
+
+        const medidasCopiadas = pistasOrigen.map(tIdx => {
+          const arrM = mapaPistas[tIdx] || new Array();
+          return indices.map(bIdx => {
+            let contenido = arrM[bIdx] || `\n      <note><rest/><duration>480</duration><type>quarter</type></note>\n    `;
+            if (bIdx === 0) {
+              contenido = contenido.replace(/<attributes>[\s\S]*?<\/attributes>\s*/g, "").replace(/<sound[^>]*\/>\s*/g, "");
+            }
+            return contenido;
+          });
+        });
+
+        tabClipboardCompasesMulti = { todasLasPistas, medidasCopiadas };
+        tabUltimoTipoCopiado = "compases";
+
+        const fretsCop = (medidasCopiadas[0] || new Array()).join("").match(/<fret>\d+<\/fret>/g) || new Array();
+        if (cortar) {
+          guardarSnapshotDeshacerEdit();
+          pistasOrigen.forEach(tIdx => {
+            indices.forEach(bIdx => {
+              if (!mapaPistas[tIdx]) return;
+              const attrC1 = bIdx === 0 ? (mapaPistas[tIdx][0]?.match(/<attributes>[\s\S]*?<\/attributes>\s*<sound[^>]*\/>/)?.[0] || "") : "";
+              mapaPistas[tIdx][bIdx] = `${attrC1}\n      <note><rest/><duration>480</duration><type>quarter</type></note>\n    `;
+            });
+          });
+          const xmlCortado = ensamblarXmlConMedidas(xmlActual, mapaPistas);
+          recargarScoreDesdeXmlTexto(xmlCortado, indices[0] || 0, 0, pistaVisibleTabIdx);
+        }
+
+        mostrarDiagnosticoPegadoEnPantalla(
+          cortar ? "COMPÁS CORTADO (XML)" : "COMPÁS COPIADO (XML)",
+          `Pista: ${pistasTabActuales[pistaVisibleTabIdx]?.name || ""} (${todasLasPistas ? "Todas" : "Solo esta"})\nCompases: [${indices.map(x => x + 1).join(", ")}]\nFrets capturados: [${fretsCop.map(x => x.replace(/<\/?fret>/g, "")).join(",") || "NINGUNO"}]`
+        );
+      } catch (err) {
+        mostrarDiagnosticoPegadoEnPantalla("ERROR AL COPIAR", String(err && err.stack ? err.stack : err));
+      }
     }
 
     function pegarCompasesSeleccionadosTab() {
       try {
-        if (!tabClipboardCompasesMulti || !alphaTabApi?.score || !window.alphaTab) {
-          mostrarDiagnosticoPegadoEnPantalla("PEGAR CANCELADO", "No hay compases en el portapapeles.");
+        if (!tabClipboardCompasesMulti || !tabClipboardCompasesMulti.medidasCopiadas || !alphaTabApi?.score) {
+          mostrarDiagnosticoPegadoEnPantalla("PEGAR CANCELADO", "No hay compases copiados en memoria.");
           return;
         }
         guardarSnapshotDeshacerEdit();
-        const sc = alphaTabApi.score;
-        const { todasLasPistas, datosTracks } = tabClipboardCompasesMulti;
-        const maxCant = Math.max(1, ...datosTracks.map(arr => arr.length));
-        const compasDestinoIni = Math.max(0, Number(tabCompasSeleccionadoIdx) || 0);
-        const pistaDestinoIdx = Math.max(0, Number(pistaVisibleTabIdx) || 0);
-        const necesarios = compasDestinoIni + maxCant;
+        const xmlActual = construirContenidoMusicXmlTab();
+        const mapaPistas = extraerMedidasPorPistaDesdeXml(xmlActual);
+        const { todasLasPistas, medidasCopiadas } = tabClipboardCompasesMulti;
+        const maxCant = Math.max(1, ...medidasCopiadas.map(a => a.length));
+        const compasDestIni = Math.max(0, Number(tabCompasSeleccionadoIdx) || 0);
+        const pistaDestIdx = Math.max(0, Number(pistaVisibleTabIdx) || 0);
+        const necesarios = compasDestIni + maxCant;
 
-        while (sc.masterBars.length < necesarios) {
-          const mbNuevo = new window.alphaTab.model.MasterBar();
-          const ultMb = sc.masterBars[sc.masterBars.length - 1];
-          mbNuevo.timeSignatureNumerator = ultMb ? ultMb.timeSignatureNumerator : 4;
-          mbNuevo.timeSignatureDenominator = ultMb ? ultMb.timeSignatureDenominator : 4;
-          sc.addMasterBar(mbNuevo);
-          pistasTabActuales.forEach(tr => {
-            (tr.staves || new Array()).forEach(stf => {
-              const bar = new window.alphaTab.model.Bar();
-              const voice = new window.alphaTab.model.Voice();
-              const beat = new window.alphaTab.model.Beat();
-              beat.duration = 4; beat.isRest = true;
-              voice.addBeat(beat); bar.addVoice(voice); stf.addBar(bar);
+        mapaPistas.forEach(arrM => {
+          while (arrM.length < necesarios) {
+            arrM.push(`\n      <note><rest/><duration>480</duration><type>quarter</type></note>\n    `);
+          }
+        });
+
+        medidasCopiadas.forEach((listaMed, k) => {
+          const tIdx = todasLasPistas ? k : pistaDestIdx;
+          const arrDest = mapaPistas[tIdx];
+          if (!arrDest) return;
+          const maxCuerdasDest = pistasTabActuales[tIdx]?.staves?.[0]?.tuning?.length || 6;
+
+          listaMed.forEach((innerXml, off) => {
+            const destIdx = compasDestIni + off;
+            let limpio = innerXml.replace(/<attributes>[\s\S]*?<\/attributes>\s*/g, "").replace(/<sound[^>]*\/>\s*/g, "");
+            limpio = limpio.replace(/<string>(\d+)<\/string>/g, (_, sNum) => {
+              const sClamped = Math.max(1, Math.min(maxCuerdasDest, Number(sNum) || 1));
+              return `<string>${sClamped}</string>`;
             });
-          });
-        }
-
-        let notasPegadasTot = 0;
-        datosTracks.forEach((listaBars, k) => {
-          const tIdx = todasLasPistas ? k : pistaDestinoIdx;
-          const trDest = pistasTabActuales[tIdx];
-          const stf = trDest?.staves?.[0];
-          if (!stf) return;
-          const maxCuerdasDest = (Array.isArray(stf.tuning) && stf.tuning.length) ? stf.tuning.length : 6;
-
-          listaBars.forEach((beatsData, off) => {
-            const destIdx = compasDestinoIni + off;
-            const barDest = stf.bars?.[destIdx];
-            const voice = barDest?.voices?.[0];
-            if (!voice) return;
-            voice.bar = barDest;
-            const listaFinal = (beatsData && beatsData.length)
-              ? beatsData
-              : new Array({ duration: 4, dots: 0, isRest: true, tupletNumerator: 0, tupletDenominator: 0, pickStroke: 0, notes: new Array() });
-
-            voice.beats = new Array();
-            listaFinal.forEach(bd => {
-              const nb = new window.alphaTab.model.Beat();
-              nb.duration = bd.duration || 4;
-              nb.dots = bd.dots || 0;
-              nb.pickStroke = bd.pickStroke || 0;
-              nb.tupletNumerator = (bd.tupletNumerator > 0 && bd.tupletDenominator > 0) ? bd.tupletNumerator : 0;
-              nb.tupletDenominator = (bd.tupletNumerator > 0 && bd.tupletDenominator > 0) ? bd.tupletDenominator : 0;
-              voice.addBeat(nb);
-              const notasAjustadas = (bd.notes || new Array()).map(nt => ({
-                ...nt,
-                string: Math.max(1, Math.min(maxCuerdasDest, Number(nt.string) || 1)),
-                fret: Number(nt.fret) || 0
-              }));
-              aplicarNotasClonadasABeat(nb, notasAjustadas);
-              nb.isRest = bd.isRest || (!nb.notes || nb.notes.length === 0);
-              notasPegadasTot += (nb.notes ? nb.notes.length : 0);
-            });
+            if (destIdx === 0) {
+              const attrOrig = arrDest[0]?.match(/<attributes>[\s\S]*?<\/attributes>\s*<sound[^>]*\/>/)?.[0] || "";
+              arrDest[0] = `${attrOrig}\n${limpio}`;
+            } else {
+              arrDest[destIdx] = limpio;
+            }
           });
         });
 
+        const xmlFinal = ensamblarXmlConMedidas(xmlActual, mapaPistas);
         tabCompasesSeleccionadosSet.clear();
         tabOrigenSeleccion = "hoja";
-        const xmlGen = recargarScoreConParserLimpio(compasDestinoIni, 0, pistaDestinoIdx);
-        const fretsXml = (xmlGen.match(/<fret>\d+<\/fret>/g) || new Array()).join(",");
+        recargarScoreDesdeXmlTexto(xmlFinal, compasDestIni, 0, pistaDestIdx);
+
+        const fretsTot = (xmlFinal.match(/<fret>\d+<\/fret>/g) || new Array()).map(x => x.replace(/<\/?fret>/g, ""));
         mostrarDiagnosticoPegadoEnPantalla(
-          "COMPÁS PEGADO",
-          `Destino: ${pistasTabActuales[pistaDestinoIdx]?.name || ""} · C${compasDestinoIni + 1}\nNotas clonadas: ${notasPegadasTot}\nFrets en XML: [${fretsXml || "NINGUNO"}]`
+          "COMPÁS PEGADO (XML)",
+          `Destino: ${pistasTabActuales[pistaDestIdx]?.name || ""} · C${compasDestIni + 1}\nFrets totales en hoja: [${fretsTot.join(",") || "NINGUNO"}]`
         );
       } catch (err) {
         mostrarDiagnosticoPegadoEnPantalla("ERROR AL PEGAR", String(err && err.stack ? err.stack : err));
       }
     }
-// ========== FIN BLOQUE 55N | JS - Copiar y Pegar Compases (.forEach) con Cartel Diagnóstico ==========
+// ========== FIN BLOQUE 55N | JS - Copiar, Cortar y Pegar Compases vía XML Puro (Con Cartel Diagnóstico) ==========
 
 // ========== INICIO BLOQUE 55O | JS - Funciones Menú Compás, Métrica, Diagramas de Acorde y Duración ==========
     const BIBLIOTECA_DIAGRAMAS_ACORDES = {
