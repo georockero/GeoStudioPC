@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.30.V31-PC";
+    window.APP_BUILD_ID = "2026.12.30.V32-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9442,19 +9442,20 @@
       try {
         const visor = document.getElementById("contenedorAlphaTab");
         if (visor) {
-          const rVisor = visor.getBoundingClientRect();
+          const capaRef = visor.querySelector(".at-cursors") || visor.querySelector(".at-surface") || visor;
+          const rRef = capaRef.getBoundingClientRect();
           const xCentroBar = vb.x + (vb.w * 0.5);
           const svgs = visor.querySelectorAll("svg");
           totalSvgs = svgs.length;
           svgs.forEach(svg => {
             const rSvg = svg.getBoundingClientRect();
-            const svgOffY = (rSvg.top - rVisor.top) + visor.scrollTop;
-            const svgOffX = (rSvg.left - rVisor.left) + visor.scrollLeft;
+            const svgOffY = rSvg.top - rRef.top;
+            const svgOffX = rSvg.left - rRef.left;
             svg.querySelectorAll("rect, line").forEach(el => {
               const rb = el.getBoundingClientRect();
               if (rb.width < Math.max(20, vb.w * 0.5) || rb.height > 3 || rb.width === 0) return;
-              const xRel = (rb.left - rVisor.left) + visor.scrollLeft;
-              const yRel = (rb.top - rVisor.top) + visor.scrollTop + (rb.height * 0.5);
+              const xRel = rb.left - rRef.left;
+              const yRel = (rb.top - rRef.top) + (rb.height * 0.5);
               if (yRel >= (vb.y - 4) && yRel <= (vb.y + vb.h + 4) && xRel <= (xCentroBar + 4) && (xRel + rb.width) >= (xCentroBar - 4)) {
                 if (!candY.some(y0 => Math.abs(y0 - yRel) < 3.5)) candY.push(yRel);
               }
