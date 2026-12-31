@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.30.V29-PC";
+    window.APP_BUILD_ID = "2026.12.30.V30-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9431,24 +9431,36 @@
       const nC = Math.max(1, numCuerdas || 6);
       const scale = (alphaTabApi?.settings?.display?.scale) || 1.15;
       const pasoFallback = 10 * scale;
-      let yLineas = new Array();
+      let yLineas = Array.of();
 
       try {
         const visor = document.getElementById("contenedorAlphaTab");
         if (visor) {
           const rVisor = visor.getBoundingClientRect();
-          const candY = new Array();
+          const candY = Array.of();
+          const xCentroBar = vb.x + (vb.w * 0.5);
           visor.querySelectorAll("svg rect, svg line, svg path").forEach(el => {
             const rb = el.getBoundingClientRect();
-            if (rb.width < Math.max(24, vb.w * 0.65) || rb.height > 2.6 || rb.width === 0) return;
+            if (rb.width < Math.max(20, vb.w * 0.55) || rb.height > 2.8 || rb.width === 0) return;
             const xRel = (rb.left - rVisor.left) + visor.scrollLeft;
             const yRel = (rb.top - rVisor.top) + visor.scrollTop + (rb.height * 0.5);
-            if (yRel >= vb.y && yRel <= (vb.y + vb.h) && xRel <= (vb.x + vb.w - 4) && (xRel + rb.width) >= (vb.x + 4)) {
-              if (!candY.some(y0 => Math.abs(y0 - yRel) < 4)) candY.push(yRel);
+            if (yRel >= (vb.y - 4) && yRel <= (vb.y + vb.h + 4) && xRel <= (xCentroBar + 4) && (xRel + rb.width) >= (xCentroBar - 4)) {
+              if (!candY.some(y0 => Math.abs(y0 - yRel) < 3.5)) candY.push(yRel);
             }
           });
           candY.sort((a, b) => a - b);
-          if (candY.length >= nC) yLineas = candY.slice(0, nC);
+          if (candY.length >= nC) {
+            for (let i = candY.length - nC; i >= 0; i--) {
+              const grupo = candY.slice(i, i + nC);
+              const pasoG = (grupo[nC - 1] - grupo[0]) / Math.max(1, nC - 1);
+              let uniforme = pasoG >= (5 * scale) && pasoG <= (18 * scale);
+              for (let k = 1; k < nC && uniforme; k++) {
+                if (Math.abs((grupo[k] - grupo[k - 1]) - pasoG) > 2.2) uniforme = false;
+              }
+              if (uniforme) { yLineas = grupo; break; }
+            }
+            if (yLineas.length < nC) yLineas = candY.slice(-nC);
+          }
         }
       } catch (e) {}
 
@@ -9457,7 +9469,7 @@
         yLineas = Array.from({ length: nC }, (_, i) => yTop + (i * pasoFallback));
       }
       const paso = nC > 1 ? (yLineas[nC - 1] - yLineas[0]) / (nC - 1) : pasoFallback;
-      return { yLineas, yTopCuerda: yLineas[0], paso, scale };
+      return { yLineas, yTopCuerda: yLineas[0], yBotCuerda: yLineas[nC - 1], paso, scale };
     }
 
     function pintarSeleccionCompasesEnHoja() {
@@ -9469,37 +9481,39 @@
       capa.querySelectorAll(".at-sel-multi-bar").forEach(el => el.remove());
       const mostrarRecuadro = tabCompasesSeleccionadosSet && (tabCompasesSeleccionadosSet.size > 1 || (tabCompasesSeleccionadosSet.size === 1 && tabOrigenSeleccion === "grid"));
       if (!mostrarRecuadro) return;
+      const tr = pistasTabActuales[pistaVisibleTabIdx];
+      const numC = tr?.staves?.[0]?.tuning?.length || 6;
       const lookup = alphaTabApi.renderer.boundsLookup;
       tabCompasesSeleccionadosSet.forEach(bIdx => {
         const mb = obtenerMasterBarBoundsPorIndice(lookup, bIdx);
         if (!mb || !mb.visualBounds) return;
         const vb = mb.visualBounds;
+        const g = obtenerGeometriaCuerdasCompas(vb, bIdx, numC);
+        const yTop = Math.round(g.yTopCuerda - 2);
+        const hBox = Math.max(12, Math.round((g.yBotCuerda - g.yTopCuerda) + 4));
         const box = document.createElement("div");
         box.className = "at-sel-multi-bar";
-        box.style.cssText = `position:absolute; left:${vb.x}px; top:${vb.y}px; width:${vb.w}px; height:${vb.h}px; background:rgba(56,189,248,0.22); border:1.5px solid #38bdf8; pointer-events:none; z-index:3;`;
+        box.style.cssText = `position:absolute; left:${vb.x}px; top:${yTop}px; width:${vb.w}px; height:${hBox}px; background:rgba(56,189,248,0.22); border:1.5px solid #38bdf8; pointer-events:none; z-index:3;`;
         capa.appendChild(box);
       });
     }
 
-    function posicionarCuadritoNotaSeleccionada(beatBounds, vb, barIdx = 0) {
+    function posicionarCuadritoNotaSeleccionada(beatBounds, vb, geom) {
       const visor = document.getElementById("contenedorAlphaTab");
       if (!visor) return;
       const { curNote } = asegurarCapasCursorVisualTab(visor);
-      const tr = pistasTabActuales[pistaVisibleTabIdx];
-      const stf = tr && tr.staves && tr.staves[0];
-      const numCuerdas = (stf && Array.isArray(stf.tuning) && stf.tuning.length) ? stf.tuning.length : 6;
+      const numCuerdas = geom.yLineas.length || 6;
       const cuerdaAlpha = Math.max(1, Math.min(numCuerdas, Number(tabCuerdaActivaEdit) || numCuerdas));
       const idxVisual = numCuerdas - cuerdaAlpha;
 
-      const geom = obtenerGeometriaCuerdasCompas(vb, barIdx, numCuerdas);
       const yCentro = geom.yLineas[idxVisual] ?? (geom.yTopCuerda + idxVisual * geom.paso);
       let xCentro = (beatBounds && typeof beatBounds.onNotesX === "number" && beatBounds.onNotesX > 0)
-        ? (beatBounds.onNotesX - (2 * geom.scale))
-        : (beatBounds && beatBounds.visualBounds ? beatBounds.visualBounds.x + 12 : vb.x + 16);
+        ? beatBounds.onNotesX
+        : (beatBounds && beatBounds.visualBounds ? (beatBounds.visualBounds.x + beatBounds.visualBounds.w * 0.5) : (vb.x + 16));
 
-      const wBox = Math.round(17 * geom.scale);
-      const hBox = Math.round(12 * geom.scale);
-      curNote.style.cssText = `position:absolute; left:${Math.round(xCentro - wBox / 2)}px; top:${Math.round(yCentro - hBox / 2)}px; width:${wBox}px; height:${hBox}px; display:block;`;
+      const wBox = Math.round(16 * geom.scale);
+      const hBox = Math.max(10, Math.round(geom.paso * 0.92));
+      curNote.style.cssText = `position:absolute; left:${Math.round(xCentro - wBox * 0.5)}px; top:${Math.round(yCentro - hBox * 0.5)}px; width:${wBox}px; height:${hBox}px; display:block;`;
     }
 
     function posicionarCursorDirectoEnHoja(barIdx, tickRel, ticksCompas, beatExacto = null) {
@@ -9512,7 +9526,7 @@
       let beatBounds = (beatExacto && typeof lookup.findBeat === "function") ? lookup.findBeat(beatExacto) : null;
       if (!beatBounds && Array.isArray(mbBounds.bars) && mbBounds.bars.length) {
         const barObj = mbBounds.bars.find(b => b.bar?.staff?.track?.index === pistaVisibleTabIdx) || mbBounds.bars[0];
-        const beats = (barObj && barObj.beats) ? barObj.beats : new Array();
+        const beats = (barObj && barObj.beats) ? barObj.beats : Array.of();
         if (beats.length) {
           beatBounds = beats[0];
           let tickAcumBeat = 0;
@@ -9526,16 +9540,22 @@
       }
 
       const vb = mbBounds.visualBounds;
+      const tr = pistasTabActuales[pistaVisibleTabIdx];
+      const numC = tr?.staves?.[0]?.tuning?.length || 6;
+      const geom = obtenerGeometriaCuerdasCompas(vb, barIdx, numC);
+      const yTopC = Math.round(geom.yTopCuerda - 2);
+      const hCuerdas = Math.max(12, Math.round((geom.yBotCuerda - geom.yTopCuerda) + 4));
+
       const { curBar, curBeat } = asegurarCapasCursorVisualTab(visor);
-      curBar.style.cssText = `position:absolute; left:${vb.x}px; top:${vb.y}px; width:${vb.w}px; height:${vb.h}px; display:block;`;
+      curBar.style.cssText = `position:absolute; left:${vb.x}px; top:${yTopC}px; width:${vb.w}px; height:${hCuerdas}px; display:block;`;
 
       let xBeat = vb.x + (ticksCompas > 0 ? Math.max(0, Math.min(1, tickRel / ticksCompas)) * vb.w : 14);
       if (beatBounds) {
         if (typeof beatBounds.onNotesX === "number" && beatBounds.onNotesX > 0) xBeat = beatBounds.onNotesX;
         else if (beatBounds.visualBounds && beatBounds.visualBounds.x > 0) xBeat = beatBounds.visualBounds.x;
       }
-      curBeat.style.cssText = `position:absolute; left:${Math.round(xBeat - 1)}px; top:${vb.y}px; width:2px; height:${vb.h}px; display:block;`;
-      posicionarCuadritoNotaSeleccionada(beatBounds, vb, barIdx);
+      curBeat.style.cssText = `position:absolute; left:${Math.round(xBeat - 1)}px; top:${yTopC}px; width:2px; height:${hCuerdas}px; display:block;`;
+      posicionarCuadritoNotaSeleccionada(beatBounds, vb, geom);
       pintarSeleccionCompasesEnHoja();
 
       if (!tabSonando && visor.clientHeight > 0) {
