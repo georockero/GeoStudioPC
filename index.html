@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V50-PC";
+    window.APP_BUILD_ID = "2026.12.31.V51-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9453,7 +9453,7 @@
     }
 // ========== FIN BLOQUE 45C | JS - Sintetizador de Notas, Expresiones y Cursores en Hoja ==========
 
-// ========== INICIO BLOQUE 45D | JS - Detector Real de Líneas SVG y Geometría de Cuerdas ==========
+// ========== INICIO BLOQUE 45D | JS - Detector Real de Líneas SVG y Geometría de Cuerdas por Renglón ==========
     let tabOrigenSeleccion = "hoja";
 
     function obtenerMasterBarBoundsPorIndice(lookup, bIdx) {
@@ -9465,7 +9465,10 @@
           for (let b = 0; b < bars.length; b++) {
             const mb = bars[b];
             const idxReal = (typeof mb.index === "number") ? mb.index : (mb.masterBar?.index ?? -1);
-            if (idxReal === bIdx && mb.visualBounds) return mb;
+            if (idxReal === bIdx && mb.visualBounds) {
+              mb._sysVisualBounds = lookup.staffSystems[s].visualBounds || mb.visualBounds;
+              return mb;
+            }
           }
         }
       }
@@ -9476,28 +9479,26 @@
       const nC = Math.max(1, numCuerdas || 6);
       const scale = (alphaTabApi?.settings?.display?.scale) || 1.4;
       const pasoFallback = 10.95 * scale;
-      let yLineas = Array.of(), modoDet = "FALLBACK", candSegs = Array.of(), totalSvgs = 0;
+      const sysVb = mbBounds?._sysVisualBounds || vb;
+      let yLineas = Array.of(), candYs = Array.of();
 
       try {
         const visor = document.getElementById("contenedorAlphaTab");
         if (visor) {
           const capaRef = visor.querySelector(".at-surface") || visor;
           const rRef = capaRef.getBoundingClientRect();
-          const xMuestra = vb.x + (vb.w * 0.72);
-          const anchoMinCuerda = Math.max(24, vb.w * 0.82);
-          const svgs = visor.querySelectorAll("svg");
-          totalSvgs = svgs.length;
-          svgs.forEach(svg => {
+          const yMinRenglon = sysVb.y - 6;
+          const yMaxRenglon = sysVb.y + sysVb.h + 24;
+
+          visor.querySelectorAll("svg").forEach(svg => {
             const rSvg = svg.getBoundingClientRect();
             const svgOffY = rSvg.top - rRef.top;
-            const svgOffX = rSvg.left - rRef.left;
             svg.querySelectorAll("rect, line").forEach(el => {
               const rb = el.getBoundingClientRect();
-              if (rb.width < anchoMinCuerda || rb.height > 1.75 || rb.width === 0) return;
-              const x1 = rb.left - rRef.left, x2 = x1 + rb.width;
+              if (rb.width < 22 || rb.height > 1.75 || rb.width === 0) return;
               const yRel = (rb.top - rRef.top) + (rb.height * 0.5);
-              if (yRel >= (vb.y - 12) && yRel <= (vb.y + vb.h + 26) && x1 <= (xMuestra + 4) && x2 >= (xMuestra - 4)) {
-                if (!candSegs.some(s0 => Math.abs(s0.y - yRel) < 3.5)) candSegs.push({ y: yRel, x1, x2 });
+              if (yRel >= yMinRenglon && yRel <= yMaxRenglon) {
+                if (!candYs.some(y0 => Math.abs(y0 - yRel) < 3.2)) candYs.push(yRel);
               }
             });
             svg.querySelectorAll("path").forEach(p => {
@@ -9513,42 +9514,34 @@
                 } else if (m[7]) {
                   x2 = m[7] === "h" ? x1 + Number(m[8]) : Number(m[8]);
                 }
-                if (Math.abs(y1 - y2) <= 0.5 && Math.abs(x2 - x1) >= anchoMinCuerda) {
-                  const yAbs = svgOffY + y1, xMin = svgOffX + Math.min(x1, x2), xMax = svgOffX + Math.max(x1, x2);
-                  if (yAbs >= (vb.y - 12) && yAbs <= (vb.y + vb.h + 26) && xMin <= (xMuestra + 4) && xMax >= (xMuestra - 4)) {
-                    if (!candSegs.some(s0 => Math.abs(s0.y - yAbs) < 3.5)) candSegs.push({ y: yAbs, x1: xMin, x2: xMax });
+                if (Math.abs(y1 - y2) <= 0.5 && Math.abs(x2 - x1) >= 22) {
+                  const yAbs = svgOffY + y1;
+                  if (yAbs >= yMinRenglon && yAbs <= yMaxRenglon) {
+                    if (!candYs.some(y0 => Math.abs(y0 - yAbs) < 3.2)) candYs.push(yAbs);
                   }
                 }
               }
             });
           });
-          candSegs.sort((a, b) => a.y - b.y);
-          const candY = candSegs.map(s => s.y);
-          if (candY.length >= nC) {
-            for (let i = 0; i <= candY.length - nC; i++) {
-              const grupo = candY.slice(i, i + nC);
+
+          candYs.sort((a, b) => a - b);
+          if (candYs.length >= nC) {
+            for (let i = 0; i <= candYs.length - nC; i++) {
+              const grupo = candYs.slice(i, i + nC);
               const pasoG = (grupo[nC - 1] - grupo[0]) / Math.max(1, nC - 1);
               let uniforme = pasoG >= (5 * scale) && pasoG <= (18 * scale);
               for (let k = 1; k < nC && uniforme; k++) {
-                if (Math.abs((grupo[k] - grupo[k - 1]) - pasoG) > 2.2) uniforme = false;
+                if (Math.abs((grupo[k] - grupo[k - 1]) - pasoG) > 2.0) uniforme = false;
               }
-              if (uniforme) { yLineas = grupo; modoDet = "SVG_UNIFORME"; break; }
+              if (uniforme) { yLineas = grupo; break; }
             }
-            if (yLineas.length < nC) { yLineas = candY.slice(0, nC); modoDet = "SVG_PRIMERAS"; }
-          } else if (candY.length >= Math.max(3, nC - 2)) {
-            const faltan = nC - candY.length;
-            const pasoG = (candY[candY.length - 1] - candY[0]) / Math.max(1, candY.length - 1);
-            if (pasoG >= (5 * scale) && pasoG <= (18 * scale)) {
-              const extraInf = Array.from({ length: faltan }, (_, idx) => candY[candY.length - 1] + (idx + 1) * pasoG);
-              yLineas = candY.concat(extraInf);
-              modoDet = "SVG_COMPLETADA";
-            }
+            if (yLineas.length < nC) yLineas = candYs.slice(0, nC);
           }
         }
-      } catch (e) { modoDet = "ERR:" + e.message; }
+      } catch (e) {}
 
       if (yLineas.length < nC) {
-        const yTop = vb.y + (26.8 * scale);
+        const yTop = sysVb.y + (26.8 * scale);
         yLineas = Array.from({ length: nC }, (_, i) => yTop + (i * pasoFallback));
       }
       const paso = nC > 1 ? (yLineas[nC - 1] - yLineas[0]) / (nC - 1) : pasoFallback;
@@ -9561,9 +9554,9 @@
       if (b0X > xIniCuerdas && (b0X - xIniCuerdas) > (22 * scale)) {
         xIniCuerdas = Math.max(xIniCuerdas, b0X - (11 * scale));
       }
-      return { yLineas, yTopCuerda: yLineas[0], yBotCuerda: yLineas[nC - 1], xIniCuerdas, xFinCuerdas, paso, scale, modoDet, candCount: candSegs.length, totalSvgs };
+      return { yLineas, yTopCuerda: yLineas[0], yBotCuerda: yLineas[nC - 1], xIniCuerdas, xFinCuerdas, paso, scale };
     }
-// ========== FIN BLOQUE 45D | JS - Detector Real de Líneas SVG y Geometría de Cuerdas ==========
+// ========== FIN BLOQUE 45D | JS - Detector Real de Líneas SVG y Geometría de Cuerdas por Renglón ==========
 
 // ========== INICIO BLOQUE 45E | JS - Offset, Selección Compases y Círculos de Dedos GP5 ==========
     function obtenerOffsetSurfaceVisor(visor) {
