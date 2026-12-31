@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V39-PC";
+    window.APP_BUILD_ID = "2026.12.31.V40-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -2370,10 +2370,16 @@
               <button type="button" id="btnPalEf_vib" class="btn-mini-m gp5-pal-btn" onclick="alternarTecnicaNotaEdit('vibrato')" title="Vibrato">~</button>
               <button type="button" id="btnPalEf_ho" class="btn-mini-m gp5-pal-btn" onclick="alternarTecnicaNotaEdit('ho')" title="Hammer-On / Pull-Off">H/P</button>
               <button type="button" id="btnPalEf_tap" class="btn-mini-m gp5-pal-btn" onclick="alternarTecnicaNotaEdit('tap')" title="Tapping">T</button>
-              <select id="selPaletaDedo" class="gp5-pal-sel" onchange="establecerDedoManoIzqDirectoEdit(this.value)" title="Digitación">
-                <option value="-1">①</option><option value="1">①</option><option value="2">②</option><option value="3">③</option><option value="4">④</option><option value="0">T</option><option value="-1">Off</option>
+              <select id="selPaletaDedo" class="gp5-pal-sel" onchange="establecerDedoManoIzqDirectoEdit(this.value); this.blur();" title="Digitación Mano Izquierda (1=Índice, 2=Medio, 3=Anular, 4=Meñique, P=Pulgar)">
+                <option value="-2" disabled selected>Dedo</option>
+                <option value="1">① Índice</option>
+                <option value="2">② Medio</option>
+                <option value="3">③ Anular</option>
+                <option value="4">④ Meñique</option>
+                <option value="0">Ⓟ Pulgar</option>
+                <option value="-1">Quitar</option>
               </select>
-              <button type="button" id="btnPalEf_pick" class="btn-mini-m gp5-pal-btn" onclick="ciclarPickstrokeBeatEdit()" title="Púa">⊓/V</button>
+              <button type="button" id="btnPalEf_pick" class="btn-mini-m gp5-pal-btn" onclick="ciclarPickstrokeBeatEdit()" title="Dirección de Púa (Abajo / Arriba)">⊓/V</button>
             </div>
           </div>
 
@@ -9362,7 +9368,7 @@
         const med = (izq + der) >> 1;
         const c = tabMapaCompases[med];
         if (tSeg < c.tIni) der = med - 1;
-        else if (tSeg > c.tFin) izq = med + 1;
+        else if (tSeg >= c.tFin && med < tabMapaCompases.length - 1) izq = med + 1;
         else { encontrado = c; break; }
       }
       if (encontrado) {
@@ -9469,7 +9475,7 @@
               if (rb.width < 18 || rb.height > 3 || rb.width === 0) return;
               const x1 = rb.left - rRef.left, x2 = x1 + rb.width;
               const yRel = (rb.top - rRef.top) + (rb.height * 0.5);
-              if (yRel >= (vb.y - 6) && yRel <= (vb.y + vb.h + 6) && x1 <= (xMuestra + 4) && x2 >= (xMuestra - 4)) {
+              if (yRel >= (vb.y - 12) && yRel <= (vb.y + vb.h + 26) && x1 <= (xMuestra + 4) && x2 >= (xMuestra - 4)) {
                 if (!candSegs.some(s0 => Math.abs(s0.y - yRel) < 3.5)) candSegs.push({ y: yRel, x1, x2 });
               }
             });
@@ -9488,7 +9494,7 @@
                 }
                 if (Math.abs(y1 - y2) <= 0.6 && Math.abs(x2 - x1) >= 18) {
                   const yAbs = svgOffY + y1, xMin = svgOffX + Math.min(x1, x2), xMax = svgOffX + Math.max(x1, x2);
-                  if (yAbs >= (vb.y - 6) && yAbs <= (vb.y + vb.h + 6) && xMin <= (xMuestra + 4) && xMax >= (xMuestra - 4)) {
+                  if (yAbs >= (vb.y - 12) && yAbs <= (vb.y + vb.h + 26) && xMin <= (xMuestra + 4) && xMax >= (xMuestra - 4)) {
                     if (!candSegs.some(s0 => Math.abs(s0.y - yAbs) < 3.5)) candSegs.push({ y: yAbs, x1: xMin, x2: xMax });
                   }
                 }
@@ -9512,8 +9518,8 @@
             const faltan = nC - candY.length;
             const pasoG = (candY[candY.length - 1] - candY[0]) / Math.max(1, candY.length - 1);
             if (pasoG >= (5 * scale) && pasoG <= (18 * scale)) {
-              const extraSup = Array.from({ length: faltan }, (_, idx) => candY[0] - (faltan - idx) * pasoG);
-              yLineas = extraSup.concat(candY);
+              const extraInf = Array.from({ length: faltan }, (_, idx) => candY[candY.length - 1] + (idx + 1) * pasoG);
+              yLineas = candY.concat(extraInf);
               modoDet = "SVG_COMPLETADA";
             }
           }
@@ -9531,23 +9537,20 @@
       const xFinCuerdas = barVb ? (barVb.x + barVb.w) : (vb.x + vb.w);
       const primerBeat = barObj?.beats?.[0];
       const b0X = primerBeat ? (primerBeat.onNotesX || primerBeat.visualBounds?.x || 0) : 0;
-      if (barIdx === 0 && b0X > xIniCuerdas) {
+      if (b0X > xIniCuerdas && (b0X - xIniCuerdas) > (22 * scale)) {
         xIniCuerdas = Math.max(xIniCuerdas, b0X - (11 * scale));
       }
       return { yLineas, yTopCuerda: yLineas[0], yBotCuerda: yLineas[nC - 1], xIniCuerdas, xFinCuerdas, paso, scale, modoDet, candCount: candSegs.length, totalSvgs };
     }
 // ========== FIN BLOQUE 45D | JS - Detector Real de Líneas SVG y Diagnóstico Cursor X/Y ==========
 
-// ========== INICIO BLOQUE 45E | JS - Cursor Cuadrito Amarillo GP5 Calibrado X/Y, Auto-Scroll y Selección Multi-Compás ==========
+// ========== INICIO BLOQUE 45E | JS - Offset, Selección Compases, Púa Inferior y Dedos en Hoja ==========
     function obtenerOffsetSurfaceVisor(visor) {
       const surf = visor ? visor.querySelector(".at-surface") : null;
       if (!visor || !surf) return { offX: 10, offY: 10 };
       const rV = visor.getBoundingClientRect();
       const rS = surf.getBoundingClientRect();
-      return {
-        offX: (rS.left - rV.left) + visor.scrollLeft,
-        offY: (rS.top - rV.top) + visor.scrollTop
-      };
+      return { offX: (rS.left - rV.left) + visor.scrollLeft, offY: (rS.top - rV.top) + visor.scrollTop };
     }
 
     function pintarSeleccionCompasesEnHoja() {
@@ -9565,14 +9568,65 @@
         const mb = obtenerMasterBarBoundsPorIndice(lookup, bIdx);
         if (!mb?.visualBounds) return;
         const vb = mb.visualBounds, g = obtenerGeometriaCuerdasCompas(vb, bIdx, numC, mb);
-        const wSel = Math.max(12, Math.round(g.xFinCuerdas - g.xIniCuerdas));
         const box = document.createElement("div");
         box.className = "at-sel-multi-bar";
-        box.style.cssText = `position:absolute; left:${Math.round(offX + g.xIniCuerdas)}px; top:${Math.round(offY + g.yTopCuerda - 2)}px; width:${wSel}px; height:${Math.max(12, Math.round((g.yBotCuerda - g.yTopCuerda) + 4))}px; background:rgba(56,189,248,0.22); border:1.5px solid #38bdf8; pointer-events:none; z-index:26;`;
+        box.style.cssText = `position:absolute; left:${Math.round(offX + g.xIniCuerdas)}px; top:${Math.round(offY + g.yTopCuerda - 2)}px; width:${Math.max(12, Math.round(g.xFinCuerdas - g.xIniCuerdas))}px; height:${Math.max(12, Math.round((g.yBotCuerda - g.yTopCuerda) + 4))}px; background:rgba(56,189,248,0.22); border:1.5px solid #38bdf8; pointer-events:none; z-index:26;`;
         capa.appendChild(box);
       });
     }
 
+    function renderizarAnotacionesInferioresYDedosTab() {
+      const visor = document.getElementById("contenedorAlphaTab");
+      if (!visor || !alphaTabApi?.renderer?.boundsLookup || !pistasTabActuales.length) return;
+      const capa = asegurarCapasCursorVisualTab(visor).curBar.parentElement;
+      if (!capa) return;
+      capa.querySelectorAll(".geo-pick-bottom, .geo-finger-badge").forEach(el => el.remove());
+
+      const mostrarPua = Boolean(configAlphaTabVisual?.elements?.PickStroke !== false);
+      const { offX, offY } = obtenerOffsetSurfaceVisor(visor);
+      const lookup = alphaTabApi.renderer.boundsLookup;
+      const tr = pistasTabActuales[pistaVisibleTabIdx];
+      const numC = tr?.staves?.[0]?.tuning?.length || 6;
+      const totalBars = (alphaTabApi.score?.masterBars || Array.of()).length;
+      const nombresDedo = { 0: "P", 1: "1", 2: "2", 3: "3", 4: "4" };
+
+      for (let i = 0; i < totalBars; i++) {
+        const mb = obtenerMasterBarBoundsPorIndice(lookup, i);
+        if (!mb?.visualBounds) continue;
+        const barObj = mb.bars?.find(b => b.bar?.staff?.track?.index === pistaVisibleTabIdx) || mb.bars?.[0];
+        const beatsB = barObj?.beats || Array.of();
+        if (!beatsB.length) continue;
+        const g = obtenerGeometriaCuerdasCompas(mb.visualBounds, i, numC, mb);
+
+        beatsB.forEach(bb => {
+          const bt = bb.beat;
+          if (!bt || bt.isRest) return;
+          const bx = (typeof bb.onNotesX === "number" && bb.onNotesX > 0) ? bb.onNotesX : (bb.visualBounds ? bb.visualBounds.x + 8 : g.xIniCuerdas);
+          if (mostrarPua && Number(bt.pickStroke) > 0) {
+            const pEl = document.createElement("div");
+            pEl.className = "geo-pick-bottom";
+            pEl.textContent = Number(bt.pickStroke) === 1 ? "⊓" : "V";
+            pEl.style.cssText = `position:absolute; left:${Math.round(offX + bx - 7)}px; top:${Math.round(offY + g.yBotCuerda + 6 * g.scale)}px; width:14px; text-align:center; font-size:${Math.round(12 * g.scale)}px; font-weight:900; color:#111827; line-height:1; pointer-events:none; z-index:26;`;
+            capa.appendChild(pEl);
+          }
+          (bt.notes || Array.of()).forEach(n => {
+            const f = Number(n.leftHandFinger);
+            if (!isNaN(f) && f >= 0 && f <= 4) {
+              const idxVis = numC - Math.max(1, Math.min(numC, Number(n.string) || 1));
+              const yC = offY + (g.yLineas[idxVis] ?? g.yTopCuerda);
+              const fEl = document.createElement("div");
+              fEl.className = "geo-finger-badge";
+              fEl.textContent = nombresDedo[f];
+              fEl.style.cssText = `position:absolute; left:${Math.round(offX + bx + 6 * g.scale)}px; top:${Math.round(yC - 8 * g.scale)}px; font-size:${Math.max(9, Math.round(9.5 * g.scale))}px; font-weight:900; color:#1d4ed8; background:rgba(255,255,255,0.88); border-radius:3px; padding:0 2px; line-height:1.1; pointer-events:none; z-index:26;`;
+              capa.appendChild(fEl);
+            }
+          });
+        });
+      }
+    }
+// ========== FIN BLOQUE 45E | JS - Offset, Selección Compases, Púa Inferior y Dedos en Hoja ==========
+
+// ========== INICIO BLOQUE 45F | JS - Cursor Cuadrito Amarillo GP5 Calibrado X/Y, Auto-Scroll y Recalibración ==========
     function posicionarCuadritoNotaSeleccionada(beatBounds, vb, geom, offX = 0, offY = 0) {
       const visor = document.getElementById("contenedorAlphaTab");
       if (!visor) return;
@@ -9581,9 +9635,12 @@
       const cuerdaAlpha = Math.max(1, Math.min(numCuerdas, Number(tabCuerdaActivaEdit) || numCuerdas));
       const idxVisual = numCuerdas - cuerdaAlpha;
       const yCentro = offY + (geom.yLineas[idxVisual] ?? (geom.yTopCuerda + idxVisual * geom.paso));
-      const xBase = (beatBounds && typeof beatBounds.onNotesX === "number" && beatBounds.onNotesX > 0)
-        ? beatBounds.onNotesX
-        : (beatBounds?.visualBounds ? (beatBounds.visualBounds.x + beatBounds.visualBounds.w * 0.5) : (geom.xIniCuerdas + 16));
+      let xBase = geom.xIniCuerdas + (12 * geom.scale);
+      if (beatBounds && typeof beatBounds.onNotesX === "number" && beatBounds.onNotesX >= (geom.xIniCuerdas - 6) && beatBounds.onNotesX <= (geom.xFinCuerdas + 6)) {
+        xBase = beatBounds.onNotesX;
+      } else if (beatBounds?.visualBounds && beatBounds.visualBounds.x >= (geom.xIniCuerdas - 6)) {
+        xBase = beatBounds.visualBounds.x + Math.min(12 * geom.scale, beatBounds.visualBounds.w * 0.5);
+      }
       const xCentro = offX + xBase;
       const wBox = Math.round(16 * geom.scale), hBox = Math.max(10, Math.round(geom.paso * 0.92));
       curNote.style.cssText = `position:absolute; left:${Math.round(xCentro - wBox * 0.5)}px; top:${Math.round(yCentro - hBox * 0.5)}px; width:${wBox}px; height:${hBox}px; display:block; z-index:28;`;
@@ -9603,11 +9660,12 @@
       const mbBounds = obtenerMasterBarBoundsPorIndice(lookup, barIdx);
       if (!mbBounds?.visualBounds) return null;
 
-      let beatBounds = (beatExacto && typeof lookup.findBeat === "function") ? lookup.findBeat(beatExacto) : null;
-      if (!beatBounds && Array.isArray(mbBounds.bars) && mbBounds.bars.length) {
+      let beatBounds = null;
+      if (Array.isArray(mbBounds.bars) && mbBounds.bars.length) {
         const barObj = mbBounds.bars.find(b => b.bar?.staff?.track?.index === pistaVisibleTabIdx) || mbBounds.bars[0];
         const beats = barObj?.beats || Array.of();
-        if (beats.length) {
+        if (beatExacto) beatBounds = beats.find(bb => bb.beat === beatExacto) || null;
+        if (!beatBounds && beats.length) {
           beatBounds = beats[0];
           let tickAcumBeat = 0;
           for (let j = 0; j < beats.length; j++) {
@@ -9619,8 +9677,7 @@
         }
       }
 
-      const vb = mbBounds.visualBounds;
-      const { offX, offY } = obtenerOffsetSurfaceVisor(visor);
+      const vb = mbBounds.visualBounds, { offX, offY } = obtenerOffsetSurfaceVisor(visor);
       const numC = pistasTabActuales[pistaVisibleTabIdx]?.staves?.[0]?.tuning?.length || 6;
       const geom = obtenerGeometriaCuerdasCompas(vb, barIdx, numC, mbBounds);
       const yTopC = Math.round(offY + geom.yTopCuerda - 2);
@@ -9630,19 +9687,20 @@
       const { curBar, curBeat } = asegurarCapasCursorVisualTab(visor);
       curBar.style.cssText = `position:absolute; left:${Math.round(offX + geom.xIniCuerdas)}px; top:${yTopC}px; width:${wBarReal}px; height:${hCuerdas}px; display:block; z-index:26;`;
 
-      let xBeatRel = geom.xIniCuerdas + (ticksCompas > 0 ? Math.max(0, Math.min(1, tickRel / ticksCompas)) * wBarReal : 14);
-      if (beatBounds) {
-        if (typeof beatBounds.onNotesX === "number" && beatBounds.onNotesX > 0) xBeatRel = beatBounds.onNotesX;
-        else if (beatBounds.visualBounds?.x > 0) xBeatRel = beatBounds.visualBounds.x;
+      let xBeatRel = geom.xIniCuerdas + (ticksCompas > 0 ? Math.max(0, Math.min(1, tickRel / ticksCompas)) * wBarReal : 12 * geom.scale);
+      if (beatBounds && typeof beatBounds.onNotesX === "number" && beatBounds.onNotesX >= (geom.xIniCuerdas - 6) && beatBounds.onNotesX <= (geom.xFinCuerdas + 6)) {
+        xBeatRel = beatBounds.onNotesX;
+      } else if (beatBounds?.visualBounds && beatBounds.visualBounds.x >= (geom.xIniCuerdas - 6)) {
+        xBeatRel = beatBounds.visualBounds.x + Math.min(12 * geom.scale, beatBounds.visualBounds.w * 0.5);
       }
       curBeat.style.cssText = `position:absolute; left:${Math.round(offX + xBeatRel - 1)}px; top:${yTopC}px; width:2px; height:${hCuerdas}px; display:block; z-index:27;`;
       posicionarCuadritoNotaSeleccionada(beatBounds, vb, geom, offX, offY);
       pintarSeleccionCompasesEnHoja();
+      renderizarAnotacionesInferioresYDedosTab();
       if (typeof pintarSeleccionBeatsEnHoja === "function") pintarSeleccionBeatsEnHoja();
 
       if (!tabSonando && visor.clientHeight > 0) {
-        const margen = 22;
-        const yVisTop = offY + vb.y;
+        const margen = 22, yVisTop = offY + vb.y;
         if (yVisTop < visor.scrollTop + margen) visor.scrollTop = Math.max(0, yVisTop - margen);
         else if ((yVisTop + vb.h) > (visor.scrollTop + visor.clientHeight - margen)) visor.scrollTop = Math.max(0, (yVisTop + vb.h) - visor.clientHeight + margen);
       }
@@ -9654,16 +9712,13 @@
       const bIdx = Math.max(0, Math.min((alphaTabApi.score.masterBars || Array.of()).length - 1, tabCompasSeleccionadoIdx || 0));
       const beatAct = (typeof obtenerBeatActualEditor === "function") ? obtenerBeatActualEditor() : tabBeatSeleccionadoRef;
       const comp = tabMapaCompases.find(c => c.barIdx === bIdx);
-      const tickRel = beatAct ? obtenerTickInicioBeatEnCompas(beatAct) : 0;
-      const ticksCompas = comp ? comp.ticksCompas : 3840;
-      posicionarCursorDirectoEnHoja(bIdx, tickRel, ticksCompas, beatAct);
+      posicionarCursorDirectoEnHoja(bIdx, beatAct ? obtenerTickInicioBeatEnCompas(beatAct) : 0, comp ? comp.ticksCompas : 3840, beatAct);
     }
 
     function saltarATiempoEnTablatura(tDestinoSeg, beatForzado = null) {
       const tClamped = Math.max(0, Math.min(tabDuracionTotal - 0.05, tDestinoSeg));
       if (typeof silenciarTodasLasNotasTabAhora === "function") silenciarTodasLasNotasTabAhora();
-      tabTiempoPausa = tClamped;
-      tabUltimoBeatMetro = -1;
+      tabTiempoPausa = tClamped; tabUltimoBeatMetro = -1;
       if (audioCtx) tabInicioCtx = audioCtx.currentTime;
       let idx = 0;
       while (idx < tabEventosAudio.length && tabEventosAudio[idx].t < tClamped - 0.01) idx++;
@@ -9672,7 +9727,7 @@
       posicionarCursorDirectoEnHoja(pos.barIdx, pos.tickRel, pos.ticksCompas, beatForzado);
       if (typeof actualizarContadorCompasVivoUI === "function") actualizarContadorCompasVivoUI(pos.barIdx);
     }
-// ========== FIN BLOQUE 45E | JS - Cursor Cuadrito Amarillo GP5 Calibrado X/Y, Auto-Scroll y Selección Multi-Compás ==========
+// ========== FIN BLOQUE 45F | JS - Cursor Cuadrito Amarillo GP5 Calibrado X/Y, Auto-Scroll y Recalibración ==========
 
 // ========== INICIO BLOQUE 46A | JS - Bucles, Loops de Reproducción, Gestos y Eventos AlphaTab ==========
     function inicializarSelectoresCompasesTab(totalCompases) {
@@ -13675,17 +13730,16 @@
 
     function alternarTecnicaNotaEdit(tec) {
       const beat = obtenerBeatActualEditor(), n = tabNotaSeleccionadaRef;
-      if (Array.of("pm", "vibrato", "letring", "staccato", "ghost", "dead").includes(tec)) tabHerramientasEnganchadas[tec] = !tabHerramientasEnganchadas[tec];
       if (!n && tec !== "fadein" && tec !== "tap") { sincronizarUIEditorTab(); return; }
       guardarSnapshotDeshacerEdit();
-      if (tec === "pm") n.isPalmMute = tabHerramientasEnganchadas.pm;
-      else if (tec === "ghost") n.isGhost = tabHerramientasEnganchadas.ghost;
-      else if (tec === "dead") n.isDead = tabHerramientasEnganchadas.dead;
-      else if (tec === "letring") n.isLetRing = tabHerramientasEnganchadas.letring;
-      else if (tec === "staccato") n.isStaccato = tabHerramientasEnganchadas.staccato;
+      if (tec === "pm") n.isPalmMute = !n.isPalmMute;
+      else if (tec === "ghost") n.isGhost = !n.isGhost;
+      else if (tec === "dead") n.isDead = !n.isDead;
+      else if (tec === "letring") n.isLetRing = !n.isLetRing;
+      else if (tec === "staccato") n.isStaccato = !n.isStaccato;
       else if (tec === "accent") n.accentuated = Number(n.accentuated) === 1 ? 0 : 1;
       else if (tec === "marcato") n.accentuated = Number(n.accentuated) === 2 ? 0 : 2;
-      else if (tec === "vibrato") n.vibrato = tabHerramientasEnganchadas.vibrato ? 1 : 0;
+      else if (tec === "vibrato") n.vibrato = Number(n.vibrato) > 0 ? 0 : 1;
       else if (tec === "harmonic") n.harmonicType = n.harmonicType ? 0 : 1;
       else if (tec === "slide") n.slideOutType = n.slideOutType ? 0 : 1;
       else if (tec === "ho") n.isHammerPullOrigin = !n.isHammerPullOrigin;
@@ -13715,12 +13769,6 @@
           beat.tupletDenominator = tabHerramientasEnganchadas.tupletDen;
         }
       }
-      if (tabHerramientasEnganchadas.pm) notaObj.isPalmMute = true;
-      if (tabHerramientasEnganchadas.vibrato) notaObj.vibrato = 1;
-      if (tabHerramientasEnganchadas.letring) notaObj.isLetRing = true;
-      if (tabHerramientasEnganchadas.staccato) notaObj.isStaccato = true;
-      if (tabHerramientasEnganchadas.ghost) notaObj.isGhost = true;
-      if (tabHerramientasEnganchadas.dead) notaObj.isDead = true;
     }
 
     function aplicarSilencioAVoluntadEdit() {
@@ -14424,19 +14472,33 @@
       const setAct = (id, cond) => { const el = document.getElementById(id); if (el) el.classList.toggle("activo", Boolean(cond)); };
       setAct("btnPalEf_lig", n && (n.tieDestination || n.isTieDestination));
       setAct("btnPalEf_ligall", beat && Array.isArray(beat.notes) && beat.notes.length > 1 && beat.notes.every(x => Boolean(x.tieDestination)));
-      setAct("btnPalEf_pm", (n && n.isPalmMute) || tabHerramientasEnganchadas.pm);
+      setAct("btnPalEf_pm", n && n.isPalmMute);
       setAct("btnPalEf_bend", n && (n.hasBend || (n.bendPoints && n.bendPoints.length)));
-      setAct("btnPalEf_vib", (n && Number(n.vibrato) > 0) || tabHerramientasEnganchadas.vibrato);
+      setAct("btnPalEf_vib", n && Number(n.vibrato) > 0);
       setAct("btnPalEf_ho", n && n.isHammerPullOrigin);
       setAct("btnPalEf_tap", beat && beat.tap);
-      setAct("btnPalEf_pick", beat && Number(beat.pickStroke) > 0);
+
+      const selDedo = document.getElementById("selPaletaDedo");
+      const dedoVal = n ? Number(n.leftHandFinger) : -1;
+      const tieneDedo = (!isNaN(dedoVal) && dedoVal >= 0 && dedoVal <= 4);
+      if (selDedo) {
+        selDedo.value = tieneDedo ? String(dedoVal) : "-2";
+        selDedo.classList.toggle("activo", tieneDedo);
+      }
+
+      const pickVal = beat ? (Number(beat.pickStroke) || 0) : 0;
+      const btnPick = document.getElementById("btnPalEf_pick");
+      if (btnPick) {
+        btnPick.textContent = pickVal === 1 ? "⊓" : (pickVal === 2 ? "V" : "⊓/V");
+        btnPick.classList.toggle("activo", pickVal > 0);
+      }
 
       setAct("btnPalEx_slide", n && Number(n.slideOutType) > 0);
       setAct("btnPalEx_harm", n && Number(n.harmonicType) > 0);
-      setAct("btnPalEx_ghost", (n && n.isGhost) || tabHerramientasEnganchadas.ghost);
-      setAct("btnPalEx_dead", (n && n.isDead) || tabHerramientasEnganchadas.dead);
-      setAct("btnPalEx_lr", (n && n.isLetRing) || tabHerramientasEnganchadas.letring);
-      setAct("btnPalEx_stac", (n && n.isStaccato) || tabHerramientasEnganchadas.staccato);
+      setAct("btnPalEx_ghost", n && n.isGhost);
+      setAct("btnPalEx_dead", n && n.isDead);
+      setAct("btnPalEx_lr", n && n.isLetRing);
+      setAct("btnPalEx_stac", n && n.isStaccato);
       setAct("btnPalEx_acc", n && Number(n.accentuated) > 0);
       setAct("btnPalEx_slap", n && Number(n.slapPop) > 0);
       setAct("btnPalEx_trem", beat && Number(beat.tremoloSpeed) > 0);
@@ -15136,7 +15198,7 @@
     }
 // ========== FIN BLOQUE 56B | JS - Exportador MIDI Multipista, MusicXML y Ajustes AlphaTab ==========
 
-// ========== INICIO BLOQUE 56C | JS - Exportador MusicXML Exacto (Cuerdas Reales, Instrumentos Exactos y Ritmo) ==========
+// ========== INICIO BLOQUE 56C | JS - Exportador MusicXML Exacto (Cuerdas Reales, Dedos, Púa y Ritmo) ==========
     function obtenerTagRitmoMusicXmlDesdeBeat(beat) {
       const d = Math.abs(Number(beat?.duration) || 4);
       const mapaTipo = { 1: "whole", 2: "half", 4: "quarter", 8: "eighth", 16: "16th", 32: "32nd", 64: "64th" };
@@ -15154,7 +15216,7 @@
     function construirContenidoMusicXmlTab() {
       if (!alphaTabApi || !alphaTabApi.score) return "";
       const score = alphaTabApi.score;
-      const masterBars = score.masterBars || new Array();
+      const masterBars = score.masterBars || Array.of();
       const bpm = Math.round(Number(document.getElementById("inpBpmTabValor")?.value || tabBpmOriginalArchivo || 120));
       let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://musicxml.org">\n<score-partwise version="3.1">\n  <part-list>\n`;
 
@@ -15170,13 +15232,14 @@
       });
       xml += `  </part-list>\n`;
 
-      const pasos = new Array("C", "C", "D", "D", "E", "F", "F", "G", "G", "A", "A", "B");
-      const alter = new Array(0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0);
+      const pasos = Array.of("C", "C", "D", "D", "E", "F", "F", "G", "G", "A", "A", "B");
+      const alter = Array.of(0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0);
+      const mapaDedoXml = { 0: "T", 1: "1", 2: "2", 3: "3", 4: "4" };
 
       pistasTabActuales.forEach((tr, idx) => {
         const esPerc = Boolean(tr._esBateriaGeo || tr.isPercussion);
         const stf = tr.staves && tr.staves[0];
-        const tunArr = (stf && Array.isArray(stf.tuning) && stf.tuning.length) ? stf.tuning : new Array(64, 59, 55, 50, 45, 40);
+        const tunArr = (stf && Array.isArray(stf.tuning) && stf.tuning.length) ? stf.tuning : Array.of(64, 59, 55, 50, 45, 40);
         const numCuerdas = esPerc ? 6 : tunArr.length;
         let staffDetailsXml = `<staff-details><staff-lines>${numCuerdas}</staff-lines>`;
         for (let c = 0; c < numCuerdas; c++) {
@@ -15202,6 +15265,7 @@
             voice.beats.forEach(beat => {
               const durXml = Math.max(30, Math.round(calcularTicksDeBeatSinPlayback(beat) / 2));
               const ritmoXml = obtenerTagRitmoMusicXmlDesdeBeat(beat);
+              const pickXml = Number(beat.pickStroke) === 1 ? "<down-bow/>" : (Number(beat.pickStroke) === 2 ? "<up-bow/>" : "");
               if (!beat.notes || !beat.notes.length || beat.isRest) {
                 xml += `      <note><rest/><duration>${durXml}</duration>${ritmoXml}</note>\n`;
               } else {
@@ -15216,7 +15280,10 @@
                   const cuerdaXml = numCuerdas + 1 - cuerdaAlpha;
                   const trasteXml = esPerc ? Number(n._midiGeoPerc || n.fret || 38) : (Number(n.fret) || 0);
                   const dynPct = Number(((vel / 90) * 100).toFixed(1));
-                  xml += `      <note dynamics="${dynPct}">${nIdx > 0 ? "<chord/>" : ""}<pitch><step>${step}</step>${alt ? `<alter>${alt}</alter>` : ""}<octave>${oct}</octave></pitch><duration>${durXml}</duration>${ritmoXml}<notations><technical><string>${cuerdaXml}</string><fret>${trasteXml}</fret></technical></notations></note>\n`;
+                  const fNum = Number(n.leftHandFinger);
+                  const dedoXml = (!isNaN(fNum) && mapaDedoXml[fNum]) ? `<fingering>${mapaDedoXml[fNum]}</fingering>` : "";
+                  const puaNota = (nIdx === 0) ? pickXml : "";
+                  xml += `      <note dynamics="${dynPct}">${nIdx > 0 ? "<chord/>" : ""}<pitch><step>${step}</step>${alt ? `<alter>${alt}</alter>` : ""}<octave>${oct}</octave></pitch><duration>${durXml}</duration>${ritmoXml}<notations><technical><string>${cuerdaXml}</string><fret>${trasteXml}</fret>${dedoXml}${puaNota}</technical></notations></note>\n`;
                 });
               }
             });
@@ -15241,7 +15308,7 @@
       });
       cerrarModalTabId("modalExportarTab");
     }
-// ========== FIN BLOQUE 56C | JS - Exportador MusicXML Exacto (Cuerdas Reales, Instrumentos Exactos y Ritmo) ==========
+// ========== FIN BLOQUE 56C | JS - Exportador MusicXML Exacto (Cuerdas Reales, Dedos, Púa y Ritmo) ==========
 
 // ========== INICIO BLOQUE 56D | JS - Exportador MIDI Multipista, MusicXML y Ajustes AlphaTab ==========
     const STORAGE_KEY_ALPHATAB_CFG = "geostudio_alphatab_visual_v4";
@@ -15303,9 +15370,11 @@
       if (!alphaTabApi || !window.alphaTab) return;
       const s = alphaTabApi.settings;
       const cfg = configAlphaTabVisual;
+      const nuevoEsHoriz = (cfg.layoutMode === "horizontal");
+      const cambioModoVista = (tabEsHorizontal !== nuevoEsHoriz);
 
       tabZoomActual = Math.max(0.25, Math.min(2.0, Number(cfg.scale) || 1.15));
-      tabEsHorizontal = (cfg.layoutMode === "horizontal");
+      tabEsHorizontal = nuevoEsHoriz;
 
       s.display.scale = tabZoomActual;
       s.display.layoutMode = tabEsHorizontal
@@ -15320,6 +15389,9 @@
       if (window.alphaTab.TabRhythmMode && s.notation) {
         s.notation.rhythmMode = window.alphaTab.TabRhythmMode[cfg.rhythmMode] ?? window.alphaTab.TabRhythmMode.ShowWithBars;
         s.notation.rhythmHeight = Number(cfg.rhythmHeight) || 26;
+        if ("fingeringMode" in s.notation && window.alphaTab.FingeringMode) {
+          s.notation.fingeringMode = window.alphaTab.FingeringMode.SingleNoteEffectBand;
+        }
       }
 
       const enumEl = window.alphaTab.notation && window.alphaTab.notation.ScoreSubElement;
@@ -15334,6 +15406,28 @@
 
       const visor = document.getElementById("contenedorAlphaTab");
       if (visor) visor.classList.toggle("ocultar-acordes", !cfg.elements.ChordDiagrams);
+
+      if (cambioModoVista && redibujar && pistasTabActuales.length && alphaTabApi.score && visor) {
+        const scActual = alphaTabApi.score;
+        const pistaAct = pistasTabActuales[pistaVisibleTabIdx];
+        visor.scrollLeft = 0;
+        visor.scrollTop = 0;
+        try { alphaTabApi.destroy(); } catch (e) {}
+        visor.innerHTML = "";
+        const esApkLocal = Boolean(window.Capacitor || window.location.protocol === "file:");
+        const cdnBase = ["https:", "", "cdn.jsdelivr.net", "npm", "@coderline/alphatab@1.3.0/dist"].join("/");
+        alphaTabApi = new window.alphaTab.AlphaTabApi(visor, {
+          core: { fontDirectory: esApkLocal ? "libs/font/" : `${cdnBase}/font/`, useWorkers: false },
+          display: { scale: tabZoomActual, layoutMode: s.display.layoutMode, staveProfile: s.display.staveProfile, barsPerRow: s.display.barsPerRow, stretchForce: s.display.stretchForce, padding: s.display.padding },
+          notation: { rhythmMode: s.notation.rhythmMode, rhythmHeight: s.notation.rhythmHeight },
+          player: { enablePlayer: true, enableCursor: true, enableUserInteraction: false, scrollElement: visor, scrollMode: window.alphaTab.ScrollMode.Off }
+        });
+        vincularEventosAlphaTab();
+        alphaTabApi.score = scActual;
+        if (tabVerTodasLasPistas) alphaTabApi.renderTracks(pistasTabActuales);
+        else if (pistaAct) alphaTabApi.renderTracks([pistaAct]);
+        return;
+      }
 
       alphaTabApi.updateSettings();
       if (redibujar && pistasTabActuales.length) {
