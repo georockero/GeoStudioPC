@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V46-PC";
+    window.APP_BUILD_ID = "2026.12.31.V47-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -2061,7 +2061,6 @@
   <div class="panel-tab" id="tabTabs">
     <div class="barra-fija-tabs" id="barraFijaTabs">
       <input type="file" id="archivoGuitarPro" accept=".gp,.gp3,.gp4,.gp5,.xml,.musicxml,.mid,.midi" style="display:none;" onchange="cargarArchivoTablatura(this)" />
-      <input type="file" id="inpImportarMidiDirectoBarra" accept=".mid,.midi" style="display:none;" onchange="importarMidiATablaturaEditable(this)" />
       <input type="checkbox" id="chkMostrarPartituraTab" style="display:none;" onchange="alternarPartituraEnTabs(this.checked);" />
 
       <div class="win-menubar" id="winMenubarTabs">
@@ -2071,7 +2070,6 @@
           <div class="win-menu-dropdown" id="menuWinArchivo">
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); solicitarNuevaTablaturaMovil();"><span>📄 Nueva tablatura en blanco...</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); abrirSelectorArchivoTabInteligente();"><span>📂 Abrir archivo (.gp, .gp5, .xml, .mid)...</span></button>
-            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); document.getElementById('inpImportarMidiDirectoBarra').click();"><span>🎹+ Importar MIDI (.mid) a Tablatura...</span></button>
             <div class="win-menu-sep"></div>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); exportarGuitarProNativoTab();"><span>⬇️ Exportar Guitar Pro (.gp)</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); abrirModalExportarTab();"><span>⬇️ Exportar MIDI / MusicXML / PDF...</span></button>
@@ -2216,7 +2214,6 @@
         </div>
 <!-- ========== FIN BLOQUE 17C | HTML - Pestaña Tabs (Menú Clásico Windows: Compás) ========== -->
 
-
 <!-- ========== INICIO BLOQUE 17D | HTML - Pestaña Tabs (Menús Pista/Ensayo, Barra Rápida y Pestañas GP8) ========== -->
         <!-- MENÚ 6: PISTA -->
         <div class="win-menu-wrap">
@@ -2252,8 +2249,12 @@
       <!-- DESPLEGABLE FLOTANTE ARCHIVOS RECIENTES -->
       <div id="panelRecientesTab" class="panel-flotante-tab-drop"></div>
 
-      <!-- BARRA SUPERIOR: SELECTOR DE 3 PANELES GP8 + PLAY + STOP + BPM + DESHACER/REHACER + LLENADO -->
+      <!-- BARRA SUPERIOR: ABRIR + SELECTOR DE 3 PANELES GP8 + PLAY + STOP + BPM + DESHACER/REHACER + LLENADO -->
       <div class="tabs-quickbar-pc" id="tabsQuickBar">
+        <button type="button" id="btnAbrirRapidoTab" class="btn-mini-m btn-texto-real" onclick="abrirSelectorArchivoTabInteligente()" title="Abrir archivo (.gp, .gp5, .xml, .mid)" style="font-weight:800;">📂 Abrir</button>
+
+        <div class="tabs-ribbon-sep"></div>
+
         <div class="tabs-grupo-inline" title="Mostrar u ocultar paneles">
           <button type="button" id="btnTogglePanelIzqGp8" class="btn-mini-m btn-ico-real gp8-panel-toggle activo" onclick="alternarPanelLateralGp8('izq')" title="Panel Izquierdo (Paletas de Edición)">◧</button>
           <button type="button" id="btnTogglePanelInfGp8" class="btn-mini-m btn-ico-real gp8-panel-toggle activo" onclick="alternarPanelLateralGp8('inf')" title="Panel Inferior (Pistas y Compases)">⬓</button>
@@ -8421,8 +8422,8 @@
             useWorkers: false
           },
           display: {
-            scale: 1.0,
-            layoutMode: window.alphaTab.LayoutMode.Page,
+            scale: 1.4,
+            layoutMode: window.alphaTab.LayoutMode.Horizontal,
             staveProfile: window.alphaTab.StaveProfile.Tab,
             barsPerRow: 3
           },
@@ -9452,19 +9453,8 @@
     }
 // ========== FIN BLOQUE 45C | JS - Sintetizador de Notas, Expresiones y Cursores en Hoja ==========
 
-// ========== INICIO BLOQUE 45D | JS - Detector Real de Líneas SVG y Diagnóstico Cursor X/Y ==========
+// ========== INICIO BLOQUE 45D | JS - Detector Real de Líneas SVG y Geometría de Cuerdas ==========
     let tabOrigenSeleccion = "hoja";
-
-    function mostrarDiagCursorYEnVivo(txt) {
-      let box = document.getElementById("geoDiagCursorYBox");
-      if (!box) {
-        box = document.createElement("div");
-        box.id = "geoDiagCursorYBox";
-        box.style.cssText = "position:fixed; top:118px; right:14px; z-index:99999; width:320px; max-width:90vw; background:#111827; color:#fde047; border:2px solid #38bdf8; border-radius:9px; padding:8px 10px; font-family:Consolas,monospace; font-size:11px; line-height:1.35; box-shadow:0 8px 22px rgba(0,0,0,0.85); pointer-events:auto;";
-        document.body.appendChild(box);
-      }
-      box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px; font-weight:900; color:#38bdf8;"><span>🎯 DIAGNÓSTICO CURSOR X/Y</span><button type="button" onclick="this.parentElement.parentElement.remove()" style="background:#dc2626; color:#fff; border:none; border-radius:4px; padding:0 5px; cursor:pointer;">✕</button></div><div style="white-space:pre-wrap;">${txt}</div>`;
-    }
 
     function obtenerMasterBarBoundsPorIndice(lookup, bIdx) {
       if (!lookup) return null;
@@ -9484,7 +9474,7 @@
 
     function obtenerGeometriaCuerdasCompas(vb, barIdx, numCuerdas, mbBounds = null) {
       const nC = Math.max(1, numCuerdas || 6);
-      const scale = (alphaTabApi?.settings?.display?.scale) || 1.15;
+      const scale = (alphaTabApi?.settings?.display?.scale) || 1.4;
       const pasoFallback = 10.95 * scale;
       let yLineas = Array.of(), modoDet = "FALLBACK", candSegs = Array.of(), totalSvgs = 0;
 
@@ -9573,7 +9563,7 @@
       }
       return { yLineas, yTopCuerda: yLineas[0], yBotCuerda: yLineas[nC - 1], xIniCuerdas, xFinCuerdas, paso, scale, modoDet, candCount: candSegs.length, totalSvgs };
     }
-// ========== FIN BLOQUE 45D | JS - Detector Real de Líneas SVG y Diagnóstico Cursor X/Y ==========
+// ========== FIN BLOQUE 45D | JS - Detector Real de Líneas SVG y Geometría de Cuerdas ==========
 
 // ========== INICIO BLOQUE 45E | JS - Offset, Selección Compases y Círculos de Dedos GP5 ==========
     function obtenerOffsetSurfaceVisor(visor) {
@@ -9670,13 +9660,6 @@
       const xCentro = offX + xBase;
       const wBox = Math.round(16 * geom.scale), hBox = Math.max(10, Math.round(geom.paso * 0.92));
       curNote.style.cssText = `position:absolute; left:${Math.round(xCentro - wBox * 0.5)}px; top:${Math.round(yCentro - hBox * 0.5)}px; width:${wBox}px; height:${hBox}px; display:block; z-index:28;`;
-
-      mostrarDiagCursorYEnVivo(
-        `Modo: ${geom.modoDet} | SVGs: ${geom.totalSvgs} | CandY: ${geom.candCount}\n` +
-        `xBar: ${Math.round(geom.xIniCuerdas)}..${Math.round(geom.xFinCuerdas)} | Cuerda=${cuerdaAlpha}\n` +
-        `yLineas: [${geom.yLineas.map(v => Math.round(v)).join(", ")}]\n` +
-        `Cursor: x=${Math.round(xCentro)}, y=${Math.round(yCentro)}`
-      );
     }
 
     function posicionarCursorDirectoEnHoja(barIdx, tickRel, ticksCompas, beatExacto = null) {
@@ -9852,7 +9835,7 @@
     }
 // ========== FIN BLOQUE 46A | JS - Bucles, Loops de Reproducción, Gestos y Eventos AlphaTab ==========
 
-// ========== INICIO BLOQUE 46B | JS - Clic Directo en Cuerda Real, Auto-Scroll Vertical/Horizontal y Hoja GP8 ==========
+// ========== INICIO BLOQUE 46B | JS - Clic Directo en Cuerda Real, Cinta Horizontal Continua y Hoja GP8 ==========
     let tabVerTodasLasPistas = false;
 
     function alternarVerTodasLasPistasTab() {
@@ -9872,18 +9855,16 @@
       if (coords && performance.now() > tabAutoScrollPausadoHasta) {
         const visor = document.getElementById("contenedorAlphaTab");
         if (visor) {
-          const destinoTop = Math.max(0, coords.yTop - 16);
-          if (Math.abs(visor.scrollTop - destinoTop) > 12) visor.scrollTop = destinoTop;
           if (tabEsHorizontal && visor.clientWidth > 0) {
             const curBeat = visor.querySelector(".geo-cursor-beat");
             const xCursor = curBeat ? parseFloat(curBeat.style.left || "0") : 0;
             if (xCursor > 0) {
-              const margenX = Math.round(visor.clientWidth * 0.28);
-              const destinoLeft = Math.max(0, xCursor - margenX);
-              if (xCursor > (visor.scrollLeft + visor.clientWidth - margenX) || xCursor < (visor.scrollLeft + 40)) {
-                visor.scrollLeft = destinoLeft;
-              }
+              const anclaIzq = Math.round(visor.clientWidth * 0.26);
+              visor.scrollLeft = Math.max(0, xCursor - anclaIzq);
             }
+          } else {
+            const destinoTop = Math.max(0, coords.yTop - 16);
+            if (Math.abs(visor.scrollTop - destinoTop) > 12) visor.scrollTop = destinoTop;
           }
         }
       }
@@ -9998,7 +9979,7 @@
       if (typeof renderizarMezcladorPistasTab === "function") renderizarMezcladorPistasTab();
       if (typeof sincronizarUIEditorTab === "function") sincronizarUIEditorTab();
     }
-// ========== FIN BLOQUE 46B | JS - Clic Directo en Cuerda Real, Auto-Scroll Vertical/Horizontal y Hoja GP8 ==========
+// ========== FIN BLOQUE 46B | JS - Clic Directo en Cuerda Real, Cinta Horizontal Continua y Hoja GP8 ==========
 
 // ========== INICIO BLOQUE 46C | JS - Selección Continua por Arrastre en Hoja (Escritorio PC) ==========
     let tabBeatsSeleccionadosHojaSet = new Set();
@@ -14751,18 +14732,7 @@
     };
 // ========== FIN BLOQUE 55M | JS - Edición en Lote sobre Selección Azul e Indicador Llenado Compás Exacto ==========
 
-// ========== INICIO BLOQUE 55N | JS - Copiar, Cortar y Pegar Compases vía DOMParser XML (Con Cartel) ==========
-    function mostrarDiagnosticoPegadoEnPantalla(titulo, detalle) {
-      let box = document.getElementById("geoDiagCopiarPegarBox");
-      if (!box) {
-        box = document.createElement("div");
-        box.id = "geoDiagCopiarPegarBox";
-        box.style.cssText = "position:fixed; top:54px; right:14px; z-index:99999; width:340px; max-width:92vw; background:#111827; color:#fde047; border:2px solid #f59e0b; border-radius:10px; padding:10px; font-family:Consolas,monospace; font-size:12px; line-height:1.4; box-shadow:0 10px 25px rgba(0,0,0,0.85);";
-        document.body.appendChild(box);
-      }
-      box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-weight:900; color:#38bdf8;"><span>🔍 ${titulo}</span><button type="button" onclick="this.parentElement.parentElement.remove()" style="background:#dc2626; color:#fff; border:none; border-radius:4px; padding:1px 6px; cursor:pointer;">✕</button></div><div style="white-space:pre-wrap; word-break:break-word;">${detalle}</div>`;
-    }
-
+// ========== INICIO BLOQUE 55N | JS - Copiar, Cortar y Pegar Compases vía DOMParser XML ==========
     function parsearXmlMusicXmlSeguro(xmlStr) {
       const sinDoctype = String(xmlStr || "").replace(/<!DOCTYPE[^>]*>/i, "");
       return new DOMParser().parseFromString(sinDoctype, "application/xml");
@@ -14843,7 +14813,6 @@
         tabClipboardCompasesMulti = { todasLasPistas, medidasCopiadas };
         tabUltimoTipoCopiado = "compases";
 
-        const fretsCop = (medidasCopiadas[0] || Array.of()).join("").match(/<fret>\d+<\/fret>/g) || Array.of();
         if (cortar) {
           guardarSnapshotDeshacerEdit();
           pistasOrigen.forEach(tIdx => {
@@ -14856,22 +14825,15 @@
           const xmlCortado = ensamblarXmlConMedidas(xmlActual, mapaPistas);
           recargarScoreDesdeXmlTexto(xmlCortado, indices[0] || 0, 0, pistaVisibleTabIdx);
         }
-
-        mostrarDiagnosticoPegadoEnPantalla(
-          cortar ? "COMPÁS CORTADO (DOM)" : "COMPÁS COPIADO (DOM)",
-          `Pista: ${pistasTabActuales[pistaVisibleTabIdx]?.name || ""} · PistasXML: ${mapaPistas.length}\nCompases: [${indices.map(x => x + 1).join(", ")}]\nFrets capturados: [${fretsCop.map(x => x.replace(/<\/?fret>/g, "")).join(",") || "NINGUNO"}]`
-        );
+        elEstado.innerText = cortar ? `✂️ ${indices.length} compás(es) cortado(s)` : `📄 ${indices.length} compás(es) copiado(s)`;
       } catch (err) {
-        mostrarDiagnosticoPegadoEnPantalla("ERROR AL COPIAR", String(err && err.stack ? err.stack : err));
+        elEstado.innerText = "❌ No se pudo copiar el compás.";
       }
     }
 
     function pegarCompasesSeleccionadosTab() {
       try {
-        if (!tabClipboardCompasesMulti || !tabClipboardCompasesMulti.medidasCopiadas || !alphaTabApi?.score) {
-          mostrarDiagnosticoPegadoEnPantalla("PEGAR CANCELADO", "No hay compases copiados en memoria.");
-          return;
-        }
+        if (!tabClipboardCompasesMulti || !tabClipboardCompasesMulti.medidasCopiadas || !alphaTabApi?.score) return;
         guardarSnapshotDeshacerEdit();
         const xmlActual = construirContenidoMusicXmlTab();
         const mapaPistas = extraerMedidasPorPistaDesdeXml(xmlActual);
@@ -14913,17 +14875,12 @@
         tabCompasesSeleccionadosSet.clear();
         tabOrigenSeleccion = "hoja";
         recargarScoreDesdeXmlTexto(xmlFinal, compasDestIni, 0, pistaDestIdx);
-
-        const fretsTot = (xmlFinal.match(/<fret>\d+<\/fret>/g) || Array.of()).map(x => x.replace(/<\/?fret>/g, ""));
-        mostrarDiagnosticoPegadoEnPantalla(
-          "COMPÁS PEGADO (DOM)",
-          `Destino: ${pistasTabActuales[pistaDestIdx]?.name || ""} · C${compasDestIni + 1}\nFrets totales en hoja: [${fretsTot.join(",") || "NINGUNO"}]`
-        );
+        elEstado.innerText = "📋 Compases pegados";
       } catch (err) {
-        mostrarDiagnosticoPegadoEnPantalla("ERROR AL PEGAR", String(err && err.stack ? err.stack : err));
+        elEstado.innerText = "❌ No se pudieron pegar los compases.";
       }
     }
-// ========== FIN BLOQUE 55N | JS - Copiar, Cortar y Pegar Compases vía DOMParser XML (Con Cartel) ==========
+// ========== FIN BLOQUE 55N | JS - Copiar, Cortar y Pegar Compases vía DOMParser XML ==========
 
 // ========== INICIO BLOQUE 55O | JS - Funciones Menú Compás, Métrica, Diagramas de Acorde y Duración ==========
     const BIBLIOTECA_DIAGRAMAS_ACORDES = {
@@ -15448,7 +15405,7 @@
 // ========== FIN BLOQUE 56C | JS - Exportador MusicXML Exacto (Cuerdas Reales, Dedos, Púa y Ritmo) ==========
 
 // ========== INICIO BLOQUE 56D | JS - Exportador MIDI Multipista, MusicXML y Ajustes AlphaTab ==========
-    const STORAGE_KEY_ALPHATAB_CFG = "geostudio_alphatab_visual_v5";
+    const STORAGE_KEY_ALPHATAB_CFG = "geostudio_alphatab_visual_v6";
 
     const ELEMENTOS_ALPHATAB_LISTA = new Array(
       { id: "GuitarTabClef", label: "Clave TAB vertical" },
@@ -15475,8 +15432,8 @@
       const elems = {};
       ELEMENTOS_ALPHATAB_LISTA.forEach(e => { elems[e.id] = true; });
       return {
-        scale: 1.05,
-        layoutMode: "page",
+        scale: 1.4,
+        layoutMode: "horizontal",
         barsPerRow: 3,
         stretchForce: 1,
         padX: 6,
@@ -15521,7 +15478,7 @@
       const cambioElementos = (ultimaFirmaElementosAlphaTab !== "" && ultimaFirmaElementosAlphaTab !== firmaElems);
       ultimaFirmaElementosAlphaTab = firmaElems;
 
-      const escalaBase = Math.max(0.25, Math.min(2.0, Number(cfg.scale) || 1.05));
+      const escalaBase = Math.max(0.25, Math.min(2.0, Number(cfg.scale) || 1.4));
       const factorAncho = calcularFactorProporcionalVisor();
       tabZoomActual = Math.max(0.25, Math.min(2.0, Number((escalaBase * factorAncho).toFixed(3))));
       tabEsHorizontal = nuevoEsHoriz;
