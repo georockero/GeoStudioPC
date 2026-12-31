@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.30.V38-PC";
+    window.APP_BUILD_ID = "2026.12.31.V39-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9449,7 +9449,7 @@
     function obtenerGeometriaCuerdasCompas(vb, barIdx, numCuerdas, mbBounds = null) {
       const nC = Math.max(1, numCuerdas || 6);
       const scale = (alphaTabApi?.settings?.display?.scale) || 1.15;
-      const pasoFallback = 10 * scale;
+      const pasoFallback = 10.95 * scale;
       let yLineas = Array.of(), modoDet = "FALLBACK", candSegs = Array.of(), totalSvgs = 0;
 
       try {
@@ -9508,10 +9508,12 @@
               if (uniforme) { yLineas = grupo; modoDet = "SVG_UNIFORME"; break; }
             }
             if (yLineas.length < nC) { yLineas = candY.slice(-nC); modoDet = "SVG_ULTIMAS"; }
-          } else if (candY.length === nC - 1 && nC > 2) {
+          } else if (candY.length >= Math.max(3, nC - 2)) {
+            const faltan = nC - candY.length;
             const pasoG = (candY[candY.length - 1] - candY[0]) / Math.max(1, candY.length - 1);
             if (pasoG >= (5 * scale) && pasoG <= (18 * scale)) {
-              yLineas = Array.of(candY[0] - pasoG, ...candY);
+              const extraSup = Array.from({ length: faltan }, (_, idx) => candY[0] - (faltan - idx) * pasoG);
+              yLineas = extraSup.concat(candY);
               modoDet = "SVG_COMPLETADA";
             }
           }
@@ -9519,7 +9521,7 @@
       } catch (e) { modoDet = "ERR:" + e.message; }
 
       if (yLineas.length < nC) {
-        const yTop = vb.y + (24 * scale);
+        const yTop = vb.y + (26.8 * scale);
         yLineas = Array.from({ length: nC }, (_, i) => yTop + (i * pasoFallback));
       }
       const paso = nC > 1 ? (yLineas[nC - 1] - yLineas[0]) / (nC - 1) : pasoFallback;
@@ -10042,12 +10044,16 @@
       }
 
       if (alphaTabApi.renderFinished && typeof alphaTabApi.renderFinished.on === "function") {
+        let timerRecalibrarRender = null;
         alphaTabApi.renderFinished.on(() => {
-          requestAnimationFrame(() => {
+          const ejecutarRecalibracion = () => {
             if (!tabSonando && typeof recalibrarCursoresTrasRenderTab === "function") {
               recalibrarCursoresTrasRenderTab();
             }
-          });
+          };
+          requestAnimationFrame(ejecutarRecalibracion);
+          if (timerRecalibrarRender) clearTimeout(timerRecalibrarRender);
+          timerRecalibrarRender = setTimeout(ejecutarRecalibracion, 75);
         });
       }
 
