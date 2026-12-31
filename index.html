@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V49-PC";
+    window.APP_BUILD_ID = "2026.12.31.V50-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9893,7 +9893,6 @@
         : window.alphaTab.StaveProfile.Tab;
       if (typeof aplicarConfigVisualAlphaTab === "function") aplicarConfigVisualAlphaTab(false);
       else alphaTabApi.updateSettings();
-      if (typeof limpiarSuperficieSvgAlphaTab === "function") limpiarSuperficieSvgAlphaTab();
       if (tabVerTodasLasPistas) alphaTabApi.renderTracks(pistasTabActuales);
       else alphaTabApi.renderTracks([pistasTabActuales[pistaVisibleTabIdx]]);
       if (typeof renderizarDiapasonTrackTab === "function") renderizarDiapasonTrackTab();
@@ -15471,14 +15470,6 @@
       try { localStorage.setItem(STORAGE_KEY_ALPHATAB_CFG, JSON.stringify(configAlphaTabVisual)); } catch (e) {}
     }
 
-    function limpiarSuperficieSvgAlphaTab() {
-      const visor = document.getElementById("contenedorAlphaTab");
-      if (!visor) return;
-      visor.querySelectorAll(".at-surface, svg").forEach(el => {
-        if (!el.closest(".geo-cursors-layer")) el.remove();
-      });
-    }
-
     function calcularFactorProporcionalVisor() {
       const visor = document.getElementById("contenedorAlphaTab");
       const anchoVisor = (visor && visor.clientWidth > 120) ? visor.clientWidth : (window.innerWidth || 1280);
@@ -15548,10 +15539,7 @@
       }
 
       alphaTabApi.updateSettings();
-      if (redibujar && pistasTabActuales.length) {
-        limpiarSuperficieSvgAlphaTab();
-        alphaTabApi.render();
-      }
+      if (redibujar && pistasTabActuales.length) alphaTabApi.render();
     }
 // ========== FIN BLOQUE 56D | JS - Exportador MIDI Multipista, MusicXML y Ajustes AlphaTab ==========
 
