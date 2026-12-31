@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.30.V32-PC";
+    window.APP_BUILD_ID = "2026.12.30.V33-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9374,29 +9374,33 @@
     }
 
     function asegurarCapasCursorVisualTab(visor) {
-      let capa = visor.querySelector(".at-cursors");
+      const raiz = visor.querySelector(".at-surface") || visor;
+      visor.querySelectorAll(".at-cursor-bar, .at-cursor-beat, .at-cursor-note").forEach(el => {
+        el.style.display = "none";
+      });
+      let capa = raiz.querySelector(".geo-cursors-layer");
       if (!capa) {
         capa = document.createElement("div");
-        capa.className = "at-cursors";
+        capa.className = "geo-cursors-layer";
         capa.style.cssText = "position:absolute; top:0; left:0; pointer-events:none; z-index:4;";
-        visor.appendChild(capa);
+        raiz.appendChild(capa);
       }
-      let curBar = capa.querySelector(".at-cursor-bar");
+      let curBar = capa.querySelector(".geo-cursor-bar");
       if (!curBar) {
         curBar = document.createElement("div");
-        curBar.className = "at-cursor-bar";
+        curBar.className = "at-cursor-bar geo-cursor-bar";
         capa.appendChild(curBar);
       }
-      let curBeat = capa.querySelector(".at-cursor-beat");
+      let curBeat = capa.querySelector(".geo-cursor-beat");
       if (!curBeat) {
         curBeat = document.createElement("div");
-        curBeat.className = "at-cursor-beat";
+        curBeat.className = "at-cursor-beat geo-cursor-beat";
         capa.appendChild(curBeat);
       }
-      let curNote = capa.querySelector(".at-cursor-note");
+      let curNote = capa.querySelector(".geo-cursor-note");
       if (!curNote) {
         curNote = document.createElement("div");
-        curNote.className = "at-cursor-note";
+        curNote.className = "at-cursor-note geo-cursor-note";
         capa.appendChild(curNote);
       }
       return { curBar, curBeat, curNote };
@@ -9593,6 +9597,16 @@
         else if ((vb.y + vb.h) > (visor.scrollTop + visor.clientHeight - margen)) visor.scrollTop = Math.max(0, (vb.y + vb.h) - visor.clientHeight + margen);
       }
       return { yTop: vb.y, yHeight: vb.h };
+    }
+
+    function recalibrarCursoresTrasRenderTab() {
+      if (!alphaTabApi?.score || !pistasTabActuales.length) return;
+      const bIdx = Math.max(0, Math.min((alphaTabApi.score.masterBars || Array.of()).length - 1, tabCompasSeleccionadoIdx || 0));
+      const beatAct = (typeof obtenerBeatActualEditor === "function") ? obtenerBeatActualEditor() : tabBeatSeleccionadoRef;
+      const comp = tabMapaCompases.find(c => c.barIdx === bIdx);
+      const tickRel = beatAct ? obtenerTickInicioBeatEnCompas(beatAct) : 0;
+      const ticksCompas = comp ? comp.ticksCompas : 3840;
+      posicionarCursorDirectoEnHoja(bIdx, tickRel, ticksCompas, beatAct);
     }
 
     function saltarATiempoEnTablatura(tDestinoSeg, beatForzado = null) {
@@ -9909,7 +9923,7 @@
     }
 // ========== FIN BLOQUE 46C | JS - Gestos Pinch-Zoom y Selección Completa por Arrastre en Hoja ==========
 
-// ========== INICIO BLOQUE 46D | JS - Eventos del Visor y ScoreLoaded de AlphaTab ==========
+// ========== INICIO BLOQUE 46D | JS - Eventos del Visor, RenderFinished y ScoreLoaded de AlphaTab ==========
     function vincularEventosAlphaTab() {
       if (!alphaTabApi) return;
       const visor = document.getElementById("contenedorAlphaTab");
@@ -9943,6 +9957,16 @@
         vincularGestosPinchZoomTab(visor);
       }
 
+      if (alphaTabApi.renderFinished && typeof alphaTabApi.renderFinished.on === "function") {
+        alphaTabApi.renderFinished.on(() => {
+          requestAnimationFrame(() => {
+            if (!tabSonando && typeof recalibrarCursoresTrasRenderTab === "function") {
+              recalibrarCursoresTrasRenderTab();
+            }
+          });
+        });
+      }
+
       alphaTabApi.scoreLoaded.on(async (score) => {
         if (typeof tabRestaurandoUndoEnCurso !== "undefined") tabRestaurandoUndoEnCurso = false;
         const esRecargaUndo = tabIgnorarLimpiezaUndoUnaVez;
@@ -9965,7 +9989,7 @@
         const bStop = document.getElementById("btnStopTab"); if (bStop) bStop.disabled = true;
         const bFlot = document.getElementById("btnPlayFlotanteTab"); if (bFlot) bFlot.disabled = true;
 
-        tabCompasSeleccionadoIdx = posUndo ? Math.max(0, Math.min((score.masterBars || new Array()).length - 1, posUndo.barIdx || 0)) : 0;
+        tabCompasSeleccionadoIdx = posUndo ? Math.max(0, Math.min((score.masterBars || Array.of()).length - 1, posUndo.barIdx || 0)) : 0;
         tabUltimoCompasVivoUI = tabCompasSeleccionadoIdx;
         tabBeatSeleccionadoRef = null;
         tabNotaSeleccionadaRef = null;
@@ -9973,7 +9997,7 @@
         normalizarPistasBateriaParaTablatura(score);
         if (typeof aplicarVelocitiesMidiImportadasAScore === "function") aplicarVelocitiesMidiImportadasAScore(score);
         if (typeof aplicarAgrupacionBarrasRitmoScore === "function") aplicarAgrupacionBarrasRitmoScore(score);
-        pistasTabActuales = score.tracks || new Array();
+        pistasTabActuales = score.tracks || Array.of();
 
         tabBpmOriginalArchivo = Math.round(score.tempo || 120);
         const previo = esRecargaUndo ? null : await obtenerRegistroTabReciente(tabNombreArchivoActual);
@@ -9995,10 +10019,10 @@
         }
 
         compilarEventosDesdeScore(score);
-        inicializarSelectoresCompasesTab((score.masterBars || new Array()).length);
+        inicializarSelectoresCompasesTab((score.masterBars || Array.of()).length);
         if (!esRecargaUndo) {
           tabColoresMarcadoresMap = {};
-          (score.masterBars || new Array()).forEach((mb, bIdx) => {
+          (score.masterBars || Array.of()).forEach((mb, bIdx) => {
             if (mb.section && mb.section.text) tabColoresMarcadoresMap[bIdx] = { texto: mb.section.text, color: "#ef4444" };
           });
           if (typeof actualizarListaMarcadoresTab === "function") actualizarListaMarcadoresTab(score);
@@ -10027,10 +10051,10 @@
         if (typeof sincronizarPestanaActivaConScore === "function") sincronizarPestanaActivaConScore();
 
         if (posUndo && posUndo.beatIdx >= 0) {
-          const beatsRest = pistasTabActuales[pistaVisibleTabIdx]?.staves?.[0]?.bars?.[tabCompasSeleccionadoIdx]?.voices?.[0]?.beats || new Array();
+          const beatsRest = pistasTabActuales[pistaVisibleTabIdx]?.staves?.[0]?.bars?.[tabCompasSeleccionadoIdx]?.voices?.[0]?.beats || Array.of();
           const bTarget = beatsRest[Math.min(beatsRest.length - 1, posUndo.beatIdx)] || beatsRest[0] || null;
           tabBeatSeleccionadoRef = bTarget;
-          tabNotaSeleccionadaRef = (bTarget?.notes || new Array()).find(n => Number(n.string) === tabCuerdaActivaEdit) || (bTarget?.notes?.[0] || null);
+          tabNotaSeleccionadaRef = (bTarget?.notes || Array.of()).find(n => Number(n.string) === tabCuerdaActivaEdit) || (bTarget?.notes?.[0] || null);
           if (typeof sincronizarUIEditorTab === "function") sincronizarUIEditorTab();
           const comp = tabMapaCompases.find(c => c.barIdx === tabCompasSeleccionadoIdx);
           if (comp && bTarget) {
@@ -10047,7 +10071,7 @@
         if (!esRecargaUndo) guardarTabRecienteYEstado();
       });
     }
-// ========== FIN BLOQUE 46D | JS - Eventos del Visor y ScoreLoaded de AlphaTab ==========
+// ========== FIN BLOQUE 46D | JS - Eventos del Visor, RenderFinished y ScoreLoaded de AlphaTab ==========
 
 // ========== INICIO BLOQUE 47A | JS - Lector XML GPIF (Guitar Pro 8) y Dinámicas Individuales ==========
     let tabMapaDinamicasGp8Actual = null;
