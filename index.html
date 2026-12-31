@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V42-PC";
+    window.APP_BUILD_ID = "2026.12.31.V44-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -2149,12 +2149,16 @@
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('pm');"><span>P.M. Palm Mute</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarBendNotaEdit();"><span>⤴ Bend (Estirar cuerda)</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('vibrato');"><span>~ Vibrato</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarVibratoAmplioNotaEdit();"><span>≈ Vibrato Amplio (Wide)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarTrinoNotaEdit();"><span>tr Trino (Trill)</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('ho');"><span>H/P Hammer-On / Pull-Off</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('tap');"><span>T Tapping</span></button>
-            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarDedoManoIzqEdit();"><span>①②③④T Digitación Mano Izq.</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarDedoManoIzqEdit();"><span>①②③④Ⓟ Digitación Mano Izq.</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarDedoManoDerEdit();"><span>p i m a Digitación Mano Der.</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarPickstrokeBeatEdit();"><span>⊓ / V Dirección Púa</span></button>
             <div class="win-menu-sep"></div>
-            <div class="win-menu-subtit">Efectos Extra</div>
+            <div class="win-menu-subtit">Efectos Extra y Adornos</div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarGraceNoteBeatEdit();"><span>♪ Nota de Adorno (Grace Note)</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarSlideNotaEdit();"><span>/ Slide</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarArmonicoNotaEdit();"><span>N.H Armónico</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('ghost');"><span>( ) Nota Fantasma</span></button>
@@ -2162,6 +2166,8 @@
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('letring');"><span>L.R. Let Ring</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarTecnicaNotaEdit('staccato');"><span>. Staccato</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarAcentoMarcatoNotaEdit();"><span>&gt; / ^ Acento / Marcato</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarCrescendoBeatEdit();"><span>&lt; / &gt; Crescendo / Decrescendo</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarOctavaBeatEdit();"><span>8va Octava (8va / 8vb / 15ma)</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarSlapPopNotaEdit();"><span>S / P Slap / Pop</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarTremoloPickingEdit();"><span>/// Trémolo Picking</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); ciclarWhammyBeatEdit();"><span>⤸ Whammy Bar</span></button>
@@ -2203,9 +2209,13 @@
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarBarraPunteadaCompasEdit();"><span>┊ Barra Punteada</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarFermataBeatEdit();"><span>𝄐 Calderón / Fermata</span></button>
             <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarAnacrusaCompasEdit();"><span>Anacrusa / Pickup</span></button>
+            <div class="win-menu-sep"></div>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarMultiBarRestScore();"><span id="lblMenuWinMultiRest">𝄩 Agrupar Compases Vacíos (OFF)</span></button>
+            <button type="button" class="win-menu-item" onclick="cerrarMenusWinTab(); alternarInvertirTablaturaScore();"><span id="lblMenuWinInvTab">🔁 Invertir Cuerdas Tablatura (OFF)</span></button>
           </div>
         </div>
 <!-- ========== FIN BLOQUE 17C | HTML - Pestaña Tabs (Menú Clásico Windows: Compás) ========== -->
+
 
 <!-- ========== INICIO BLOQUE 17D | HTML - Pestaña Tabs (Menús Pista/Ensayo, Barra Rápida y Pestañas GP8) ========== -->
         <!-- MENÚ 6: PISTA -->
@@ -2348,6 +2358,7 @@
               <button type="button" id="btnPalDin_95" class="btn-mini-m gp5-pal-btn" onclick="aplicarVelocityDirectaBeatEdit(95)"><i>f</i></button>
               <button type="button" id="btnPalDin_111" class="btn-mini-m gp5-pal-btn" onclick="aplicarVelocityDirectaBeatEdit(111)"><i>ff</i></button>
               <button type="button" id="btnPalDin_127" class="btn-mini-m gp5-pal-btn" onclick="aplicarVelocityDirectaBeatEdit(127)"><i>fff</i></button>
+              <button type="button" id="btnPalDin_cresc" class="btn-mini-m gp5-pal-btn" onclick="ciclarCrescendoBeatEdit()" title="Crescendo / Decrescendo (< / >)">&lt;&gt;</button>
             </div>
           </div>
 <!-- ========== FIN BLOQUE 18A | HTML - Pestaña Tabs (Panel Izquierdo: Duración SVG Nítida + Split Tresillo y Dinámica) ========== -->
@@ -2368,16 +2379,17 @@
               <button type="button" id="btnPalEf_pm" class="btn-mini-m gp5-pal-btn" onclick="alternarTecnicaNotaEdit('pm')" title="Palm Mute">P.M.</button>
               <button type="button" id="btnPalEf_bend" class="btn-mini-m gp5-pal-btn" onclick="ciclarBendNotaEdit()" title="Bend">⤴</button>
               <button type="button" id="btnPalEf_vib" class="btn-mini-m gp5-pal-btn" onclick="alternarTecnicaNotaEdit('vibrato')" title="Vibrato">~</button>
+              <button type="button" id="btnPalEf_vibw" class="btn-mini-m gp5-pal-btn" onclick="alternarVibratoAmplioNotaEdit()" title="Vibrato Amplio (Wide)">≈</button>
+              <button type="button" id="btnPalEf_trill" class="btn-mini-m gp5-pal-btn" onclick="ciclarTrinoNotaEdit()" title="Trino (Trill)">tr</button>
               <button type="button" id="btnPalEf_ho" class="btn-mini-m gp5-pal-btn" onclick="alternarTecnicaNotaEdit('ho')" title="Hammer-On / Pull-Off">H/P</button>
               <button type="button" id="btnPalEf_tap" class="btn-mini-m gp5-pal-btn" onclick="alternarTecnicaNotaEdit('tap')" title="Tapping">T</button>
-              <select id="selPaletaDedo" class="gp5-pal-sel" onchange="establecerDedoManoIzqDirectoEdit(this.value); this.blur();" title="Digitación Mano Izquierda (1=Índice, 2=Medio, 3=Anular, 4=Meñique, P=Pulgar)">
-                <option value="-2" disabled selected>Dedo</option>
-                <option value="1">① Índice</option>
-                <option value="2">② Medio</option>
-                <option value="3">③ Anular</option>
-                <option value="4">④ Meñique</option>
-                <option value="0">Ⓟ Pulgar</option>
-                <option value="-1">Quitar</option>
+              <select id="selPaletaDedo" class="gp5-pal-sel" onchange="establecerDedoManoIzqDirectoEdit(this.value); this.blur();" title="Digitación Mano Izquierda">
+                <option value="-2" disabled selected>Izq</option>
+                <option value="1">① Índice</option><option value="2">② Medio</option><option value="3">③ Anular</option><option value="4">④ Meñique</option><option value="0">Ⓟ Pulgar</option><option value="-1">Quitar</option>
+              </select>
+              <select id="selPaletaDedoDer" class="gp5-pal-sel" onchange="establecerDedoManoDerDirectoEdit(this.value); this.blur();" title="Digitación Mano Derecha (p i m a c)">
+                <option value="-2" disabled selected>Der</option>
+                <option value="0">p Pulgar</option><option value="1">i Índice</option><option value="2">m Medio</option><option value="3">a Anular</option><option value="4">c Meñique</option><option value="-1">Quitar</option>
               </select>
               <button type="button" id="btnPalEf_pick" class="btn-mini-m gp5-pal-btn" onclick="ciclarPickstrokeBeatEdit()" title="Dirección de Púa (Abajo / Arriba)">⊓/V</button>
             </div>
@@ -2393,6 +2405,7 @@
               </div>
             </div>
             <div class="gp5-float-body">
+              <button type="button" id="btnPalEx_grace" class="btn-mini-m gp5-pal-btn" onclick="ciclarGraceNoteBeatEdit()" title="Nota de Adorno (Grace Note)">♪</button>
               <button type="button" id="btnPalEx_slide" class="btn-mini-m gp5-pal-btn" onclick="ciclarSlideNotaEdit()" title="Slide">/</button>
               <button type="button" id="btnPalEx_harm" class="btn-mini-m gp5-pal-btn" onclick="ciclarArmonicoNotaEdit()" title="Armónico">N.H</button>
               <button type="button" id="btnPalEx_ghost" class="btn-mini-m gp5-pal-btn" onclick="alternarTecnicaNotaEdit('ghost')" title="Fantasma">( )</button>
@@ -2400,6 +2413,7 @@
               <button type="button" id="btnPalEx_lr" class="btn-mini-m gp5-pal-btn" onclick="alternarTecnicaNotaEdit('letring')" title="Let Ring">L.R.</button>
               <button type="button" id="btnPalEx_stac" class="btn-mini-m gp5-pal-btn" onclick="alternarTecnicaNotaEdit('staccato')" title="Staccato">.</button>
               <button type="button" id="btnPalEx_acc" class="btn-mini-m gp5-pal-btn" onclick="ciclarAcentoMarcatoNotaEdit()" title="Acento/Marcato">&gt;/^</button>
+              <button type="button" id="btnPalEx_oct" class="btn-mini-m gp5-pal-btn" onclick="ciclarOctavaBeatEdit()" title="Octava (8va / 8vb / 15ma)">8va</button>
               <button type="button" id="btnPalEx_slap" class="btn-mini-m gp5-pal-btn" onclick="ciclarSlapPopNotaEdit()" title="Slap/Pop">S/P</button>
               <button type="button" id="btnPalEx_trem" class="btn-mini-m gp5-pal-btn" onclick="ciclarTremoloPickingEdit()" title="Trémolo">///</button>
               <button type="button" id="btnPalEx_wham" class="btn-mini-m gp5-pal-btn" onclick="ciclarWhammyBeatEdit()" title="Whammy">⤸</button>
@@ -2425,7 +2439,6 @@
           </div>
         </div>
 
-        <!-- PANEL FLOTANTE ARRASTRABLE DE BATERÍA GP5 (2 COLUMNAS + FLECHAS ◀ ▶) -->
         <div class="gp5-float-palette flotante-libre oculta-panel" id="paletaFlotanteBateriaGp5" style="top:132px; right:26px; left:auto; width:306px !important; max-width:306px !important; z-index:840;">
           <div class="gp5-float-titlebar" onpointerdown="iniciarArrastrePaletaGp5(event, 'paletaFlotanteBateriaGp5')">
             <span>⠿ 🥁 Batería (GP5)</span>
@@ -2442,6 +2455,7 @@
             <button type="button" class="btn-mini-m gp5-pal-btn" style="font-family:inherit;" onclick="navegarGolpeEditorTab(1); renderizarMezcladorPistasTab();" title="Golpe siguiente o nuevo (Flecha Derecha)">Sig. ▶</button>
           </div>
           <div id="gridBotonesBateriaFlotanteGp5" style="display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:5px;"></div>
+        </div>
         </div>
 <!-- ========== FIN BLOQUE 18B | HTML - Pestaña Tabs (Panel Izquierdo: Efectos/Extra + Visor Central + Panel Flotante Batería) ========== -->
 
@@ -3041,6 +3055,7 @@
     </div>
   </div>
 <!-- ========== FIN BLOQUE 22D | HTML - Modal Tabs: Editor de Notas, Técnicas y Batería GP5 ========== -->
+
 <!-- ========== INICIO BLOQUE 23A | HTML - Modal Tabs: Ajustes Visuales de Hoja (AlphaTab) ========== -->
   <!-- MODAL 8: CONFIGURACIÓN VISUAL Y NOTACIÓN COMPLETA DE ALPHATAB -->
   <div id="modalConfigAlphaTab" class="modal-tab-overlay">
@@ -3051,8 +3066,7 @@
       </div>
 
       <!-- PERFILES RÁPIDOS -->
-      <div class="grid-3-m" style="margin-bottom:8px;">
-        <button type="button" class="btn-mini-m" onclick="aplicarPerfilAlphaTab('celular1')" style="padding:6px 4px; font-weight:800;">📱 1 Compás</button>
+      <div class="grid-2-m" style="margin-bottom:8px;">
         <button type="button" class="btn-mini-m" onclick="aplicarPerfilAlphaTab('hoja')" style="padding:6px 4px; font-weight:800;">📄 Hoja Entera</button>
         <button type="button" class="btn-mini-m" onclick="aplicarPerfilAlphaTab('fabrica')" style="padding:6px 4px; font-weight:800;">↺ Fábrica</button>
       </div>
@@ -8392,23 +8406,19 @@
       elEstado.innerText = "⏳ Cargando visor...";
       const cdnBase = ["https:", "", "cdn.jsdelivr.net", "npm", "@coderline/alphatab@1.3.0/dist"].join("/");
       const cdnZip = ["https:", "", "cdn.jsdelivr.net", "npm", "jszip@3.10.1/dist/jszip.min.js"].join("/");
-      const esApkLocal = Boolean(window.Capacitor || window.location.protocol === "file:");
       try {
         if (typeof window.JSZip === "undefined") {
-          try { await cargarScriptDinamico("libs/jszip.min.js"); }
-          catch (e) { await cargarScriptDinamico(cdnZip).catch(() => {}); }
+          await cargarScriptDinamico(cdnZip).catch(() => {});
         }
         if (typeof window.alphaTab === "undefined") {
-          try { await cargarScriptDinamico("libs/alphaTab.min.js"); }
-          catch (e) { await cargarScriptDinamico(`${cdnBase}/alphaTab.min.js`); }
+          await cargarScriptDinamico(`${cdnBase}/alphaTab.min.js`);
         }
         const cont = document.getElementById("contenedorAlphaTab");
         cont.innerHTML = "";
-        const fontDir = esApkLocal ? "libs/font/" : `${cdnBase}/font/`;
 
         alphaTabApi = new window.alphaTab.AlphaTabApi(cont, {
           core: {
-            fontDirectory: fontDir,
+            fontDirectory: `${cdnBase}/font/`,
             useWorkers: false
           },
           display: {
@@ -8505,13 +8515,13 @@
       return "acoustic_grand_piano";
     }
 // ========== FIN BLOQUE 42A | JS - SoundFont General MIDI y Samples Reales de Batería ==========
+
 // ========== INICIO BLOQUE 42B | JS - SoundFont General MIDI y Samples Reales de Batería ==========
     async function asegurarSoundfontPlayerGM() {
       if (typeof window.Soundfont !== "undefined") return true;
       if (!tabPromesaPlayerGM) {
         const cdnSf = ["https:", "", "cdn.jsdelivr.net", "npm", "soundfont-player@0.12.0/dist/soundfont-player.min.js"].join("/");
-        tabPromesaPlayerGM = cargarScriptDinamico("libs/soundfont-player.min.js")
-          .catch(() => cargarScriptDinamico(cdnSf))
+        tabPromesaPlayerGM = cargarScriptDinamico(cdnSf)
           .then(() => typeof window.Soundfont !== "undefined")
           .catch(() => false);
       }
@@ -8552,9 +8562,7 @@
       if (!ok) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const destinoLimpio = obtenerSalidaLimpiaTabs(audioCtx);
-      const cdnFluid = ["https:", "", "cdn.jsdelivr.net", "gh", "gleitz", "midi-js-soundfonts@gh-pages/FluidR3_GM/"].join("/");
-      const esApkLocal = Boolean(window.Capacitor || window.location.protocol === "file:");
-      const urlBase = esApkLocal ? "libs/FluidR3_GM/" : cdnFluid;
+      const urlBase = ["https:", "", "cdn.jsdelivr.net", "gh", "gleitz", "midi-js-soundfonts@gh-pages/FluidR3_GM/"].join("/");
       const tareas = [];
       let hayBateria = false;
 
@@ -9597,7 +9605,7 @@
         const beatsB = barObj?.beats || Array.of();
         if (!beatsB.length) continue;
         const g = obtenerGeometriaCuerdasCompas(mb.visualBounds, i, numC, mb);
-        const yDedoTop = Math.round(offY + g.yBotCuerda + (22 * g.scale));
+        const yDedoTop = Math.round(offY + g.yBotCuerda + (28 * g.scale));
 
         beatsB.forEach(bb => {
           const bt = bb.beat;
@@ -9608,11 +9616,11 @@
           notasOrdenadas.forEach(n => {
             const f = Number(n.leftHandFinger);
             if (!isNaN(f) && f >= 0 && f <= 4) {
-              const sz = Math.max(12, Math.round(13.5 * g.scale));
+              const sz = Math.max(11, Math.round(11.5 * g.scale));
               const fEl = document.createElement("div");
               fEl.className = "geo-finger-badge";
               fEl.textContent = nombresDedo[f];
-              fEl.style.cssText = `position:absolute; left:${Math.round(offX + bx - sz * 0.5)}px; top:${yDedoTop + filaDedo * (sz + 2)}px; width:${sz}px; height:${sz}px; border:1.2px solid #111827; border-radius:50%; background:#ffffff; color:#111827; font-size:${Math.max(8, Math.round(9 * g.scale))}px; font-weight:800; display:flex; align-items:center; justify-content:center; line-height:1; pointer-events:none; z-index:26;`;
+              fEl.style.cssText = `position:absolute; left:${Math.round(offX + bx - sz * 0.5)}px; top:${yDedoTop + filaDedo * (sz + 2)}px; width:${sz}px; height:${sz}px; border:1.1px solid #111827; border-radius:50%; background:#ffffff; color:#111827; font-size:${Math.max(8, Math.round(8.2 * g.scale))}px; font-weight:800; display:flex; align-items:center; justify-content:center; line-height:1; pointer-events:none; z-index:26;`;
               capa.appendChild(fEl);
               filaDedo++;
             }
@@ -9959,40 +9967,10 @@
     }
 // ========== FIN BLOQUE 46B | JS - Clic Directo en Cuerda Real, Doble Clic Compás y Auto-Ajuste de Hoja GP8 ==========
 
-// ========== INICIO BLOQUE 46C | JS - Gestos Pinch-Zoom y Selección Continua por Arrastre en Hoja ==========
+// ========== INICIO BLOQUE 46C | JS - Selección Continua por Arrastre en Hoja (Escritorio PC) ==========
     let tabBeatsSeleccionadosHojaSet = new Set();
     let tabIgnorarLimpiezaUndoUnaVez = false;
     let tabRestaurandoPosUndo = null;
-
-    function vincularGestosPinchZoomTab(visor) {
-      if (!visor || visor._pinchZoomTabVinculado) return;
-      visor._pinchZoomTabVinculado = true;
-      let distPinchIni = 0, zoomPctIni = 100, ultimoRenderPinchMs = 0;
-
-      visor.addEventListener("touchstart", (e) => {
-        if (e.touches && e.touches.length === 2 && pistasTabActuales.length) {
-          const dx = e.touches[0].clientX - e.touches[1].clientX;
-          const dy = e.touches[0].clientY - e.touches[1].clientY;
-          distPinchIni = Math.hypot(dx, dy);
-          zoomPctIni = Math.round((tabZoomActual || 1.15) * 100);
-        }
-      }, { passive: true });
-
-      visor.addEventListener("touchmove", (e) => {
-        if (!distPinchIni || !e.touches || e.touches.length !== 2) return;
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
-        const distAct = Math.hypot(dx, dy);
-        const ahora = performance.now();
-        if (distAct > 12 && (ahora - ultimoRenderPinchMs) > 140) {
-          ultimoRenderPinchMs = ahora;
-          const nuevoPct = Math.round(zoomPctIni * (distAct / distPinchIni));
-          if (typeof setZoomAlphaModal === "function") setZoomAlphaModal(nuevoPct);
-        }
-      }, { passive: true });
-
-      visor.addEventListener("touchend", () => { distPinchIni = 0; }, { passive: true });
-    }
 
     function pintarSeleccionBeatsEnHoja() {
       const visor = document.getElementById("contenedorAlphaTab");
@@ -10070,7 +10048,7 @@
       }
       pintarSeleccionBeatsEnHoja();
     }
-// ========== FIN BLOQUE 46C | JS - Gestos Pinch-Zoom y Selección Continua por Arrastre en Hoja ==========
+// ========== FIN BLOQUE 46C | JS - Selección Continua por Arrastre en Hoja (Escritorio PC) ==========
 
 // ========== INICIO BLOQUE 46D | JS - Eventos del Visor, Auto-Scroll Lento al Arrastrar y RenderFinished ==========
     function vincularEventosAlphaTab() {
@@ -10133,7 +10111,6 @@
         });
         window.addEventListener("pointerup", () => { dragIni = null; detenerAutoScrollDrag(); });
         visor.addEventListener("wheel", () => { tabAutoScrollPausadoHasta = performance.now() + 3000; }, { passive: true });
-        vincularGestosPinchZoomTab(visor);
       }
 
       if (alphaTabApi.renderFinished && typeof alphaTabApi.renderFinished.on === "function") {
@@ -10151,6 +10128,7 @@
       if (typeof vincularScoreLoadedAlphaTab === "function") vincularScoreLoadedAlphaTab();
     }
 // ========== FIN BLOQUE 46D | JS - Eventos del Visor, Auto-Scroll Lento al Arrastrar y RenderFinished ==========
+
 // ========== INICIO BLOQUE 46E | JS - Manejador ScoreLoaded y Restauración de Estado en AlphaTab ==========
     function vincularScoreLoadedAlphaTab() {
       if (!alphaTabApi || !alphaTabApi.scoreLoaded) return;
@@ -10727,6 +10705,7 @@
       if (!tot) return;
       tabOrigenSeleccion = "grid";
       actualizarRangoSeleccionCompases(0, tot - 1, -1);
+      if (typeof pintarSeleccionCompasesEnHoja === "function") pintarSeleccionCompasesEnHoja();
       elEstado.innerText = `☑️ ${tot} compases seleccionados`;
     }
 
@@ -14178,7 +14157,7 @@
     }
 // ========== FIN BLOQUE 55H | JS - Exportador GP7 Nativo, Whammy Bar, Tuplets y Barras Especiales ==========
 
-// ========== INICIO BLOQUE 55I | JS - Metadatos Obra, Claves Sol/Fa/Do, Grace Note y Barra Punteada ==========
+// ========== INICIO BLOQUE 55I | JS - Metadatos Obra, Claves, Trino, Mano Derecha, Multi-Bar Rest e Invertir Tab ==========
     function cambiarClaveCompasEdit(claveStr) {
       if (!alphaTabApi || !alphaTabApi.score || !pistasTabActuales.length) return;
       const tr = pistasTabActuales[pistaVisibleTabIdx];
@@ -14206,9 +14185,8 @@
       const cur = Number(beat.graceType) || 0;
       beat.graceType = (cur + 1) % 3;
       const noms = ["Off", "Antes del pulso", "En el pulso"];
-      const btn = document.getElementById("btnGraceNotePc");
-      if (btn) btn.classList.toggle("activo", beat.graceType > 0);
       elEstado.innerText = `♪ Grace Note: ${noms[beat.graceType]}`;
+      sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
 
@@ -14216,10 +14194,60 @@
       if (!tabNotaSeleccionadaRef) return;
       guardarSnapshotDeshacerEdit();
       tabNotaSeleccionadaRef.vibrato = (Number(tabNotaSeleccionadaRef.vibrato) === 2) ? 0 : 2;
-      const btn = document.getElementById("btnVibWidePc");
-      if (btn) btn.classList.toggle("activo", Number(tabNotaSeleccionadaRef.vibrato) === 2);
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
+    }
+
+    function ciclarTrinoNotaEdit() {
+      if (!tabNotaSeleccionadaRef) return;
+      guardarSnapshotDeshacerEdit();
+      const n = tabNotaSeleccionadaRef;
+      const cur = Number(n.trillValue) || 0;
+      const fBase = Number(n.fret) || 0;
+      if (!cur) { n.trillValue = fBase + 1; n.trillSpeed = 16; elEstado.innerText = "tr Trino (+1 semitono)"; }
+      else if (cur === fBase + 1) { n.trillValue = fBase + 2; n.trillSpeed = 16; elEstado.innerText = "tr Trino (+1 tono)"; }
+      else { n.trillValue = 0; elEstado.innerText = "tr Trino: Off"; }
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function establecerDedoManoDerDirectoEdit(valStr) {
+      if (!tabNotaSeleccionadaRef) return;
+      guardarSnapshotDeshacerEdit();
+      tabNotaSeleccionadaRef.rightHandFinger = Number(valStr);
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function ciclarDedoManoDerEdit() {
+      if (!tabNotaSeleccionadaRef) return;
+      guardarSnapshotDeshacerEdit();
+      const c = Number(tabNotaSeleccionadaRef.rightHandFinger);
+      tabNotaSeleccionadaRef.rightHandFinger = (isNaN(c) || c < 0 || c >= 4) ? 0 : c + 1;
+      sincronizarUIEditorTab();
+      refrezcarEdicionTab();
+    }
+
+    function alternarMultiBarRestScore() {
+      if (!alphaTabApi?.score) return;
+      const sc = alphaTabApi.score;
+      const nuevo = !Boolean(sc.stylesheet?.multiTrackMultiBarRest);
+      if (sc.stylesheet) sc.stylesheet.multiTrackMultiBarRest = nuevo;
+      const lbl = document.getElementById("lblMenuWinMultiRest");
+      if (lbl) lbl.innerText = `𝄩 Agrupar Compases Vacíos (${nuevo ? "ON" : "OFF"})`;
+      elEstado.innerText = nuevo ? "𝄩 Agrupar compases vacíos: ON" : "𝄩 Agrupar compases vacíos: OFF";
+      alphaTabApi.render();
+    }
+
+    function alternarInvertirTablaturaScore() {
+      if (!alphaTabApi?.settings?.notation) return;
+      const n = alphaTabApi.settings.notation;
+      n.invertTablature = !Boolean(n.invertTablature);
+      const lbl = document.getElementById("lblMenuWinInvTab");
+      if (lbl) lbl.innerText = `🔁 Invertir Cuerdas Tablatura (${n.invertTablature ? "ON" : "OFF"})`;
+      elEstado.innerText = n.invertTablature ? "🔁 Tablatura invertida: ON" : "🔁 Tablatura invertida: OFF";
+      alphaTabApi.updateSettings();
+      if (pistasTabActuales.length) alphaTabApi.render();
     }
 
     function editarMetadatosObraAlphaTab() {
@@ -14248,7 +14276,7 @@
       refrezcarEdicionTab();
       elEstado.innerText = "✅ Metadatos de la partitura actualizados";
     }
-// ========== FIN BLOQUE 55I | JS - Metadatos Obra, Claves Sol/Fa/Do, Grace Note y Barra Punteada ==========
+// ========== FIN BLOQUE 55I | JS - Metadatos Obra, Claves, Trino, Mano Derecha, Multi-Bar Rest e Invertir Tab ==========
 
 // ========== INICIO BLOQUE 55J | JS - Controlador de Menús Clásicos de Windows (Tabs) ==========
     let menuWinTabAbiertoId = "";
@@ -14520,11 +14548,14 @@
       });
 
       const setAct = (id, cond) => { const el = document.getElementById(id); if (el) el.classList.toggle("activo", Boolean(cond)); };
+      setAct("btnPalDin_cresc", beat && Number(beat.crescendo) > 0);
       setAct("btnPalEf_lig", n && (n.tieDestination || n.isTieDestination));
       setAct("btnPalEf_ligall", beat && Array.isArray(beat.notes) && beat.notes.length > 1 && beat.notes.every(x => Boolean(x.tieDestination)));
       setAct("btnPalEf_pm", n && n.isPalmMute);
       setAct("btnPalEf_bend", n && (n.hasBend || (n.bendPoints && n.bendPoints.length)));
-      setAct("btnPalEf_vib", n && Number(n.vibrato) > 0);
+      setAct("btnPalEf_vib", n && Number(n.vibrato) === 1);
+      setAct("btnPalEf_vibw", n && Number(n.vibrato) === 2);
+      setAct("btnPalEf_trill", n && Number(n.trillValue) > 0);
       setAct("btnPalEf_ho", n && n.isHammerPullOrigin);
       setAct("btnPalEf_tap", beat && beat.tap);
 
@@ -14536,6 +14567,14 @@
         selDedo.classList.toggle("activo", tieneDedo);
       }
 
+      const selDedoDer = document.getElementById("selPaletaDedoDer");
+      const dedoDerVal = n ? Number(n.rightHandFinger) : -1;
+      const tieneDedoDer = (!isNaN(dedoDerVal) && dedoDerVal >= 0 && dedoDerVal <= 4);
+      if (selDedoDer) {
+        selDedoDer.value = tieneDedoDer ? String(dedoDerVal) : "-2";
+        selDedoDer.classList.toggle("activo", tieneDedoDer);
+      }
+
       const pickVal = beat ? (Number(beat.pickStroke) || 0) : 0;
       const btnPick = document.getElementById("btnPalEf_pick");
       if (btnPick) {
@@ -14543,6 +14582,7 @@
         btnPick.classList.toggle("activo", pickVal > 0);
       }
 
+      setAct("btnPalEx_grace", beat && Number(beat.graceType) > 0);
       setAct("btnPalEx_slide", n && Number(n.slideOutType) > 0);
       setAct("btnPalEx_harm", n && Number(n.harmonicType) > 0);
       setAct("btnPalEx_ghost", n && n.isGhost);
@@ -14550,6 +14590,7 @@
       setAct("btnPalEx_lr", n && n.isLetRing);
       setAct("btnPalEx_stac", n && n.isStaccato);
       setAct("btnPalEx_acc", n && Number(n.accentuated) > 0);
+      setAct("btnPalEx_oct", beat && Number(beat.ottava) > 0);
       setAct("btnPalEx_slap", n && Number(n.slapPop) > 0);
       setAct("btnPalEx_trem", beat && Number(beat.tremoloSpeed) > 0);
       setAct("btnPalEx_wham", beat && (beat.hasWhammyBar || (beat.whammyBarPoints && beat.whammyBarPoints.length)));
@@ -15412,6 +15453,8 @@
       return def;
     })();
 
+    let ultimaFirmaElementosAlphaTab = "";
+
     function guardarConfigAlphaTabVisual() {
       try { localStorage.setItem(STORAGE_KEY_ALPHATAB_CFG, JSON.stringify(configAlphaTabVisual)); } catch (e) {}
     }
@@ -15422,6 +15465,9 @@
       const cfg = configAlphaTabVisual;
       const nuevoEsHoriz = (cfg.layoutMode === "horizontal");
       const cambioModoVista = (tabEsHorizontal !== nuevoEsHoriz);
+      const firmaElems = JSON.stringify(cfg.elements || {});
+      const cambioElementos = (ultimaFirmaElementosAlphaTab !== "" && ultimaFirmaElementosAlphaTab !== firmaElems);
+      ultimaFirmaElementosAlphaTab = firmaElems;
 
       tabZoomActual = Math.max(0.25, Math.min(2.0, Number(cfg.scale) || 1.15));
       tabEsHorizontal = nuevoEsHoriz;
@@ -15442,11 +15488,14 @@
       }
 
       const enumEl = window.alphaTab.notation && window.alphaTab.notation.ScoreSubElement;
+      const mapaElems = {};
       if (enumEl && s.notation && s.notation.elements) {
         ELEMENTOS_ALPHATAB_LISTA.forEach(item => {
           const code = enumEl[item.id];
           if (typeof code === "number") {
-            s.notation.elements.set(code, Boolean(cfg.elements[item.id]));
+            const val = Boolean(cfg.elements[item.id]);
+            s.notation.elements.set(code, val);
+            mapaElems[code] = val;
           }
         });
       }
@@ -15454,7 +15503,7 @@
       const visor = document.getElementById("contenedorAlphaTab");
       if (visor) visor.classList.toggle("ocultar-acordes", !cfg.elements.ChordDiagrams);
 
-      if (cambioModoVista && redibujar && pistasTabActuales.length && alphaTabApi.score && visor) {
+      if ((cambioModoVista || cambioElementos) && redibujar && pistasTabActuales.length && alphaTabApi.score && visor) {
         const scActual = alphaTabApi.score;
         const pistaAct = pistasTabActuales[pistaVisibleTabIdx];
         visor.scrollLeft = 0;
@@ -15465,7 +15514,7 @@
         alphaTabApi = new window.alphaTab.AlphaTabApi(visor, {
           core: { fontDirectory: `${cdnBase}/font/`, useWorkers: false },
           display: { scale: tabZoomActual, layoutMode: s.display.layoutMode, staveProfile: s.display.staveProfile, barsPerRow: s.display.barsPerRow, stretchForce: s.display.stretchForce, padding: s.display.padding },
-          notation: { rhythmMode: s.notation.rhythmMode, rhythmHeight: s.notation.rhythmHeight },
+          notation: { rhythmMode: s.notation.rhythmMode, rhythmHeight: s.notation.rhythmHeight, elements: mapaElems },
           player: { enablePlayer: true, enableCursor: true, enableUserInteraction: false, scrollElement: visor, scrollMode: window.alphaTab.ScrollMode.Off }
         });
         vincularEventosAlphaTab();
@@ -15502,7 +15551,7 @@
       if (sStr) sStr.value = String(cfg.stretchForce || 1);
       if (sPx) sPx.value = String(cfg.padX ?? 6);
       if (sPy) sPy.value = String(cfg.padY ?? 8);
-      if (sRhy) sRhy.value = cfg.rhythmMode || "Hidden";
+      if (sRhy) sRhy.value = cfg.rhythmMode || "ShowWithBars";
 
       const grid = document.getElementById("gridElementosAlphaTab");
       if (!grid) return;
@@ -15563,14 +15612,6 @@
     function aplicarPerfilAlphaTab(perfil) {
       if (perfil === "fabrica") {
         configAlphaTabVisual = crearConfigAlphaTabDefecto();
-      } else if (perfil === "celular1") {
-        configAlphaTabVisual.layoutMode = "page";
-        configAlphaTabVisual.barsPerRow = 1;
-        configAlphaTabVisual.scale = 1.05;
-        configAlphaTabVisual.stretchForce = 1.15;
-        configAlphaTabVisual.padX = 0;
-        configAlphaTabVisual.elements.GuitarTabClef = false;
-        configAlphaTabVisual.elements.TrackNames = false;
       } else if (perfil === "hoja") {
         configAlphaTabVisual.layoutMode = "page";
         configAlphaTabVisual.barsPerRow = -1;
