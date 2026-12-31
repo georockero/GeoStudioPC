@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.30.V37-PC";
+    window.APP_BUILD_ID = "2026.12.30.V38-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9466,25 +9466,30 @@
             const svgOffX = rSvg.left - rRef.left;
             svg.querySelectorAll("rect, line").forEach(el => {
               const rb = el.getBoundingClientRect();
-              if (rb.width < Math.max(20, vb.w * 0.45) || rb.height > 3 || rb.width === 0) return;
+              if (rb.width < 18 || rb.height > 3 || rb.width === 0) return;
               const x1 = rb.left - rRef.left, x2 = x1 + rb.width;
               const yRel = (rb.top - rRef.top) + (rb.height * 0.5);
-              if (yRel >= (vb.y - 6) && yRel <= (vb.y + vb.h + 6) && x1 <= xMuestra && x2 >= xMuestra) {
+              if (yRel >= (vb.y - 6) && yRel <= (vb.y + vb.h + 6) && x1 <= (xMuestra + 4) && x2 >= (xMuestra - 4)) {
                 if (!candSegs.some(s0 => Math.abs(s0.y - yRel) < 3.5)) candSegs.push({ y: yRel, x1, x2 });
               }
             });
             svg.querySelectorAll("path").forEach(p => {
               const d = p.getAttribute("d") || "";
-              const rx = /M\s*([-\d.]+)[,\s]+([-\d.]+)\s*(?:L\s*([-\d.]+)[,\s]+([-\d.]+)|H\s*([-\d.]+))/gi;
+              const rx = /([Mm])\s*([-\d.]+)[,\s]+([-\d.]+)\s*(?:([Ll])\s*([-\d.]+)[,\s]+([-\d.]+)|([Hh])\s*([-\d.]+))/g;
               let m;
               while ((m = rx.exec(d)) !== null) {
-                const px1 = Number(m[1]), py1 = Number(m[2]);
-                const px2 = m[5] !== undefined ? Number(m[5]) : Number(m[3]);
-                const py2 = m[5] !== undefined ? py1 : Number(m[4]);
-                if (Math.abs(py1 - py2) <= 0.6 && Math.abs(px2 - px1) >= Math.max(20, vb.w * 0.45)) {
-                  const yAbs = svgOffY + py1, x1 = svgOffX + Math.min(px1, px2), x2 = svgOffX + Math.max(px1, px2);
-                  if (yAbs >= (vb.y - 6) && yAbs <= (vb.y + vb.h + 6) && x1 <= xMuestra && x2 >= xMuestra) {
-                    if (!candSegs.some(s0 => Math.abs(s0.y - yAbs) < 3.5)) candSegs.push({ y: yAbs, x1, x2 });
+                const x1 = Number(m[2]), y1 = Number(m[3]);
+                let x2 = x1, y2 = y1;
+                if (m[4]) {
+                  x2 = m[4] === "l" ? x1 + Number(m[5]) : Number(m[5]);
+                  y2 = m[4] === "l" ? y1 + Number(m[6]) : Number(m[6]);
+                } else if (m[7]) {
+                  x2 = m[7] === "h" ? x1 + Number(m[8]) : Number(m[8]);
+                }
+                if (Math.abs(y1 - y2) <= 0.6 && Math.abs(x2 - x1) >= 18) {
+                  const yAbs = svgOffY + y1, xMin = svgOffX + Math.min(x1, x2), xMax = svgOffX + Math.max(x1, x2);
+                  if (yAbs >= (vb.y - 6) && yAbs <= (vb.y + vb.h + 6) && xMin <= (xMuestra + 4) && xMax >= (xMuestra - 4)) {
+                    if (!candSegs.some(s0 => Math.abs(s0.y - yAbs) < 3.5)) candSegs.push({ y: yAbs, x1: xMin, x2: xMax });
                   }
                 }
               }
@@ -9514,14 +9519,19 @@
       } catch (e) { modoDet = "ERR:" + e.message; }
 
       if (yLineas.length < nC) {
-        const yTop = vb.y + (vb.h * 0.28);
+        const yTop = vb.y + (24 * scale);
         yLineas = Array.from({ length: nC }, (_, i) => yTop + (i * pasoFallback));
       }
       const paso = nC > 1 ? (yLineas[nC - 1] - yLineas[0]) / (nC - 1) : pasoFallback;
       const barObj = mbBounds?.bars?.find(b => b.bar?.staff?.track?.index === pistaVisibleTabIdx) || mbBounds?.bars?.[0];
       const barVb = barObj?.visualBounds;
-      const xIniCuerdas = barVb ? barVb.x : vb.x;
+      let xIniCuerdas = barVb ? barVb.x : vb.x;
       const xFinCuerdas = barVb ? (barVb.x + barVb.w) : (vb.x + vb.w);
+      const primerBeat = barObj?.beats?.[0];
+      const b0X = primerBeat ? (primerBeat.onNotesX || primerBeat.visualBounds?.x || 0) : 0;
+      if (barIdx === 0 && b0X > xIniCuerdas) {
+        xIniCuerdas = Math.max(xIniCuerdas, b0X - (11 * scale));
+      }
       return { yLineas, yTopCuerda: yLineas[0], yBotCuerda: yLineas[nC - 1], xIniCuerdas, xFinCuerdas, paso, scale, modoDet, candCount: candSegs.length, totalSvgs };
     }
 // ========== FIN BLOQUE 45D | JS - Detector Real de Líneas SVG y Diagnóstico Cursor X/Y ==========
@@ -9626,6 +9636,7 @@
       curBeat.style.cssText = `position:absolute; left:${Math.round(offX + xBeatRel - 1)}px; top:${yTopC}px; width:2px; height:${hCuerdas}px; display:block; z-index:27;`;
       posicionarCuadritoNotaSeleccionada(beatBounds, vb, geom, offX, offY);
       pintarSeleccionCompasesEnHoja();
+      if (typeof pintarSeleccionBeatsEnHoja === "function") pintarSeleccionBeatsEnHoja();
 
       if (!tabSonando && visor.clientHeight > 0) {
         const margen = 22;
@@ -9930,46 +9941,69 @@
       visor.addEventListener("touchend", () => { distPinchIni = 0; }, { passive: true });
     }
 
+    function pintarSeleccionBeatsEnHoja() {
+      const visor = document.getElementById("contenedorAlphaTab");
+      if (!visor || !alphaTabApi?.renderer?.boundsLookup || !pistasTabActuales.length) return;
+      const capa = asegurarCapasCursorVisualTab(visor).curBar.parentElement;
+      if (!capa) return;
+      capa.querySelectorAll(".at-sel-beats-box").forEach(el => el.remove());
+      if (!tabBeatsSeleccionadosHojaSet || !tabBeatsSeleccionadosHojaSet.size) return;
+
+      const { offX, offY } = (typeof obtenerOffsetSurfaceVisor === "function") ? obtenerOffsetSurfaceVisor(visor) : { offX: 10, offY: 10 };
+      const lookup = alphaTabApi.renderer.boundsLookup;
+      const numC = pistasTabActuales[pistaVisibleTabIdx]?.staves?.[0]?.tuning?.length || 6;
+      const totalBars = (alphaTabApi.score?.masterBars || Array.of()).length;
+
+      for (let i = 0; i < totalBars; i++) {
+        const mb = obtenerMasterBarBoundsPorIndice(lookup, i);
+        if (!mb?.visualBounds) continue;
+        const barObj = mb.bars?.find(b => b.bar?.staff?.track?.index === pistaVisibleTabIdx) || mb.bars?.[0];
+        const beatsB = barObj?.beats || Array.of();
+        if (!beatsB.some(bb => bb.beat && tabBeatsSeleccionadosHojaSet.has(bb.beat))) continue;
+
+        const geom = obtenerGeometriaCuerdasCompas(mb.visualBounds, i, numC, mb);
+        const yTopC = Math.round(offY + geom.yTopCuerda - 2);
+        const hCuerdas = Math.max(12, Math.round((geom.yBotCuerda - geom.yTopCuerda) + 4));
+        const wMark = Math.max(14, Math.round(16 * geom.scale));
+
+        beatsB.forEach(bb => {
+          if (!bb.beat || !tabBeatsSeleccionadosHojaSet.has(bb.beat)) return;
+          const bx = (typeof bb.onNotesX === "number" && bb.onNotesX > 0) ? bb.onNotesX : (bb.visualBounds ? bb.visualBounds.x + 8 : geom.xIniCuerdas);
+          const mark = document.createElement("div");
+          mark.className = "at-sel-beats-box";
+          mark.style.cssText = `position:absolute; left:${Math.round(offX + bx - wMark * 0.5)}px; top:${yTopC}px; width:${wMark}px; height:${hCuerdas}px; background:rgba(37,99,235,0.28); border:1px solid #2563eb; pointer-events:none; z-index:26;`;
+          capa.appendChild(mark);
+        });
+      }
+    }
+
     function seleccionarRangoBeatsEnHoja(x1, y1, x2, y2) {
       tabBeatsSeleccionadosHojaSet.clear();
       const visor = document.getElementById("contenedorAlphaTab");
       if (!visor || !alphaTabApi?.renderer?.boundsLookup || !pistasTabActuales.length) return;
-      const capa = asegurarCapasCursorVisualTab(visor).curBar.parentElement;
-      if (capa) capa.querySelectorAll(".at-sel-beats-box").forEach(el => el.remove());
-
       const { offX, offY } = (typeof obtenerOffsetSurfaceVisor === "function") ? obtenerOffsetSurfaceVisor(visor) : { offX: 10, offY: 10 };
       const sx1 = x1 - offX, sy1 = y1 - offY, sx2 = x2 - offX, sy2 = y2 - offY;
       const minX = Math.min(sx1, sx2), maxX = Math.max(sx1, sx2);
       const minY = Math.min(sy1, sy2), maxY = Math.max(sy1, sy2);
-      if ((maxX - minX) < 8 && (maxY - minY) < 8) return;
+      if ((maxX - minX) < 8 && (maxY - minY) < 8) { pintarSeleccionBeatsEnHoja(); return; }
 
       const lookup = alphaTabApi.renderer.boundsLookup;
-      const numC = pistasTabActuales[pistaVisibleTabIdx]?.staves?.[0]?.tuning?.length || 6;
       const totalBars = (alphaTabApi.score?.masterBars || Array.of()).length;
       for (let i = 0; i < totalBars; i++) {
         const mb = obtenerMasterBarBoundsPorIndice(lookup, i);
         if (!mb?.visualBounds) continue;
         const vb = mb.visualBounds;
         if (vb.y + vb.h < minY - 8 || vb.y > maxY + 8) continue;
-        const geom = obtenerGeometriaCuerdasCompas(vb, i, numC, mb);
-        const yTopC = Math.round(offY + geom.yTopCuerda - 2);
-        const hCuerdas = Math.max(12, Math.round((geom.yBotCuerda - geom.yTopCuerda) + 4));
-        const wMark = Math.max(14, Math.round(16 * geom.scale));
         const barObj = mb.bars?.find(b => b.bar?.staff?.track?.index === pistaVisibleTabIdx) || mb.bars?.[0];
         ((barObj && barObj.beats) || Array.of()).forEach(bb => {
-          const bx = (typeof bb.onNotesX === "number" && bb.onNotesX > 0) ? bb.onNotesX : (bb.visualBounds ? bb.visualBounds.x + 8 : geom.xIniCuerdas);
+          const bx = (typeof bb.onNotesX === "number" && bb.onNotesX > 0) ? bb.onNotesX : (bb.visualBounds ? bb.visualBounds.x + 8 : vb.x);
           const esGolpeInicial = Boolean(tabBeatSeleccionadoRef && bb.beat === tabBeatSeleccionadoRef);
           if (((bx >= minX - 12 && bx <= maxX + 12) || esGolpeInicial) && bb.beat) {
             tabBeatsSeleccionadosHojaSet.add(bb.beat);
-            if (capa) {
-              const mark = document.createElement("div");
-              mark.className = "at-sel-beats-box";
-              mark.style.cssText = `position:absolute; left:${Math.round(offX + bx - wMark * 0.5)}px; top:${yTopC}px; width:${wMark}px; height:${hCuerdas}px; background:rgba(37,99,235,0.28); border:1px solid #2563eb; pointer-events:none; z-index:26;`;
-              capa.appendChild(mark);
-            }
           }
         });
       }
+      pintarSeleccionBeatsEnHoja();
     }
 // ========== FIN BLOQUE 46C | JS - Gestos Pinch-Zoom y Selección Completa por Arrastre en Hoja ==========
 
