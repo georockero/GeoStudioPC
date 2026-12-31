@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V53-PC";
+    window.APP_BUILD_ID = "2026.12.31.V54-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9378,6 +9378,7 @@
     let tabCountInActivo = false, tabMetroActivo = false, tabUltimoBeatMetro = -1;
     let tabLatenciaSyncMs = Number(localStorage.getItem("geostudio_tab_sync_ms") || 0);
     let tabBeatSeleccionadoRef = null, tabNotaSeleccionadaRef = null;
+    let tabUltimoCompasVivoUI = -1;
 
     function actualizarTextoPistaActivaTab() {
       const lbl = document.getElementById("textoPistaActivaTab");
@@ -9468,6 +9469,11 @@
 
 // ========== INICIO BLOQUE 45D | JS - Detector Real de Líneas SVG y Geometría de Cuerdas por Renglón ==========
     let tabOrigenSeleccion = "hoja";
+    let tabCacheGeomSvgMap = new Map();
+
+    function invalidarCacheGeometriaSvgTab() {
+      tabCacheGeomSvgMap.clear();
+    }
 
     function obtenerMasterBarBoundsPorIndice(lookup, bIdx) {
       if (!lookup) return null;
@@ -9491,10 +9497,14 @@
     function obtenerGeometriaCuerdasCompas(vb, barIdx, numCuerdas, mbBounds = null) {
       const nC = Math.max(1, numCuerdas || 6);
       const scale = (alphaTabApi?.settings?.display?.scale) || 1.4;
+      const claveCache = `${pistaVisibleTabIdx}_${barIdx}_${nC}_${scale}`;
+      const hitCache = tabCacheGeomSvgMap.get(claveCache);
+      if (hitCache) return hitCache;
+
       const pasoFallback = 10.95 * scale;
       const maxGrosor = Math.max(2.0, 2.2 * scale);
       const sysVb = mbBounds?._sysVisualBounds || vb;
-      let yLineas = Array.of(), candYs = Array.of();
+      let yLineas = Array.of(), candYs = Array.of(), detectadoReal = false;
 
       try {
         const visor = document.getElementById("contenedorAlphaTab");
@@ -9547,14 +9557,13 @@
               for (let k = 1; k < nC && uniforme; k++) {
                 if (Math.abs((grupo[k] - grupo[k - 1]) - pasoG) > 2.0) uniforme = false;
               }
-              if (uniforme) { yLineas = grupo; break; }
+              if (uniforme) { yLineas = grupo; detectadoReal = true; break; }
             }
-            if (yLineas.length < nC) yLineas = candYs.slice(0, nC);
           }
         }
       } catch (e) {}
 
-      if (yLineas.length < nC) {
+      if (yLineas.length !== nC) {
         const yTop = sysVb.y + (26.8 * scale);
         yLineas = Array.from({ length: nC }, (_, i) => yTop + (i * pasoFallback));
       }
@@ -9568,7 +9577,9 @@
       if (b0X > xIniCuerdas && (b0X - xIniCuerdas) > (22 * scale)) {
         xIniCuerdas = Math.max(xIniCuerdas, b0X - (11 * scale));
       }
-      return { yLineas, yTopCuerda: yLineas[0], yBotCuerda: yLineas[nC - 1], xIniCuerdas, xFinCuerdas, paso, scale };
+      const res = { yLineas, yTopCuerda: yLineas[0], yBotCuerda: yLineas[nC - 1], xIniCuerdas, xFinCuerdas, paso, scale };
+      if (detectadoReal) tabCacheGeomSvgMap.set(claveCache, res);
+      return res;
     }
 // ========== FIN BLOQUE 45D | JS - Detector Real de Líneas SVG y Geometría de Cuerdas por Renglón ==========
 
@@ -9672,6 +9683,13 @@
     function posicionarCursorDirectoEnHoja(barIdx, tickRel, ticksCompas, beatExacto = null) {
       const visor = document.getElementById("contenedorAlphaTab");
       if (!visor || !alphaTabApi?.renderer?.boundsLookup) return null;
+
+      if (tabSonando && tabOrigenSeleccion === "grid" && tabCompasesSeleccionadosSet && tabCompasesSeleccionadosSet.size === 1 && !tabCompasesSeleccionadosSet.has(barIdx)) {
+        tabCompasesSeleccionadosSet.clear();
+        tabOrigenSeleccion = "hoja";
+        document.querySelectorAll(".gp5-bar-cell.seleccionado").forEach(el => el.classList.remove("seleccionado"));
+      }
+
       const lookup = alphaTabApi.renderer.boundsLookup;
       const mbBounds = obtenerMasterBarBoundsPorIndice(lookup, barIdx);
       if (!mbBounds?.visualBounds) return null;
@@ -9904,17 +9922,23 @@
 
     function aplicarPerfilVisualPistasTab(mostrarPartitura) {
       if (!alphaTabApi || !pistasTabActuales.length) return;
+      if (typeof invalidarCacheGeometriaSvgTab === "function") invalidarCacheGeometriaSvgTab();
+      const nuevoProfile = mostrarPartitura
+        ? window.alphaTab.StaveProfile.ScoreTab
+        : window.alphaTab.StaveProfile.Tab;
+      const cambioProfile = (alphaTabApi.settings.display.staveProfile !== nuevoProfile);
+
       pistasTabActuales.forEach((tr) => {
         (tr.staves || Array.of()).forEach((stf) => {
           stf.showStandardNotation = Boolean(mostrarPartitura);
           stf.showTablature = true;
         });
       });
-      alphaTabApi.settings.display.staveProfile = mostrarPartitura
-        ? window.alphaTab.StaveProfile.ScoreTab
-        : window.alphaTab.StaveProfile.Tab;
-      if (typeof aplicarConfigVisualAlphaTab === "function") aplicarConfigVisualAlphaTab(false);
-      else alphaTabApi.updateSettings();
+      if (cambioProfile) {
+        alphaTabApi.settings.display.staveProfile = nuevoProfile;
+        if (typeof aplicarConfigVisualAlphaTab === "function") aplicarConfigVisualAlphaTab(false);
+        else alphaTabApi.updateSettings();
+      }
       if (tabVerTodasLasPistas) alphaTabApi.renderTracks(pistasTabActuales);
       else alphaTabApi.renderTracks([pistasTabActuales[pistaVisibleTabIdx]]);
       if (typeof renderizarDiapasonTrackTab === "function") renderizarDiapasonTrackTab();
@@ -10191,23 +10215,26 @@
       }
 
       if (alphaTabApi.renderFinished && typeof alphaTabApi.renderFinished.on === "function") {
-        let timerRecalibrarRender = null;
+        let rafRender1 = 0, rafRender2 = 0;
         alphaTabApi.renderFinished.on(() => {
-          const ejecutarSincronizado = () => {
-            const fnPend = tabAccionPendienteTrasRender;
-            tabAccionPendienteTrasRender = null;
-            if (typeof fnPend === "function") {
-              fnPend();
-            } else if (tabSonando && typeof loopVisualTab === "function") {
-              loopVisualTab();
-            } else if (typeof recalibrarCursoresTrasRenderTab === "function") {
-              recalibrarCursoresTrasRenderTab();
-            }
-            finalizarTransicionSuaveHojaTab();
-          };
-          if (timerRecalibrarRender) clearTimeout(timerRecalibrarRender);
-          requestAnimationFrame(() => {
-            timerRecalibrarRender = setTimeout(ejecutarSincronizado, 35);
+          if (rafRender1) cancelAnimationFrame(rafRender1);
+          if (rafRender2) cancelAnimationFrame(rafRender2);
+          rafRender1 = requestAnimationFrame(() => {
+            rafRender1 = 0;
+            rafRender2 = requestAnimationFrame(() => {
+              rafRender2 = 0;
+              if (typeof invalidarCacheGeometriaSvgTab === "function") invalidarCacheGeometriaSvgTab();
+              const fnPend = tabAccionPendienteTrasRender;
+              tabAccionPendienteTrasRender = null;
+              if (typeof fnPend === "function") {
+                fnPend();
+              } else if (tabSonando && typeof loopVisualTab === "function") {
+                loopVisualTab();
+              } else if (typeof recalibrarCursoresTrasRenderTab === "function") {
+                recalibrarCursoresTrasRenderTab();
+              }
+              finalizarTransicionSuaveHojaTab();
+            });
           });
         });
       }
@@ -10742,6 +10769,8 @@
       tabCompasSeleccionadoIdx = Math.max(0, barObjetivo);
       const tr = pistasTabActuales[tIdx];
       const stf = tr && tr.staves && tr.staves[0];
+      const numCuerdas = (stf && Array.isArray(stf.tuning) && stf.tuning.length) ? stf.tuning.length : 6;
+      tabCuerdaActivaEdit = Math.max(1, Math.min(numCuerdas, Number(tabCuerdaActivaEdit) || numCuerdas));
       const bar = stf && stf.bars && stf.bars[tabCompasSeleccionadoIdx];
       tabBeatSeleccionadoRef = (bar && bar.voices && bar.voices[0] && bar.voices[0].beats && bar.voices[0].beats[0]) || null;
       tabNotaSeleccionadaRef = (tabBeatSeleccionadoRef && tabBeatSeleccionadoRef.notes && tabBeatSeleccionadoRef.notes[0]) || null;
@@ -10758,12 +10787,14 @@
         if (comp) saltarATiempoEnTablatura(comp.tIni, tabBeatSeleccionadoRef);
       };
 
-      if (cambioDePista && typeof iniciarTransicionSuaveHojaTab === "function") {
-        iniciarTransicionSuaveHojaTab(ejecutarPosicionTrasRender);
+      if (cambioDePista) {
+        if (typeof invalidarCacheGeometriaSvgTab === "function") invalidarCacheGeometriaSvgTab();
+        if (typeof iniciarTransicionSuaveHojaTab === "function") iniciarTransicionSuaveHojaTab(ejecutarPosicionTrasRender);
+        const mostrarPart = Boolean(document.getElementById("chkMostrarPartituraTab")?.checked);
+        aplicarPerfilVisualPistasTab(mostrarPart);
+      } else {
+        ejecutarPosicionTrasRender();
       }
-      const mostrarPart = Boolean(document.getElementById("chkMostrarPartituraTab")?.checked);
-      aplicarPerfilVisualPistasTab(mostrarPart);
-      if (!cambioDePista) ejecutarPosicionTrasRender();
     }
 // ========== FIN BLOQUE 49B | JS - Panel Inferior Clásico GP5 + Cambio Fluido de Pista Sincronizado ==========
 
@@ -10884,8 +10915,13 @@
         numSpan.textContent = String(c + 1);
         hCell.appendChild(numSpan);
         hCell.onclick = () => {
-          tabOrigenSeleccion = "grid";
-          actualizarRangoSeleccionCompases(c, c, pistaVisibleTabIdx);
+          tabOrigenSeleccion = tabSonando ? "hoja" : "grid";
+          if (tabSonando) {
+            tabCompasesSeleccionadosSet.clear();
+            document.querySelectorAll(".gp5-bar-cell.seleccionado").forEach(el => el.classList.remove("seleccionado"));
+          } else {
+            actualizarRangoSeleccionCompases(c, c, pistaVisibleTabIdx);
+          }
           seleccionarPistaYCompasDesdeGp5(pistaVisibleTabIdx, c, false);
         };
         headG.appendChild(hCell);
@@ -10975,16 +11011,25 @@
           cell.onpointerdown = (ev) => {
             if (ev.button === 2 && esActiva && tabCompasesSeleccionadosSet.has(c)) return;
             if (ev.button !== 0 && ev.button !== 2) return;
-            tabOrigenSeleccion = "grid";
             if (ev.button === 0) {
               tabArrastreSeleccionActivo = true;
               tabArrastreInicioBar = c;
             }
-            actualizarRangoSeleccionCompases(c, c, idx);
+            if (tabSonando && ev.button === 0) {
+              tabOrigenSeleccion = "hoja";
+              tabCompasesSeleccionadosSet.clear();
+              document.querySelectorAll(".gp5-bar-cell.seleccionado").forEach(el => el.classList.remove("seleccionado"));
+            } else {
+              tabOrigenSeleccion = "grid";
+              actualizarRangoSeleccionCompases(c, c, idx);
+            }
             seleccionarPistaYCompasDesdeGp5(idx, c, tabSonando && c === tabUltimoCompasVivoUI);
           };
           cell.onpointerenter = () => {
-            if (tabArrastreSeleccionActivo) actualizarRangoSeleccionCompases(tabArrastreInicioBar, c, idx);
+            if (tabArrastreSeleccionActivo && c !== tabArrastreInicioBar) {
+              tabOrigenSeleccion = "grid";
+              actualizarRangoSeleccionCompases(tabArrastreInicioBar, c, idx);
+            }
           };
           gRow.appendChild(cell);
         }
@@ -11770,10 +11815,9 @@
     }
 // ========== FIN BLOQUE 51C | JS - Centro de Dinámica y Velocity (GP5 + Groove) ==========
 
-// ========== INICIO BLOQUE 52A | JS - Speed Trainer, Mapa de Compases y Mástil Clickable 0-24 ==========
+// ========== INICIO BLOQUE 52A | JS - Speed Trainer y Mapa de Compases ==========
     let tabSpeedTrainerCfg = { activo: false, bpmIni: 90, bpmFin: 120, paso: 5 };
     let tabDiapasonVisible = false;
-    let tabUltimoCompasVivoUI = -1;
 
     function actualizarContadorCompasVivoUI(barIdx) {
       const b = Math.max(0, Number(barIdx) || 0);
@@ -11782,6 +11826,16 @@
       const tot = (alphaTabApi && alphaTabApi.score && alphaTabApi.score.masterBars) ? alphaTabApi.score.masterBars.length : 1;
       const btn = document.getElementById("btnContadorCompasVivo");
       if (btn) btn.innerText = `C: ${b + 1}/${tot}`;
+
+      if (tabSonando) {
+        tabCompasSeleccionadoIdx = b;
+        document.querySelectorAll("#gp5GridHead .gp5-head-cell").forEach((el, i) => {
+          el.classList.toggle("actual", i === b);
+        });
+        document.querySelectorAll("#gp5GridBody .gp5-bar-cell.actual").forEach(el => el.classList.remove("actual"));
+        const celdaVivo = document.querySelector(`#gp5GridBody .gp5-bar-cell[data-track-idx="${pistaVisibleTabIdx}"][data-bar-idx="${b}"]`);
+        if (celdaVivo) celdaVivo.classList.add("actual");
+      }
 
       const modalGrid = document.getElementById("modalCompasesGridTab");
       const contGrid = document.getElementById("contenedorGridCompasesTab");
@@ -11872,7 +11926,9 @@
       const celdaAct = cont.querySelector(".celda-compas-tab.actual");
       if (celdaAct) requestAnimationFrame(() => celdaAct.scrollIntoView({ behavior: "auto", block: "center" }));
     }
+// ========== FIN BLOQUE 52A | JS - Speed Trainer y Mapa de Compases ==========
 
+// ========== INICIO BLOQUE 52B | JS - Mástil Clickable 0-24 ==========
     function alternarDiapasonTab() {
       tabDiapasonVisible = !tabDiapasonVisible;
       const box = document.getElementById("boxDiapasonTab");
@@ -11973,9 +12029,9 @@
         }
       }
     }
-// ========== FIN BLOQUE 52A | JS - Speed Trainer, Mapa de Compases y Mástil Clickable 0-24 ==========
+// ========== FIN BLOQUE 52B | JS - Mástil Clickable 0-24 ==========
 
-// ========== INICIO BLOQUE 52B | JS - Afinaciones Predefinidas, Capo e Instrumentos General MIDI ==========
+// ========== INICIO BLOQUE 52C | JS - Afinaciones Predefinidas, Capo e Instrumentos General MIDI ==========
     const PRESETS_AFINACION_BASE = {
       "E Standard (E A D G B E)": new Array(64, 59, 55, 50, 45, 40),
       "Eb / Medio tono abajo": new Array(63, 58, 54, 49, 44, 39),
@@ -12056,7 +12112,9 @@
         cont.appendChild(row);
       });
     }
+// ========== FIN BLOQUE 52C | JS - Afinaciones Predefinidas, Capo e Instrumentos General MIDI ==========
 
+// ========== INICIO BLOQUE 52D | JS - Afinaciones Predefinidas, Capo e Instrumentos General MIDI ==========
     function cargarPresetAfinacionEnUI(nombrePreset) {
       if (!nombrePreset) return;
       const presets = obtenerPresetsAfinacionCompletos();
@@ -12140,7 +12198,7 @@
       cerrarModalTabId("modalAfinacionTab");
       elEstado.innerText = "✅ Afinación y Capo aplicados";
     }
-// ========== FIN BLOQUE 52B | JS - Afinaciones Predefinidas, Capo e Instrumentos General MIDI ==========
+// ========== FIN BLOQUE 52D | JS - Afinaciones Predefinidas, Capo e Instrumentos General MIDI ==========
 
 // ========== INICIO BLOQUE 53A | JS - Editor de Notas, Navegación GP5 Limpia Sin Silencios Basura y Batería ==========
     let tabClipboardBeat = null, tabClipboardBar = null;
@@ -15552,6 +15610,7 @@
 
     function aplicarConfigVisualAlphaTab(redibujar = true) {
       if (!alphaTabApi || !window.alphaTab) return;
+      if (typeof invalidarCacheGeometriaSvgTab === "function") invalidarCacheGeometriaSvgTab();
       const s = alphaTabApi.settings;
       const cfg = configAlphaTabVisual;
       const nuevoEsHoriz = (cfg.layoutMode === "horizontal");
