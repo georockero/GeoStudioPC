@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V40-PC";
+    window.APP_BUILD_ID = "2026.12.31.V41-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9544,7 +9544,7 @@
     }
 // ========== FIN BLOQUE 45D | JS - Detector Real de Líneas SVG y Diagnóstico Cursor X/Y ==========
 
-// ========== INICIO BLOQUE 45E | JS - Offset, Selección Compases, Púa Inferior y Dedos en Hoja ==========
+// ========== INICIO BLOQUE 45E | JS - Offset, Selección Compases, Púa Inferior y Dedos Estilo GP5 ==========
     function obtenerOffsetSurfaceVisor(visor) {
       const surf = visor ? visor.querySelector(".at-surface") : null;
       if (!visor || !surf) return { offX: 10, offY: 10 };
@@ -9598,33 +9598,42 @@
         if (!beatsB.length) continue;
         const g = obtenerGeometriaCuerdasCompas(mb.visualBounds, i, numC, mb);
 
+        const hayPuaEnFila = mostrarPua && beatsB.some(x => x.beat && !x.beat.isRest && Number(x.beat.pickStroke) > 0);
+        const yPuaTop = Math.round(offY + g.yBotCuerda + (22 * g.scale));
+        const yDedoTop = Math.round(offY + g.yBotCuerda + ((hayPuaEnFila ? 36 : 22) * g.scale));
+
         beatsB.forEach(bb => {
           const bt = bb.beat;
           if (!bt || bt.isRest) return;
           const bx = (typeof bb.onNotesX === "number" && bb.onNotesX > 0) ? bb.onNotesX : (bb.visualBounds ? bb.visualBounds.x + 8 : g.xIniCuerdas);
+
           if (mostrarPua && Number(bt.pickStroke) > 0) {
             const pEl = document.createElement("div");
             pEl.className = "geo-pick-bottom";
             pEl.textContent = Number(bt.pickStroke) === 1 ? "⊓" : "V";
-            pEl.style.cssText = `position:absolute; left:${Math.round(offX + bx - 7)}px; top:${Math.round(offY + g.yBotCuerda + 6 * g.scale)}px; width:14px; text-align:center; font-size:${Math.round(12 * g.scale)}px; font-weight:900; color:#111827; line-height:1; pointer-events:none; z-index:26;`;
+            pEl.style.cssText = `position:absolute; left:${Math.round(offX + bx - 7)}px; top:${yPuaTop}px; width:14px; text-align:center; font-size:${Math.round(11.5 * g.scale)}px; font-weight:900; color:#111827; line-height:1; pointer-events:none; z-index:26;`;
             capa.appendChild(pEl);
           }
-          (bt.notes || Array.of()).forEach(n => {
+
+          const notasOrdenadas = (bt.notes || Array.of()).slice().sort((a, b) => (Number(b.string) || 1) - (Number(a.string) || 1));
+          let filaDedo = 0;
+          notasOrdenadas.forEach(n => {
             const f = Number(n.leftHandFinger);
             if (!isNaN(f) && f >= 0 && f <= 4) {
-              const idxVis = numC - Math.max(1, Math.min(numC, Number(n.string) || 1));
-              const yC = offY + (g.yLineas[idxVis] ?? g.yTopCuerda);
+              const sz = Math.max(12, Math.round(13.5 * g.scale));
               const fEl = document.createElement("div");
               fEl.className = "geo-finger-badge";
               fEl.textContent = nombresDedo[f];
-              fEl.style.cssText = `position:absolute; left:${Math.round(offX + bx + 6 * g.scale)}px; top:${Math.round(yC - 8 * g.scale)}px; font-size:${Math.max(9, Math.round(9.5 * g.scale))}px; font-weight:900; color:#1d4ed8; background:rgba(255,255,255,0.88); border-radius:3px; padding:0 2px; line-height:1.1; pointer-events:none; z-index:26;`;
+              fEl.style.cssText = `position:absolute; left:${Math.round(offX + bx - sz * 0.5)}px; top:${yDedoTop + filaDedo * (sz + 2)}px; width:${sz}px; height:${sz}px; border:1.2px solid #111827; border-radius:50%; background:#ffffff; color:#111827; font-size:${Math.max(8, Math.round(9 * g.scale))}px; font-weight:800; display:flex; align-items:center; justify-content:center; line-height:1; pointer-events:none; z-index:26;`;
               capa.appendChild(fEl);
+              filaDedo++;
             }
           });
         });
       }
     }
-// ========== FIN BLOQUE 45E | JS - Offset, Selección Compases, Púa Inferior y Dedos en Hoja ==========
+// ========== FIN BLOQUE 45E | JS - Offset, Selección Compases, Púa Inferior y Dedos Estilo GP5 ==========
+
 
 // ========== INICIO BLOQUE 45F | JS - Cursor Cuadrito Amarillo GP5 Calibrado X/Y, Auto-Scroll y Recalibración ==========
     function posicionarCuadritoNotaSeleccionada(beatBounds, vb, geom, offX = 0, offY = 0) {
@@ -9963,7 +9972,7 @@
     }
 // ========== FIN BLOQUE 46B | JS - Clic Directo en Cuerda Real, Doble Clic Compás y Auto-Ajuste de Hoja GP8 ==========
 
-// ========== INICIO BLOQUE 46C | JS - Gestos Pinch-Zoom y Selección Completa por Arrastre en Hoja ==========
+// ========== INICIO BLOQUE 46C | JS - Gestos Pinch-Zoom y Selección Continua por Arrastre en Hoja ==========
     let tabBeatsSeleccionadosHojaSet = new Set();
     let tabIgnorarLimpiezaUndoUnaVez = false;
     let tabRestaurandoPosUndo = null;
@@ -10040,37 +10049,60 @@
       if (!visor || !alphaTabApi?.renderer?.boundsLookup || !pistasTabActuales.length) return;
       const { offX, offY } = (typeof obtenerOffsetSurfaceVisor === "function") ? obtenerOffsetSurfaceVisor(visor) : { offX: 10, offY: 10 };
       const sx1 = x1 - offX, sy1 = y1 - offY, sx2 = x2 - offX, sy2 = y2 - offY;
-      const minX = Math.min(sx1, sx2), maxX = Math.max(sx1, sx2);
-      const minY = Math.min(sy1, sy2), maxY = Math.max(sy1, sy2);
-      if ((maxX - minX) < 8 && (maxY - minY) < 8) { pintarSeleccionBeatsEnHoja(); return; }
+      if (Math.hypot(sx2 - sx1, sy2 - sy1) < 8) { pintarSeleccionBeatsEnHoja(); return; }
 
       const lookup = alphaTabApi.renderer.boundsLookup;
       const totalBars = (alphaTabApi.score?.masterBars || Array.of()).length;
+      const listaLineal = Array.of();
+      let idxIni = -1, idxFin = -1, mejorD1 = Infinity, mejorD2 = Infinity;
+
       for (let i = 0; i < totalBars; i++) {
         const mb = obtenerMasterBarBoundsPorIndice(lookup, i);
         if (!mb?.visualBounds) continue;
         const vb = mb.visualBounds;
-        if (vb.y + vb.h < minY - 8 || vb.y > maxY + 8) continue;
+        const yc = vb.y + (vb.h * 0.5);
         const barObj = mb.bars?.find(b => b.bar?.staff?.track?.index === pistaVisibleTabIdx) || mb.bars?.[0];
         ((barObj && barObj.beats) || Array.of()).forEach(bb => {
+          if (!bb.beat) return;
           const bx = (typeof bb.onNotesX === "number" && bb.onNotesX > 0) ? bb.onNotesX : (bb.visualBounds ? bb.visualBounds.x + 8 : vb.x);
-          const esGolpeInicial = Boolean(tabBeatSeleccionadoRef && bb.beat === tabBeatSeleccionadoRef);
-          if (((bx >= minX - 12 && bx <= maxX + 12) || esGolpeInicial) && bb.beat) {
-            tabBeatsSeleccionadosHojaSet.add(bb.beat);
+          const ord = listaLineal.length;
+          listaLineal.push(bb.beat);
+          if (tabBeatSeleccionadoRef && bb.beat === tabBeatSeleccionadoRef) { idxIni = ord; mejorD1 = 0; }
+          else if (mejorD1 > 0) {
+            const d1 = Math.hypot(bx - sx1, (yc - sy1) * 1.4);
+            if (d1 < mejorD1) { mejorD1 = d1; idxIni = ord; }
           }
+          const d2 = Math.hypot(bx - sx2, (yc - sy2) * 1.4);
+          if (d2 < mejorD2) { mejorD2 = d2; idxFin = ord; }
         });
+      }
+
+      if (idxIni >= 0 && idxFin >= 0) {
+        const a = Math.min(idxIni, idxFin), b = Math.max(idxIni, idxFin);
+        for (let k = a; k <= b; k++) tabBeatsSeleccionadosHojaSet.add(listaLineal[k]);
       }
       pintarSeleccionBeatsEnHoja();
     }
-// ========== FIN BLOQUE 46C | JS - Gestos Pinch-Zoom y Selección Completa por Arrastre en Hoja ==========
+// ========== FIN BLOQUE 46C | JS - Gestos Pinch-Zoom y Selección Continua por Arrastre en Hoja ==========
 
-// ========== INICIO BLOQUE 46D | JS - Eventos del Visor, RenderFinished y ScoreLoaded de AlphaTab ==========
+// ========== INICIO BLOQUE 46D | JS - Eventos del Visor, Auto-Scroll Lento al Arrastrar y RenderFinished ==========
     function vincularEventosAlphaTab() {
       if (!alphaTabApi) return;
       const visor = document.getElementById("contenedorAlphaTab");
       if (visor && !visor._scrollManualVinculado) {
         visor._scrollManualVinculado = true;
-        let dragIni = null;
+        let dragIni = null, ultClientX = 0, ultClientY = 0, timerAutoDrag = null;
+
+        const detenerAutoScrollDrag = () => {
+          if (timerAutoDrag) { clearInterval(timerAutoDrag); timerAutoDrag = null; }
+        };
+
+        const actualizarSeleccionEnCliente = (cx, cy) => {
+          if (!dragIni) return;
+          const rect = visor.getBoundingClientRect();
+          seleccionarRangoBeatsEnHoja(dragIni.x, dragIni.y, (cx - rect.left) + visor.scrollLeft, (cy - rect.top) + visor.scrollTop);
+        };
+
         visor.addEventListener("pointerdown", (ev) => {
           tabAutoScrollPausadoHasta = performance.now() + 3000;
           if (ev.button === 0 && typeof ev.clientX === "number") {
@@ -10078,6 +10110,7 @@
             const xH = (ev.clientX - rect.left) + visor.scrollLeft;
             const yH = (ev.clientY - rect.top) + visor.scrollTop;
             dragIni = { x: xH, y: yH };
+            ultClientX = ev.clientX; ultClientY = ev.clientY;
             tabBeatsSeleccionadosHojaSet.clear();
             visor.querySelectorAll(".at-sel-beats-box").forEach(el => el.remove());
             manejarClicDirectoHojaTab(xH, yH);
@@ -10088,12 +10121,30 @@
           const rect = visor.getBoundingClientRect();
           seleccionarCompasCompletoPorDobleClicHoja((ev.clientX - rect.left) + visor.scrollLeft, (ev.clientY - rect.top) + visor.scrollTop);
         });
-        visor.addEventListener("pointermove", (ev) => {
-          if (!dragIni || !(ev.buttons & 1)) return;
-          const rect = visor.getBoundingClientRect();
-          seleccionarRangoBeatsEnHoja(dragIni.x, dragIni.y, (ev.clientX - rect.left) + visor.scrollLeft, (ev.clientY - rect.top) + visor.scrollTop);
+        window.addEventListener("pointermove", (ev) => {
+          if (!dragIni) return;
+          if (!(ev.buttons & 1)) { dragIni = null; detenerAutoScrollDrag(); return; }
+          ultClientX = ev.clientX; ultClientY = ev.clientY;
+          actualizarSeleccionEnCliente(ultClientX, ultClientY);
+          if (!timerAutoDrag) {
+            timerAutoDrag = setInterval(() => {
+              if (!dragIni) { detenerAutoScrollDrag(); return; }
+              const r = visor.getBoundingClientRect();
+              const borde = 28;
+              let dx = 0, dy = 0;
+              if (ultClientY > r.bottom - borde) dy = Math.min(9, 3 + Math.round((ultClientY - (r.bottom - borde)) * 0.14));
+              else if (ultClientY < r.top + borde) dy = -Math.min(9, 3 + Math.round(((r.top + borde) - ultClientY) * 0.14));
+              if (ultClientX > r.right - borde) dx = Math.min(9, 3 + Math.round((ultClientX - (r.right - borde)) * 0.14));
+              else if (ultClientX < r.left + borde) dx = -Math.min(9, 3 + Math.round(((r.left + borde) - ultClientX) * 0.14));
+              if (dx !== 0 || dy !== 0) {
+                visor.scrollLeft += dx;
+                visor.scrollTop += dy;
+                actualizarSeleccionEnCliente(ultClientX, ultClientY);
+              }
+            }, 35);
+          }
         });
-        visor.addEventListener("pointerup", () => { dragIni = null; });
+        window.addEventListener("pointerup", () => { dragIni = null; detenerAutoScrollDrag(); });
         visor.addEventListener("wheel", () => { tabAutoScrollPausadoHasta = performance.now() + 3000; }, { passive: true });
         vincularGestosPinchZoomTab(visor);
       }
@@ -10102,9 +10153,7 @@
         let timerRecalibrarRender = null;
         alphaTabApi.renderFinished.on(() => {
           const ejecutarRecalibracion = () => {
-            if (!tabSonando && typeof recalibrarCursoresTrasRenderTab === "function") {
-              recalibrarCursoresTrasRenderTab();
-            }
+            if (!tabSonando && typeof recalibrarCursoresTrasRenderTab === "function") recalibrarCursoresTrasRenderTab();
           };
           requestAnimationFrame(ejecutarRecalibracion);
           if (timerRecalibrarRender) clearTimeout(timerRecalibrarRender);
@@ -10112,6 +10161,12 @@
         });
       }
 
+      if (typeof vincularScoreLoadedAlphaTab === "function") vincularScoreLoadedAlphaTab();
+    }
+// ========== FIN BLOQUE 46D | JS - Eventos del Visor, Auto-Scroll Lento al Arrastrar y RenderFinished ==========
+// ========== INICIO BLOQUE 46E | JS - Manejador ScoreLoaded y Restauración de Estado en AlphaTab ==========
+    function vincularScoreLoadedAlphaTab() {
+      if (!alphaTabApi || !alphaTabApi.scoreLoaded) return;
       alphaTabApi.scoreLoaded.on(async (score) => {
         if (typeof tabRestaurandoUndoEnCurso !== "undefined") tabRestaurandoUndoEnCurso = false;
         const esRecargaUndo = tabIgnorarLimpiezaUndoUnaVez;
@@ -10216,7 +10271,7 @@
         if (!esRecargaUndo) guardarTabRecienteYEstado();
       });
     }
-// ========== FIN BLOQUE 46D | JS - Eventos del Visor, RenderFinished y ScoreLoaded de AlphaTab ==========
+// ========== FIN BLOQUE 46E | JS - Manejador ScoreLoaded y Restauración de Estado en AlphaTab ==========
 
 // ========== INICIO BLOQUE 47A | JS - Lector XML GPIF (Guitar Pro 8) y Dinámicas Individuales ==========
     let tabMapaDinamicasGp8Actual = null;
@@ -13855,7 +13910,7 @@
     }
 // ========== FIN BLOQUE 55F | JS - Teclado GP5 (Silencio Explícito a Voluntad, Supr Compás y Atajos) ==========
 
-// ========== INICIO BLOQUE 55G | JS - Controlador de Teclado GP5 (Figura Activa en Silencios, Home y Flechas) ==========
+// ========== INICIO BLOQUE 55G | JS - Controlador de Teclado GP5 (Anti-Rebote, Figura Activa, Home y Flechas) ==========
     (function inicializarAtajosTecladoTabsPC() {
       let ultimoDigitoTabMs = 0, ultimoDigitoTabVal = 0;
 
@@ -13902,10 +13957,10 @@
         if (e.code === "Space") { e.preventDefault(); alternarPlayTablatura(); return; }
         if (!alphaTabApi?.score || !pistasTabActuales.length) return;
 
-        if (e.key === "Home") { e.preventDefault(); if (typeof irAlPrincipioTablatura === "function") irAlPrincipioTablatura(); return; }
-        if (e.key === "ArrowLeft") { e.preventDefault(); navegarGolpeEditorTab(-1); renderizarMezcladorPistasTab(); return; }
-        if (e.key === "ArrowRight") { e.preventDefault(); navegarGolpeEditorTab(1); renderizarMezcladorPistasTab(); return; }
-        if (e.key.toLowerCase() === "r") { e.preventDefault(); aplicarSilencioAVoluntadEdit(); renderizarMezcladorPistasTab(); return; }
+        if (e.key === "Home") { ultimoDigitoTabVal = 0; e.preventDefault(); if (typeof irAlPrincipioTablatura === "function") irAlPrincipioTablatura(); return; }
+        if (e.key === "ArrowLeft") { ultimoDigitoTabVal = 0; e.preventDefault(); navegarGolpeEditorTab(-1); renderizarMezcladorPistasTab(); return; }
+        if (e.key === "ArrowRight") { ultimoDigitoTabVal = 0; e.preventDefault(); navegarGolpeEditorTab(1); renderizarMezcladorPistasTab(); return; }
+        if (e.key.toLowerCase() === "r") { ultimoDigitoTabVal = 0; e.preventDefault(); aplicarSilencioAVoluntadEdit(); renderizarMezcladorPistasTab(); return; }
 
         const tr = pistasTabActuales[pistaVisibleTabIdx];
         const stf = tr?.staves?.[0];
@@ -13913,6 +13968,7 @@
         const numCuerdas = esBat ? 6 : ((stf && Array.isArray(stf.tuning) && stf.tuning.length) ? stf.tuning.length : 6);
 
         if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+          ultimoDigitoTabVal = 0;
           e.preventDefault();
           const curActual = Math.max(1, Math.min(numCuerdas, Number(tabCuerdaActivaEdit) || numCuerdas));
           tabCuerdaActivaEdit = Math.max(1, Math.min(numCuerdas, curActual + (e.key === "ArrowUp" ? 1 : -1)));
@@ -13926,6 +13982,7 @@
         }
 
         if (e.key === "Delete" || e.key === "Backspace") {
+          ultimoDigitoTabVal = 0;
           e.preventDefault();
           if (tabBeatsSeleccionadosHojaSet?.size > 0) {
             guardarSnapshotDeshacerEdit();
@@ -13953,13 +14010,19 @@
 
         if (/^[0-9]$/.test(e.key)) {
           e.preventDefault();
+          if (e.repeat) return;
           const dig = Number(e.key), ahora = performance.now();
+          const dt = ahora - ultimoDigitoTabMs;
+          if (dt > 0 && dt < 55) return;
           const maxNum = esBat ? 87 : 24;
           let numFinal = dig;
-          if ((ahora - ultimoDigitoTabMs) < 950 && ultimoDigitoTabVal > 0 && (ultimoDigitoTabVal * 10 + dig) <= maxNum) {
+          if (dt >= 55 && dt <= 420 && ultimoDigitoTabVal > 0 && (ultimoDigitoTabVal * 10 + dig) <= maxNum) {
             numFinal = ultimoDigitoTabVal * 10 + dig;
+            ultimoDigitoTabVal = 0;
+          } else {
+            ultimoDigitoTabVal = dig;
           }
-          ultimoDigitoTabMs = ahora; ultimoDigitoTabVal = dig;
+          ultimoDigitoTabMs = ahora;
 
           if (esBat) {
             if (numFinal >= 27 && numFinal <= 87) {
@@ -13992,7 +14055,7 @@
         }
       });
     })();
-// ========== FIN BLOQUE 55G | JS - Controlador de Teclado GP5 (Figura Activa en Silencios, Home y Flechas) ==========
+// ========== FIN BLOQUE 55G | JS - Controlador de Teclado GP5 (Anti-Rebote, Figura Activa, Home y Flechas) ==========
 
 // ========== INICIO BLOQUE 55H | JS - Exportador GP7 Nativo, Whammy Bar, Tuplets y Barras Especiales ==========
     function exportarGuitarProNativoTab() {
@@ -15345,7 +15408,7 @@
         padX: 6,
         padY: 8,
         rhythmMode: "ShowWithBars",
-        rhythmHeight: 26,
+        rhythmHeight: 20,
         elements: elems
       };
     }
@@ -15356,7 +15419,7 @@
         const raw = localStorage.getItem(STORAGE_KEY_ALPHATAB_CFG);
         if (raw) {
           const parsed = JSON.parse(raw);
-          return { ...def, ...parsed, elements: { ...def.elements, ...(parsed.elements || {}) } };
+          return { ...def, ...parsed, rhythmHeight: 20, elements: { ...def.elements, ...(parsed.elements || {}) } };
         }
       } catch (e) {}
       return def;
@@ -15388,10 +15451,7 @@
 
       if (window.alphaTab.TabRhythmMode && s.notation) {
         s.notation.rhythmMode = window.alphaTab.TabRhythmMode[cfg.rhythmMode] ?? window.alphaTab.TabRhythmMode.ShowWithBars;
-        s.notation.rhythmHeight = Number(cfg.rhythmHeight) || 26;
-        if ("fingeringMode" in s.notation && window.alphaTab.FingeringMode) {
-          s.notation.fingeringMode = window.alphaTab.FingeringMode.SingleNoteEffectBand;
-        }
+        s.notation.rhythmHeight = 20;
       }
 
       const enumEl = window.alphaTab.notation && window.alphaTab.notation.ScoreSubElement;
@@ -15399,7 +15459,8 @@
         ELEMENTOS_ALPHATAB_LISTA.forEach(item => {
           const code = enumEl[item.id];
           if (typeof code === "number") {
-            s.notation.elements.set(code, Boolean(cfg.elements[item.id]));
+            const activo = (item.id === "PickStroke") ? false : Boolean(cfg.elements[item.id]);
+            s.notation.elements.set(code, activo);
           }
         });
       }
@@ -15419,7 +15480,7 @@
         alphaTabApi = new window.alphaTab.AlphaTabApi(visor, {
           core: { fontDirectory: esApkLocal ? "libs/font/" : `${cdnBase}/font/`, useWorkers: false },
           display: { scale: tabZoomActual, layoutMode: s.display.layoutMode, staveProfile: s.display.staveProfile, barsPerRow: s.display.barsPerRow, stretchForce: s.display.stretchForce, padding: s.display.padding },
-          notation: { rhythmMode: s.notation.rhythmMode, rhythmHeight: s.notation.rhythmHeight },
+          notation: { rhythmMode: s.notation.rhythmMode, rhythmHeight: 20 },
           player: { enablePlayer: true, enableCursor: true, enableUserInteraction: false, scrollElement: visor, scrollMode: window.alphaTab.ScrollMode.Off }
         });
         vincularEventosAlphaTab();
