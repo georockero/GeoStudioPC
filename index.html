@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.30.V26-PC";
+    window.APP_BUILD_ID = "2026.12.30.V27-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -14344,7 +14344,7 @@
     };
 // ========== FIN BLOQUE 55M | JS - Edición en Lote sobre Selección Azul e Indicador Llenado Compás Exacto ==========
 
-// ========== INICIO BLOQUE 55N | JS - Copiar, Cortar y Pegar Compases vía XML Puro (Con Cartel Diagnóstico) ==========
+// ========== INICIO BLOQUE 55N | JS - Copiar, Cortar y Pegar Compases vía DOMParser XML (Con Cartel) ==========
     function mostrarDiagnosticoPegadoEnPantalla(titulo, detalle) {
       let box = document.getElementById("geoDiagCopiarPegarBox");
       if (!box) {
@@ -14357,35 +14357,40 @@
     }
 
     function extraerMedidasPorPistaDesdeXml(xmlStr) {
+      const doc = new DOMParser().parseFromString(xmlStr, "text/xml");
+      const ser = new XMLSerializer();
       const mapaPistas = new Array();
-      const rePart = /<part id="P(\d+)">([\s\S]*?)<\/part>/g;
-      let mPart;
-      while ((mPart = rePart.exec(xmlStr)) !== null) {
+      doc.querySelectorAll("part").forEach(partNode => {
         const medidas = new Array();
-        const reMeas = /<measure number="\d+">([\s\S]*?)<\/measure>/g;
-        let mMeas;
-        while ((mMeas = reMeas.exec(mPart[2])) !== null) {
-          medidas.push(mMeas[1]);
-        }
+        partNode.querySelectorAll("measure").forEach(measNode => {
+          let inner = "";
+          Array.from(measNode.childNodes).forEach(ch => {
+            inner += ser.serializeToString(ch);
+          });
+          medidas.push(inner);
+        });
         mapaPistas.push(medidas);
-      }
+      });
       return mapaPistas;
     }
 
     function ensamblarXmlConMedidas(xmlBase, mapaPistas) {
-      let idxP = 0;
-      return xmlBase.replace(/<part id="P\d+">[\s\S]*?<\/part>/g, (bloqueOrig) => {
-        const medidas = mapaPistas[idxP++];
-        if (!medidas) return bloqueOrig;
-        const mId = bloqueOrig.match(/<part id="(P\d+)">/);
-        const pId = mId ? mId[1] : `P${idxP}`;
-        let cuerpo = `  <part id="${pId}">\n`;
-        medidas.forEach((inner, idxM) => {
-          cuerpo += `    <measure number="${idxM + 1}">${inner}</measure>\n`;
+      const doc = new DOMParser().parseFromString(xmlBase, "text/xml");
+      const ser = new XMLSerializer();
+      const parts = Array.from(doc.querySelectorAll("part"));
+      parts.forEach((partNode, pIdx) => {
+        const medidas = mapaPistas[pIdx];
+        if (!medidas) return;
+        const pId = partNode.getAttribute("id") || `P${pIdx + 1}`;
+        let nuevoPartXml = `<part id="${pId}">\n`;
+        medidas.forEach((inner, mIdx) => {
+          nuevoPartXml += `  <measure number="${mIdx + 1}">${inner}</measure>\n`;
         });
-        cuerpo += `  </part>`;
-        return cuerpo;
+        nuevoPartXml += `</part>`;
+        const nuevoNode = new DOMParser().parseFromString(nuevoPartXml, "text/xml").documentElement;
+        partNode.parentNode.replaceChild(doc.importNode(nuevoNode, true), partNode);
       });
+      return ser.serializeToString(doc);
     }
 
     function recargarScoreDesdeXmlTexto(xmlStr, barDestino, beatDestino, pistaDestino) {
@@ -14417,10 +14422,8 @@
         const medidasCopiadas = pistasOrigen.map(tIdx => {
           const arrM = mapaPistas[tIdx] || new Array();
           return indices.map(bIdx => {
-            let contenido = arrM[bIdx] || `\n      <note><rest/><duration>480</duration><type>quarter</type></note>\n    `;
-            if (bIdx === 0) {
-              contenido = contenido.replace(/<attributes>[\s\S]*?<\/attributes>\s*/g, "").replace(/<sound[^>]*\/>\s*/g, "");
-            }
+            let contenido = arrM[bIdx] || `<note><rest/><duration>480</duration><type>quarter</type></note>`;
+            contenido = contenido.replace(/<attributes>[\s\S]*?<\/attributes>/g, "").replace(/<sound[^>]*\/>/g, "");
             return contenido;
           });
         });
@@ -14434,8 +14437,8 @@
           pistasOrigen.forEach(tIdx => {
             indices.forEach(bIdx => {
               if (!mapaPistas[tIdx]) return;
-              const attrC1 = bIdx === 0 ? (mapaPistas[tIdx][0]?.match(/<attributes>[\s\S]*?<\/attributes>\s*<sound[^>]*\/>/)?.[0] || "") : "";
-              mapaPistas[tIdx][bIdx] = `${attrC1}\n      <note><rest/><duration>480</duration><type>quarter</type></note>\n    `;
+              const attrC1 = bIdx === 0 ? (mapaPistas[tIdx][0]?.match(/<attributes>[\s\S]*?<\/attributes>/)?.[0] || "") + (mapaPistas[tIdx][0]?.match(/<sound[^>]*\/>/)?.[0] || "") : "";
+              mapaPistas[tIdx][bIdx] = `${attrC1}<note><rest/><duration>480</duration><type>quarter</type></note>`;
             });
           });
           const xmlCortado = ensamblarXmlConMedidas(xmlActual, mapaPistas);
@@ -14443,8 +14446,8 @@
         }
 
         mostrarDiagnosticoPegadoEnPantalla(
-          cortar ? "COMPÁS CORTADO (XML)" : "COMPÁS COPIADO (XML)",
-          `Pista: ${pistasTabActuales[pistaVisibleTabIdx]?.name || ""} (${todasLasPistas ? "Todas" : "Solo esta"})\nCompases: [${indices.map(x => x + 1).join(", ")}]\nFrets capturados: [${fretsCop.map(x => x.replace(/<\/?fret>/g, "")).join(",") || "NINGUNO"}]`
+          cortar ? "COMPÁS CORTADO (DOM)" : "COMPÁS COPIADO (DOM)",
+          `Pista: ${pistasTabActuales[pistaVisibleTabIdx]?.name || ""} · PistasXML: ${mapaPistas.length}\nCompases: [${indices.map(x => x + 1).join(", ")}]\nFrets capturados: [${fretsCop.map(x => x.replace(/<\/?fret>/g, "")).join(",") || "NINGUNO"}]`
         );
       } catch (err) {
         mostrarDiagnosticoPegadoEnPantalla("ERROR AL COPIAR", String(err && err.stack ? err.stack : err));
@@ -14468,7 +14471,7 @@
 
         mapaPistas.forEach(arrM => {
           while (arrM.length < necesarios) {
-            arrM.push(`\n      <note><rest/><duration>480</duration><type>quarter</type></note>\n    `);
+            arrM.push(`<note><rest/><duration>480</duration><type>quarter</type></note>`);
           }
         });
 
@@ -14480,14 +14483,14 @@
 
           listaMed.forEach((innerXml, off) => {
             const destIdx = compasDestIni + off;
-            let limpio = innerXml.replace(/<attributes>[\s\S]*?<\/attributes>\s*/g, "").replace(/<sound[^>]*\/>\s*/g, "");
+            let limpio = innerXml.replace(/<attributes>[\s\S]*?<\/attributes>/g, "").replace(/<sound[^>]*\/>/g, "");
             limpio = limpio.replace(/<string>(\d+)<\/string>/g, (_, sNum) => {
               const sClamped = Math.max(1, Math.min(maxCuerdasDest, Number(sNum) || 1));
               return `<string>${sClamped}</string>`;
             });
             if (destIdx === 0) {
-              const attrOrig = arrDest[0]?.match(/<attributes>[\s\S]*?<\/attributes>\s*<sound[^>]*\/>/)?.[0] || "";
-              arrDest[0] = `${attrOrig}\n${limpio}`;
+              const attrOrig = (arrDest[0]?.match(/<attributes>[\s\S]*?<\/attributes>/)?.[0] || "") + (arrDest[0]?.match(/<sound[^>]*\/>/)?.[0] || "");
+              arrDest[0] = `${attrOrig}${limpio}`;
             } else {
               arrDest[destIdx] = limpio;
             }
@@ -14501,14 +14504,14 @@
 
         const fretsTot = (xmlFinal.match(/<fret>\d+<\/fret>/g) || new Array()).map(x => x.replace(/<\/?fret>/g, ""));
         mostrarDiagnosticoPegadoEnPantalla(
-          "COMPÁS PEGADO (XML)",
+          "COMPÁS PEGADO (DOM)",
           `Destino: ${pistasTabActuales[pistaDestIdx]?.name || ""} · C${compasDestIni + 1}\nFrets totales en hoja: [${fretsTot.join(",") || "NINGUNO"}]`
         );
       } catch (err) {
         mostrarDiagnosticoPegadoEnPantalla("ERROR AL PEGAR", String(err && err.stack ? err.stack : err));
       }
     }
-// ========== FIN BLOQUE 55N | JS - Copiar, Cortar y Pegar Compases vía XML Puro (Con Cartel Diagnóstico) ==========
+// ========== FIN BLOQUE 55N | JS - Copiar, Cortar y Pegar Compases vía DOMParser XML (Con Cartel) ==========
 
 // ========== INICIO BLOQUE 55O | JS - Funciones Menú Compás, Métrica, Diagramas de Acorde y Duración ==========
     const BIBLIOTECA_DIAGRAMAS_ACORDES = {
