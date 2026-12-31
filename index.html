@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V56-PC";
+    window.APP_BUILD_ID = "2026.12.31.V57-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -2499,6 +2499,12 @@
             </span>
           </div>
           <div class="gp5-tracks-body" id="gp5TracksBody"></div>
+          <div id="gp5TracksFoot" style="display:grid; grid-template-columns:152px 46px 164px 1fr; align-items:center; height:25px; flex-shrink:0; background:var(--geo-bg); border-top:1px solid var(--geo-borde-sutil); padding:0 6px; font-size:11px; font-weight:800; color:var(--geo-acento);">
+            <span></span>
+            <span></span>
+            <span style="text-align:right; padding-right:8px;">Master</span>
+            <div id="boxMasterSliderGp5" style="display:flex; align-items:center;" title="Volumen Master Global (12 = 0 dB · Doble clic para 12)"></div>
+          </div>
         </div>
         <div class="gp5-grid-pane" id="gp5GridPane">
           <div class="gp5-grid-head" id="gp5GridHead"></div>
@@ -10337,15 +10343,16 @@
         const chkP = document.getElementById("chkMostrarPartituraTab");
         if (chkP) chkP.checked = mostrarPart;
 
+        const esArchivoGp = /\.(gp|gp3|gp4|gp5)$/i.test(tabNombreArchivoActual || "");
         if (!esRecargaUndo || !tabMezclaTracks.length) {
           tabMezclaTracks = pistasTabActuales.map((tr, idx) => {
             const g = (previo && Array.isArray(previo.pistas) && previo.pistas[idx]) ? previo.pistas[idx] : null;
             const pb = tr?.playbackInfo;
-            const volArchivo = (typeof pb?.volume === "number" && pb.volume >= 0 && pb.volume <= 16) ? Math.max(0.15, pb.volume / 16) : 1.0;
-            const panArchivo = (typeof pb?.balance === "number" && pb.balance >= 0 && pb.balance <= 16) ? Math.max(-1, Math.min(1, (pb.balance - 8) / 8)) : 0;
+            const volArchivo = (esArchivoGp && typeof pb?.volume === "number" && pb.volume >= 0 && pb.volume <= 16) ? (pb.volume / 16) : 0.75;
+            const panArchivo = (esArchivoGp && typeof pb?.balance === "number" && pb.balance >= 0 && pb.balance <= 16) ? Math.max(-1, Math.min(1, (pb.balance - 8) / 8)) : 0;
             return {
-              mute: g ? Boolean(g.mute) : Boolean(pb?.isMute),
-              solo: g ? Boolean(g.solo) : Boolean(pb?.isSolo),
+              mute: g ? Boolean(g.mute) : Boolean(esArchivoGp && pb?.isMute),
+              solo: g ? Boolean(g.solo) : Boolean(esArchivoGp && pb?.isSolo),
               vol: (g && typeof g.vol === "number") ? g.vol : volArchivo,
               pan: (g && typeof g.pan === "number") ? g.pan : panArchivo,
               nombreGM: ""
@@ -10956,11 +10963,26 @@
 // ========== FIN BLOQUE 49C | JS - Selección de Compases por Pista, Sliders GP5 y Edición Inline ==========
 
 // ========== INICIO BLOQUE 49D | JS - Renderizado de Tabla de Pistas GP5 y Cuadrícula de Compases ==========
+    let tabVolumenMaster16 = 12;
+
+    function actualizarVolumenMasterTab(v16) {
+      tabVolumenMaster16 = Math.max(0, Math.min(16, Number(v16) || 0));
+      if (typeof tabBusGainMaestro !== "undefined" && tabBusGainMaestro && audioCtx) {
+        tabBusGainMaestro.gain.setTargetAtTime((tabVolumenMaster16 / 12) * 0.88, audioCtx.currentTime, 0.015);
+      }
+    }
+
     function renderizarMezcladorPistasTab() {
       const bodyT = document.getElementById("gp5TracksBody");
       const headG = document.getElementById("gp5GridHead");
       const bodyG = document.getElementById("gp5GridBody");
+      const boxMaster = document.getElementById("boxMasterSliderGp5");
       if (!bodyT || !headG || !bodyG) return;
+
+      if (boxMaster && !boxMaster._masterIniciado) {
+        boxMaster._masterIniciado = true;
+        boxMaster.appendChild(crearSliderGp5ConBadge(0, 16, tabVolumenMaster16, 68, v => String(v), v => actualizarVolumenMasterTab(v), () => { actualizarVolumenMasterTab(12); return 12; }));
+      }
 
       bodyT.innerHTML = ""; headG.innerHTML = ""; bodyG.innerHTML = "";
       const totComp = (alphaTabApi?.score?.masterBars || new Array()).length || 1;
@@ -10996,7 +11018,7 @@
       pistasTabActuales.forEach((tr, idx) => {
         const esActiva = (idx === pistaVisibleTabIdx);
         const esBat = Boolean(tr._esBateriaGeo || tr.isPercussion);
-        if (!tabMezclaTracks[idx]) tabMezclaTracks[idx] = { mute: false, solo: false, vol: 1.0, pan: 0, nombreGM: "" };
+        if (!tabMezclaTracks[idx]) tabMezclaTracks[idx] = { mute: false, solo: false, vol: 0.75, pan: 0, nombreGM: "" };
         const cfg = tabMezclaTracks[idx];
 
         const row = document.createElement("div");
@@ -11027,19 +11049,11 @@
         const btnS = document.createElement("button");
         btnS.type = "button"; btnS.className = "btn-mini-m"; btnS.textContent = "S";
         btnS.style.cssText = `min-height:19px !important; height:19px !important; width:19px !important; padding:0 !important; font-size:10px !important; font-weight:900; background:${cfg.solo ? "#d97706" : "var(--geo-btn)"};`;
-        btnS.onclick = () => {
-          cfg.solo = !cfg.solo;
-          btnS.style.background = cfg.solo ? "#d97706" : "var(--geo-btn)";
-          if (typeof actualizarMezclaEnVivoPistasTab === "function") actualizarMezclaEnVivoPistasTab();
-        };
+        btnS.onclick = () => { cfg.solo = !cfg.solo; btnS.style.background = cfg.solo ? "#d97706" : "var(--geo-btn)"; if (typeof actualizarMezclaEnVivoPistasTab === "function") actualizarMezclaEnVivoPistasTab(); };
         const btnM = document.createElement("button");
         btnM.type = "button"; btnM.className = "btn-mini-m"; btnM.textContent = "M";
         btnM.style.cssText = `min-height:19px !important; height:19px !important; width:19px !important; padding:0 !important; font-size:10px !important; font-weight:900; background:${cfg.mute ? "#dc2626" : "var(--geo-btn)"};`;
-        btnM.onclick = () => {
-          cfg.mute = !cfg.mute;
-          btnM.style.background = cfg.mute ? "#dc2626" : "var(--geo-btn)";
-          if (typeof actualizarMezclaEnVivoPistasTab === "function") actualizarMezclaEnVivoPistasTab();
-        };
+        btnM.onclick = () => { cfg.mute = !cfg.mute; btnM.style.background = cfg.mute ? "#dc2626" : "var(--geo-btn)"; if (typeof actualizarMezclaEnVivoPistasTab === "function") actualizarMezclaEnVivoPistasTab(); };
         smBox.appendChild(btnS); smBox.appendChild(btnM);
 
         const selInst = document.createElement("select");
@@ -11047,12 +11061,18 @@
         if (esBat) {
           selInst.innerHTML = `<option value="0">0 - Kit de percusión 0</option>`;
         } else {
+          const progAct = (tr.playbackInfo && typeof tr.playbackInfo.program === "number") ? tr.playbackInfo.program : 30;
           Object.keys(NOMBRES_GM_GP5_EXACTOS).forEach(pStr => {
             const o = document.createElement("option");
             o.value = pStr; o.textContent = `${pStr} - ${NOMBRES_GM_GP5_EXACTOS[pStr]}`;
             selInst.appendChild(o);
           });
-          selInst.value = String((tr.playbackInfo && tr.playbackInfo.program) ?? 30);
+          if (!NOMBRES_GM_GP5_EXACTOS[progAct]) {
+            const oExtra = document.createElement("option");
+            oExtra.value = String(progAct); oExtra.textContent = `${progAct} - GM Program ${progAct}`;
+            selInst.appendChild(oExtra);
+          }
+          selInst.value = String(progAct);
           selInst.onchange = async () => {
             if (tr.playbackInfo) tr.playbackInfo.program = Number(selInst.value);
             await prepararInstrumentosGMParaScore(alphaTabApi.score);
@@ -11061,10 +11081,10 @@
 
         const vpBox = document.createElement("div");
         vpBox.style.cssText = "display:flex; align-items:center; gap:5px;";
-        const vol16 = Math.round((cfg.vol ?? 1) * 16);
+        const vol16 = Math.round((cfg.vol ?? 0.75) * 16);
         const pan8 = Math.round((cfg.pan ?? 0) * 8);
         const syncMix = () => { if (typeof actualizarMezclaEnVivoPistasTab === "function") actualizarMezclaEnVivoPistasTab(); };
-        vpBox.appendChild(crearSliderGp5ConBadge(0, 16, vol16, 68, v => String(v), v => { cfg.vol = v / 16; syncMix(); }, () => { cfg.vol = 1.0; syncMix(); return 16; }));
+        vpBox.appendChild(crearSliderGp5ConBadge(0, 16, vol16, 68, v => String(v), v => { cfg.vol = v / 16; syncMix(); }, () => { cfg.vol = 0.75; syncMix(); return 12; }));
         vpBox.appendChild(crearSliderGp5ConBadge(-8, 8, pan8, 56, v => (v > 0 ? `+${v}` : String(v)), v => { cfg.pan = v / 8; syncMix(); }, () => { cfg.pan = 0; syncMix(); return 0; }));
 
         row.appendChild(nomBtn); row.appendChild(smBox); row.appendChild(selInst); row.appendChild(vpBox);
@@ -11085,10 +11105,7 @@
           cell.onpointerdown = (ev) => {
             if (ev.button === 2 && esActiva && tabCompasesSeleccionadosSet.has(c)) return;
             if (ev.button !== 0 && ev.button !== 2) return;
-            if (ev.button === 0) {
-              tabArrastreSeleccionActivo = true;
-              tabArrastreInicioBar = c;
-            }
+            if (ev.button === 0) { tabArrastreSeleccionActivo = true; tabArrastreInicioBar = c; }
             if (tabSonando && ev.button === 0) {
               tabOrigenSeleccion = "hoja";
               tabCompasesSeleccionadosSet.clear();
@@ -14285,10 +14302,24 @@
 // ========== INICIO BLOQUE 55H | JS - Guardar/Guardar Como PC, Exportador GP7 Nativo y Barras Especiales ==========
     let tabFileHandleLocalPC = null;
 
+    function sincronizarMezclaEnPlaybackInfoScore() {
+      if (!alphaTabApi?.score?.tracks || !Array.isArray(tabMezclaTracks)) return;
+      alphaTabApi.score.tracks.forEach((tr, idx) => {
+        const cfg = tabMezclaTracks[idx];
+        const pb = tr && tr.playbackInfo;
+        if (!cfg || !pb) return;
+        pb.volume = Math.max(0, Math.min(16, Math.round((cfg.vol ?? 0.75) * 16)));
+        pb.balance = Math.max(0, Math.min(16, Math.round(((cfg.pan ?? 0) * 8) + 8)));
+        pb.isMute = Boolean(cfg.mute);
+        pb.isSolo = Boolean(cfg.solo);
+      });
+    }
+
     function generarBytesArchivoTabParaGuardar(forzarMusicXml = false) {
       if (!alphaTabApi || !alphaTabApi.score || !window.alphaTab) return null;
       const bpmAct = Math.round(Number(document.getElementById("inpBpmTabValor")?.value || tabBpmOriginalArchivo || 120));
       alphaTabApi.score.tempo = bpmAct;
+      sincronizarMezclaEnPlaybackInfoScore();
       if (!forzarMusicXml && window.alphaTab.exporter && window.alphaTab.exporter.Gp7Exporter) {
         try {
           const exporter = new window.alphaTab.exporter.Gp7Exporter();
