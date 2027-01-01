@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V62-PC";
+    window.APP_BUILD_ID = "2026.12.31.V63-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -11328,10 +11328,18 @@
       if (!tracksXml.length || !masterBarsXml.length) return "";
 
       let bpm = 120;
-      gpif.querySelectorAll("MasterTrack > Automations > Automation").forEach(a => {
-        if ((a.querySelector("Type")?.textContent || "").trim() === "Tempo") {
-          const val = parseFloat((a.querySelector("Value")?.textContent || "").trim().split(/\s+/)[0]);
-          if (val > 0) bpm = Math.round(val);
+      const tempoPorCompas = {};
+      gpif.querySelectorAll("Automations > Automation").forEach(a => {
+        const tipoA = (a.querySelector("Type")?.textContent || "").trim().toLowerCase();
+        if (tipoA === "tempo") {
+          const valRaw = (a.querySelector("Value")?.textContent || "").trim();
+          const valNum = parseFloat(valRaw.split(/\s+/)[0]);
+          const barNum = Math.max(0, Number(a.querySelector("Bar")?.textContent || 0));
+          if (valNum > 0) {
+            const bpmRound = Math.round(valNum);
+            tempoPorCompas[barNum] = bpmRound;
+            if (barNum === 0 || bpm === 120) bpm = bpmRound;
+          }
         }
       });
 
@@ -11365,7 +11373,11 @@
           const [tNum, tDen] = timeStr.split("/").map(x => Number(x) || 4);
           partBodies += `    <measure number="${bIdx + 1}">\n`;
           if (bIdx === 0) {
-            partBodies += `      <attributes><divisions>480</divisions><time><beats>${tNum}</beats><beat-type>${tDen}</beat-type></time><clef><sign>TAB</sign><line>5</line></clef>${staffDet}</attributes>\n      <sound tempo="${bpm}"/>\n`;
+            partBodies += `      <attributes><divisions>480</divisions><time><beats>${tNum}</beats><beat-type>${tDen}</beat-type></time><clef><sign>TAB</sign><line>5</line></clef>${staffDet}</attributes>\n`;
+          }
+          const bpmCompas = (bIdx === 0) ? (tempoPorCompas[0] || bpm) : (tempoPorCompas[bIdx] || 0);
+          if (bpmCompas > 0) {
+            partBodies += `      <direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${bpmCompas}</per-minute></metronome></direction-type><sound tempo="${bpmCompas}"/></direction>\n`;
           }
           const barIds = (mbNode.querySelector("Bars")?.textContent || "").trim().split(/\s+/).filter(Boolean);
           const barNode = barsMap.get(barIds[tIdx]);
