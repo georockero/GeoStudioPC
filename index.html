@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V63-PC";
+    window.APP_BUILD_ID = "2026.12.31.V64-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -8186,9 +8186,7 @@
           const mDest = document.getElementById("modalElegirDestinoLista");
           const mExp = document.getElementById("modalConfirmarExportarGlobal");
           const mAfin = document.getElementById("modalAfinadorCromatico");
-          const pMez = document.getElementById("panelMezclaTab");
           const pRec = document.getElementById("panelRecientesTab");
-          const pHer = document.getElementById("panelHerramientasTab");
           const pHerLet = document.getElementById("panelHerramientasLetras");
           const mSal = document.getElementById("modalConfirmarSalida");
 
@@ -8240,9 +8238,7 @@
           }
 
           if (mSkin && mSkin.style.display === "flex") { cerrarModalAjustesSkin(); history.pushState({ geoAppActive: true }, ""); return; }
-          if (pMez && pMez.style.display === "block") { pMez.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (pRec && pRec.style.display === "block") { pRec.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
-          if (pHer && pHer.style.display === "block") { pHer.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (pHerLet && pHerLet.style.display === "block") { pHerLet.style.display = "none"; history.pushState({ geoAppActive: true }, ""); return; }
           if (mSal && mSal.style.display === "flex") { cancelarSalidaApp(); return; }
           if (mSal) mSal.style.display = "flex";
@@ -8267,6 +8263,7 @@
       history.go(-2);
     }
 // ========== FIN BLOQUE 40A | JS - Protección Botón Atrás, Pantalla Encendida y MediaSession ==========
+
 // ========== INICIO BLOQUE 40B | JS - Protección Botón Atrás, Pantalla Encendida y MediaSession ==========
     let audioAnclaNotificacion = null;
     function asegurarAudioAnclaNotificacion() {
@@ -10869,16 +10866,6 @@
       if (flot) flot.style.bottom = oculto ? "186px" : "14px";
     }
 
-    function alternarPanelMezclaTab() {
-      const dock = document.getElementById("panelInferiorGp5");
-      if (dock) dock.style.display = "flex";
-      renderizarMezcladorPistasTab();
-    }
-
-    function alternarPanelHerramientasTab() {
-      abrirModalConfigAlphaTab();
-    }
-
     function alternarPartituraEnTabs(mostrar) {
       if (typeof iniciarTransicionSuaveHojaTab === "function") iniciarTransicionSuaveHojaTab();
       aplicarPerfilVisualPistasTab(Boolean(mostrar));
@@ -11463,33 +11450,7 @@
           score.masterBars[idx].section.text = info.texto;
         }
       });
-      actualizarListaMarcadoresTab(score);
-    }
-
-    function actualizarListaMarcadoresTab(score) {
-      const sel = document.getElementById("selMarcadoresTab");
-      if (!sel) return;
-      sel.innerHTML = `<option value="">📍 Secciones (Intro, Coro, Solo...)</option>`;
-      if (!score || !score.masterBars) return;
-      score.masterBars.forEach((mb, idx) => {
-        if (mb.section && mb.section.text) {
-          const opt = document.createElement("option");
-          opt.value = String(idx);
-          opt.textContent = `Compás ${idx + 1}: ${mb.section.text}`;
-          sel.appendChild(opt);
-        }
-      });
-    }
-
-    function irAMarcadorSeccionTab(barIdxStr) {
-      if (barIdxStr === "" || !tabMapaCompases.length) return;
-      const barIdx = Number(barIdxStr);
-      tabCompasSeleccionadoIdx = barIdx;
-      const comp = tabMapaCompases.find(c => c.barIdx === barIdx);
-      if (comp) {
-        tabAutoScrollPausadoHasta = 0;
-        saltarATiempoEnTablatura(comp.tIni);
-      }
+      if (typeof renderizarMezcladorPistasTab === "function") renderizarMezcladorPistasTab();
     }
 
     function abrirModalMarcadorTab() {
@@ -11526,7 +11487,7 @@
         delete tabColoresMarcadoresMap[idx];
       }
       cerrarModalTabId("modalMarcadorTab");
-      actualizarListaMarcadoresTab(alphaTabApi.score);
+      if (typeof renderizarMezcladorPistasTab === "function") renderizarMezcladorPistasTab();
       alphaTabApi.render();
       elEstado.innerText = limpio ? `🏷️ "${limpio}" en compás ${idx + 1}` : `🗑️ Marcador borrado`;
     }
@@ -12912,7 +12873,6 @@
     }
 // ========== FIN BLOQUE 53C | JS - Restauración Deshacer/Rehacer por Copia Limpia MusicXML ==========
 
-
 // ========== INICIO BLOQUE 53D | JS - Historial Automático, Dinámica de Golpe y Chips de Notas ==========
     window.addEventListener("DOMContentLoaded", () => {
       const fnsConSnapshot = [
@@ -12974,18 +12934,6 @@
       if (!beat) return;
       aplicarVelocityDirectaBeatEdit(obtenerVelocityActualBeatEdit(beat) + delta);
     }
-
-    function cambiarSubtabInspectorPc(sub) {
-      const paneles = { notas: "inspSubpanelNotas", compas: "inspSubpanelCompas", pistas: "inspSubpanelPistas" };
-      const botones = { notas: "btnInspTabNotas", compas: "btnInspTabCompas", pistas: "btnInspTabPistas" };
-      Object.keys(paneles).forEach(k => {
-        const p = document.getElementById(paneles[k]);
-        const b = document.getElementById(botones[k]);
-        if (p) p.style.display = (k === sub) ? "flex" : "none";
-        if (b) b.classList.toggle("activo", k === sub);
-      });
-      if (sub === "pistas" && typeof renderizarMezcladorPistasTab === "function") renderizarMezcladorPistasTab();
-    }
 // ========== FIN BLOQUE 53D | JS - Historial Automático, Dinámica de Golpe y Chips de Notas ==========
 
 // ========== INICIO BLOQUE 53E | JS - Chips de Notas y Panel Flotante Arrastrable de Batería GP5 ==========
@@ -13027,12 +12975,10 @@
 
     function renderizarChipsNotasGolpeEditor(beat, esBat) {
       const cont = document.getElementById("filaChipsNotasGolpeTab");
-      const contPc = document.getElementById("filaChipsInspectorPc");
       const btnQuitar = document.getElementById("btnQuitarNotaEncuadrada");
       const notas = (beat && Array.isArray(beat.notes)) ? beat.notes : new Array();
       if (btnQuitar) btnQuitar.style.display = notas.length ? "inline-flex" : "none";
       renderizarChipsEnContenedor(cont, beat, esBat);
-      renderizarChipsEnContenedor(contPc, beat, esBat);
     }
 
     function quitarNotaSeleccionadaActualEdit() {
@@ -16267,7 +16213,6 @@
     let preferirBemolesLetra = false;
     let letraTieneCambiosSinExportar = false;
     let tabTieneCambiosSinExportar = false;
-    let tabRutaNativaApk = "";
     let modoEdicionHojaLetraActivo = false;
     let tamanoLetraBlocPx = Math.max(14, Number(localStorage.getItem("geostudio_fs_letras_v2") || 14));
     let contextoExploradorNativoApk = "letras";
@@ -16293,10 +16238,6 @@
     }
 
     async function abrirSelectorArchivoTabInteligente() {
-      if (esEntornoApkConFilesystem()) {
-        abrirExploradorNativoApk("tabs");
-        return;
-      }
       if ("showOpenFilePicker" in window) {
         try {
           const [handle] = await window.showOpenFilePicker({
@@ -16384,7 +16325,6 @@
 
         if (contextoExploradorNativoApk === "tabs") {
           await abrirBytesTablatura(nombreArchivo, bytesU8);
-          tabRutaNativaApk = rutaRelativa;
           tabTieneCambiosSinExportar = false;
           elEstado.innerText = `📂 "${nombreArchivo}" abierta desde Tablaturas`;
         } else {
@@ -17110,37 +17050,7 @@
         exportarLetraTxtMovil();
       }
     }
-
-    async function guardarArchivoTabNativoApk() {
-      if (!esEntornoApkConFilesystem()) {
-        abrirModalExportarTab();
-        return;
-      }
-      const xml = construirContenidoMusicXmlTab();
-      if (!xml) return;
-      const capFs = window.Capacitor.Plugins.Filesystem;
-      const nomBase = (tabNombreArchivoActual || "tablatura").replace(/\.[^/.]+$/, "");
-      const nombreLimpio = `${nomBase.replace(/[^a-z0-9áéíóúñ\s_-]/gi, "_")}.musicxml`;
-      const rutaFinal = (tabRutaNativaApk && /\.musicxml$/i.test(tabRutaNativaApk))
-        ? tabRutaNativaApk
-        : `GeoStudio/Tablaturas/${nombreLimpio}`;
-
-      try {
-        if (typeof capFs.mkdir === "function") {
-          await capFs.mkdir({ path: "GeoStudio/Tablaturas", directory: "DOCUMENTS", recursive: true }).catch(() => {});
-        }
-        const blob = new Blob([xml], { type: "application/vnd.recordare.musicxml+xml;charset=utf-8" });
-        const b64 = await blobABase64Puro(blob);
-        await capFs.writeFile({ path: rutaFinal, data: b64, directory: "DOCUMENTS" });
-        tabRutaNativaApk = rutaFinal;
-        tabTieneCambiosSinExportar = false;
-        elEstado.innerText = `💾 Guardado en Documentos/${rutaFinal}`;
-      } catch (e) {
-        exportarMusicXmlTab();
-      }
-    }
 // ========== FIN BLOQUE 56K | JS - Gestos Visor Letras, Apertura y Guardado Nativo APK ==========
-
 // ========== INICIO BLOQUE 56L | JS - Nueva Hoja/Tablatura Banda GP5 (Instrumentos Exactos) y Pestañas ==========
     function ejecutarLimpiezaHojaLetra() {
       detenerAutoScrollLetraMovil();
@@ -17208,7 +17118,6 @@
       if (typeof guardarEstadoPestanaActiva === "function") guardarEstadoPestanaActiva();
       detenerTablatura();
       tabTieneCambiosSinExportar = false;
-      tabRutaNativaApk = "";
       const nomDoc = nombreForzado || ((typeof generarNombreNuevaPestanaTab === "function") ? generarNombreNuevaPestanaTab() : "Empty.musicxml");
       tabNombreArchivoActual = nomDoc;
       tabBytesArchivoActual = null;
