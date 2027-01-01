@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V58-PC";
+    window.APP_BUILD_ID = "2026.12.31.V59-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -9646,7 +9646,7 @@
     }
 // ========== FIN BLOQUE 45D | JS - Detector Real de Líneas SVG y Geometría de Cuerdas por Renglón ==========
 
-// ========== INICIO BLOQUE 45E | JS - Offset, Selección Compases y Círculos de Dedos GP5 ==========
+// ========== INICIO BLOQUE 45E | JS - Offset, Selección Compases Dinámica y Círculos de Dedos GP5 ==========
     function obtenerOffsetSurfaceVisor(visor) {
       const surf = visor ? visor.querySelector(".at-surface") : null;
       if (!visor || !surf) return { offX: 10, offY: 10 };
@@ -9660,16 +9660,35 @@
       if (!visor || !alphaTabApi?.renderer?.boundsLookup) return;
       const capa = asegurarCapasCursorVisualTab(visor).curBar.parentElement;
       if (!capa) return;
+      const surf = visor.querySelector(".at-surface");
+      if (surf) {
+        capa.style.width = Math.max(visor.scrollWidth, surf.scrollWidth) + "px";
+        capa.style.height = Math.max(visor.scrollHeight, surf.scrollHeight) + "px";
+      }
       capa.querySelectorAll(".at-sel-multi-bar").forEach(el => el.remove());
       const mostrar = tabCompasesSeleccionadosSet && (tabCompasesSeleccionadosSet.size > 1 || (tabCompasesSeleccionadosSet.size === 1 && tabOrigenSeleccion === "grid"));
       if (!mostrar) return;
+
       const { offX, offY } = obtenerOffsetSurfaceVisor(visor);
       const numC = pistasTabActuales[pistaVisibleTabIdx]?.staves?.[0]?.tuning?.length || 6;
       const lookup = alphaTabApi.renderer.boundsLookup;
+      const limitarVentana = tabCompasesSeleccionadosSet.size > 24;
+      const xMinVis = visor.scrollLeft - 900;
+      const xMaxVis = visor.scrollLeft + (visor.clientWidth || 1280) + 900;
+      const yMinVis = visor.scrollTop - 700;
+      const yMaxVis = visor.scrollTop + (visor.clientHeight || 720) + 700;
+
       tabCompasesSeleccionadosSet.forEach(bIdx => {
         const mb = obtenerMasterBarBoundsPorIndice(lookup, bIdx);
         if (!mb?.visualBounds) return;
-        const vb = mb.visualBounds, g = obtenerGeometriaCuerdasCompas(vb, bIdx, numC, mb);
+        const vb = mb.visualBounds;
+        if (limitarVentana) {
+          const xL = offX + vb.x, xR = xL + vb.w;
+          const yT = offY + vb.y, yB = yT + vb.h;
+          if (tabEsHorizontal && (xR < xMinVis || xL > xMaxVis)) return;
+          if (!tabEsHorizontal && (yB < yMinVis || yT > yMaxVis)) return;
+        }
+        const g = obtenerGeometriaCuerdasCompas(vb, bIdx, numC, mb);
         const box = document.createElement("div");
         box.className = "at-sel-multi-bar";
         box.style.cssText = `position:absolute; left:${Math.round(offX + g.xIniCuerdas)}px; top:${Math.round(offY + g.yTopCuerda - 2)}px; width:${Math.max(12, Math.round(g.xFinCuerdas - g.xIniCuerdas))}px; height:${Math.max(12, Math.round((g.yBotCuerda - g.yTopCuerda) + 4))}px; background:rgba(56,189,248,0.22); border:1.5px solid #38bdf8; pointer-events:none; z-index:26;`;
@@ -9721,7 +9740,7 @@
         });
       }
     }
-// ========== FIN BLOQUE 45E | JS - Offset, Selección Compases y Círculos de Dedos GP5 ==========
+// ========== FIN BLOQUE 45E | JS - Offset, Selección Compases Dinámica y Círculos de Dedos GP5 ==========
 
 // ========== INICIO BLOQUE 45F | JS - Cursor Cuadrito Amarillo GP5 Calibrado X/Y, Scroll Suave y Recalibración ==========
     let tabRenderEnCurso = false;
@@ -10231,7 +10250,7 @@
       const visor = document.getElementById("contenedorAlphaTab");
       if (visor && !visor._scrollManualVinculado) {
         visor._scrollManualVinculado = true;
-        let dragIni = null, ultClientX = 0, ultClientY = 0, timerAutoDrag = null;
+        let dragIni = null, ultClientX = 0, ultClientY = 0, timerAutoDrag = null, rafScrollSel = 0;
 
         const detenerAutoScrollDrag = () => {
           if (timerAutoDrag) { clearInterval(timerAutoDrag); timerAutoDrag = null; }
@@ -10242,6 +10261,15 @@
           const rect = visor.getBoundingClientRect();
           seleccionarRangoBeatsEnHoja(dragIni.x, dragIni.y, (cx - rect.left) + visor.scrollLeft, (cy - rect.top) + visor.scrollTop);
         };
+
+        visor.addEventListener("scroll", () => {
+          if (tabCompasesSeleccionadosSet && tabCompasesSeleccionadosSet.size > 24 && !rafScrollSel) {
+            rafScrollSel = requestAnimationFrame(() => {
+              rafScrollSel = 0;
+              pintarSeleccionCompasesEnHoja();
+            });
+          }
+        }, { passive: true });
 
         visor.addEventListener("pointerdown", (ev) => {
           tabAutoScrollPausadoHasta = performance.now() + 3000;
@@ -10943,9 +10971,10 @@
       const tot = (alphaTabApi?.score?.masterBars || new Array()).length;
       if (!tot) return;
       tabOrigenSeleccion = "grid";
-      actualizarRangoSeleccionCompases(0, tot - 1, -1);
+      actualizarRangoSeleccionCompases(0, tot - 1, pistaVisibleTabIdx);
       if (typeof pintarSeleccionCompasesEnHoja === "function") pintarSeleccionCompasesEnHoja();
-      elEstado.innerText = `☑️ ${tot} compases seleccionados`;
+      const nomPista = pistasTabActuales[pistaVisibleTabIdx]?.name || `Pista ${pistaVisibleTabIdx + 1}`;
+      elEstado.innerText = `☑️ ${tot} compases seleccionados en ${nomPista}`;
     }
 
     function crearSliderGp5ConBadge(min, max, valInicial, anchoPx, textoFn, onChangeFn, onDblClickFn) {
@@ -11129,46 +11158,96 @@
 
         row.appendChild(nomBtn); row.appendChild(smBox); row.appendChild(selInst); row.appendChild(vpBox);
         bodyT.appendChild(row);
-
-        const gRow = document.createElement("div");
-        gRow.className = "gp5-grid-row";
-        const stf = tr.staves && tr.staves[0];
-        for (let c = 0; c < totComp; c++) {
-          const bar = stf && stf.bars && stf.bars[c];
-          const beats = (bar && bar.voices && bar.voices[0] && bar.voices[0].beats) || new Array();
-          const tieneNotas = beats.some(b => !b.isRest && Array.isArray(b.notes) && b.notes.length > 0);
-          const cell = document.createElement("div");
-          cell.setAttribute("data-bar-idx", String(c));
-          cell.setAttribute("data-track-idx", String(idx));
-          cell.className = "gp5-bar-cell" + (tieneNotas ? " tiene-notas" : "") + (esActiva && tabCompasesSeleccionadosSet.has(c) ? " seleccionado" : "") + (esActiva && c === tabCompasSeleccionadoIdx ? " actual" : "");
-          cell.textContent = tieneNotas ? "▪" : "";
-          cell.onpointerdown = (ev) => {
-            if (ev.button === 2 && esActiva && tabCompasesSeleccionadosSet.has(c)) return;
-            if (ev.button !== 0 && ev.button !== 2) return;
-            if (ev.button === 0) { tabArrastreSeleccionActivo = true; tabArrastreInicioBar = c; }
-            if (tabSonando && ev.button === 0) {
-              tabOrigenSeleccion = "hoja";
-              tabCompasesSeleccionadosSet.clear();
-              document.querySelectorAll(".gp5-bar-cell.seleccionado").forEach(el => el.classList.remove("seleccionado"));
-            } else {
-              tabOrigenSeleccion = "grid";
-              actualizarRangoSeleccionCompases(c, c, idx);
-            }
-            seleccionarPistaYCompasDesdeGp5(idx, c, tabSonando && c === tabUltimoCompasVivoUI);
-          };
-          cell.onpointerenter = () => {
-            if (tabArrastreSeleccionActivo && c !== tabArrastreInicioBar) {
-              tabOrigenSeleccion = "grid";
-              actualizarRangoSeleccionCompases(tabArrastreInicioBar, c, idx);
-            }
-          };
-          gRow.appendChild(cell);
+        if (typeof renderizarFilaCuadriculaCompasesPistaGp5 === "function") {
+          renderizarFilaCuadriculaCompasesPistaGp5(bodyG, tr, idx, esActiva, totComp);
         }
-        bodyG.appendChild(gRow);
       });
     }
-    document.addEventListener("pointerup", () => { tabArrastreSeleccionActivo = false; });
 // ========== FIN BLOQUE 49D | JS - Renderizado de Tabla de Pistas GP5 y Cuadrícula de Compases ==========
+// ========== INICIO BLOQUE 49E | JS - Cuadrícula de Compases GP5 y Auto-Scroll Horizontal al Arrastrar ==========
+    function renderizarFilaCuadriculaCompasesPistaGp5(bodyG, tr, idx, esActiva, totComp) {
+      const gRow = document.createElement("div");
+      gRow.className = "gp5-grid-row";
+      const stf = tr.staves && tr.staves[0];
+      for (let c = 0; c < totComp; c++) {
+        const bar = stf && stf.bars && stf.bars[c];
+        const beats = (bar && bar.voices && bar.voices[0] && bar.voices[0].beats) || new Array();
+        const tieneNotas = beats.some(b => !b.isRest && Array.isArray(b.notes) && b.notes.length > 0);
+        const cell = document.createElement("div");
+        cell.setAttribute("data-bar-idx", String(c));
+        cell.setAttribute("data-track-idx", String(idx));
+        cell.className = "gp5-bar-cell" + (tieneNotas ? " tiene-notas" : "") + (esActiva && tabCompasesSeleccionadosSet.has(c) ? " seleccionado" : "") + (esActiva && c === tabCompasSeleccionadoIdx ? " actual" : "");
+        cell.textContent = tieneNotas ? "▪" : "";
+        cell.onpointerdown = (ev) => {
+          if (ev.button === 2 && esActiva && tabCompasesSeleccionadosSet.has(c)) return;
+          if (ev.button !== 0 && ev.button !== 2) return;
+          if (ev.button === 0) {
+            tabArrastreSeleccionActivo = true;
+            tabArrastreInicioBar = c;
+            window._tabArrastreTrackIdx = idx;
+            window._tabArrastreClientX = ev.clientX;
+          }
+          if (tabSonando && ev.button === 0) {
+            tabOrigenSeleccion = "hoja";
+            tabCompasesSeleccionadosSet.clear();
+            document.querySelectorAll(".gp5-bar-cell.seleccionado").forEach(el => el.classList.remove("seleccionado"));
+          } else {
+            tabOrigenSeleccion = "grid";
+            actualizarRangoSeleccionCompases(c, c, idx);
+          }
+          seleccionarPistaYCompasDesdeGp5(idx, c, tabSonando && c === tabUltimoCompasVivoUI);
+        };
+        cell.onpointerenter = () => {
+          if (tabArrastreSeleccionActivo && c !== tabArrastreInicioBar) {
+            tabOrigenSeleccion = "grid";
+            actualizarRangoSeleccionCompases(tabArrastreInicioBar, c, idx);
+          }
+        };
+        gRow.appendChild(cell);
+      }
+      bodyG.appendChild(gRow);
+    }
+
+    (function vincularAutoScrollCuadriculaGp5() {
+      if (window._gp5AutoScrollDragVinculado) return;
+      window._gp5AutoScrollDragVinculado = true;
+      let timerScrollGrid = null;
+      const pararScrollGrid = () => { if (timerScrollGrid) { clearInterval(timerScrollGrid); timerScrollGrid = null; } };
+      const actualizarRangoDesdeClienteX = (gp, cx) => {
+        const r = gp.getBoundingClientRect();
+        const totC = (alphaTabApi?.score?.masterBars || new Array()).length || 1;
+        const xRel = Math.max(0, (cx - r.left) + gp.scrollLeft);
+        const barDest = Math.max(0, Math.min(totC - 1, Math.floor(xRel / 26)));
+        tabOrigenSeleccion = "grid";
+        actualizarRangoSeleccionCompases(tabArrastreInicioBar, barDest, window._tabArrastreTrackIdx ?? pistaVisibleTabIdx);
+      };
+      window.addEventListener("pointermove", (ev) => {
+        if (!tabArrastreSeleccionActivo) return;
+        if (!(ev.buttons & 1)) { tabArrastreSeleccionActivo = false; pararScrollGrid(); return; }
+        window._tabArrastreClientX = ev.clientX;
+        const gp = document.getElementById("gp5GridPane");
+        if (!gp) return;
+        actualizarRangoDesdeClienteX(gp, ev.clientX);
+        if (!timerScrollGrid) {
+          timerScrollGrid = setInterval(() => {
+            if (!tabArrastreSeleccionActivo) { pararScrollGrid(); return; }
+            const gpAct = document.getElementById("gp5GridPane");
+            if (!gpAct) return;
+            const r = gpAct.getBoundingClientRect();
+            const cx = window._tabArrastreClientX || 0;
+            let dx = 0;
+            if (cx > r.right - 34) dx = Math.min(18, 6 + Math.round((cx - (r.right - 34)) * 0.35));
+            else if (cx < r.left + 34) dx = -Math.min(18, 6 + Math.round(((r.left + 34) - cx) * 0.35));
+            if (dx !== 0) {
+              gpAct.scrollLeft += dx;
+              actualizarRangoDesdeClienteX(gpAct, cx);
+            }
+          }, 30);
+        }
+      });
+      window.addEventListener("pointerup", () => { tabArrastreSeleccionActivo = false; pararScrollGrid(); });
+    })();
+// ========== FIN BLOQUE 49E | JS - Cuadrícula de Compases GP5 y Auto-Scroll Horizontal al Arrastrar ==========
 
 // ========== INICIO BLOQUE 50A | JS - Modo Noche Tabs, Marcadores, Tono y Transporte ==========
     function aplicarEstadoNocheTab(activo) {
