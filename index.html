@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V59-PC";
+    window.APP_BUILD_ID = "2026.12.31.V60-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -10211,7 +10211,7 @@
     }
 // ========== FIN BLOQUE 46C | JS - Selección Continua por Arrastre en Hoja (Escritorio PC) ==========
 
-// ========== INICIO BLOQUE 46D | JS - Eventos del Visor, Sincronizador Oficial RenderFinished y Transición Suave ==========
+// ========== INICIO BLOQUE 46D | JS - Eventos del Visor, Sincronizador RenderFinished y Rescate GP8 ==========
     let tabAccionPendienteTrasRender = null;
 
     function iniciarTransicionSuaveHojaTab(accionPostRender = null) {
@@ -10220,14 +10220,8 @@
       if (!visor) return;
       const surf = visor.querySelector(".at-surface");
       const capa = visor.querySelector(".geo-cursors-layer");
-      if (surf) {
-        surf.style.transition = "opacity 0.06s ease";
-        surf.style.opacity = "0";
-      }
-      if (capa) {
-        capa.style.transition = "opacity 0.06s ease";
-        capa.style.opacity = "0";
-      }
+      if (surf) { surf.style.transition = "opacity 0.06s ease"; surf.style.opacity = "0"; }
+      if (capa) { capa.style.transition = "opacity 0.06s ease"; capa.style.opacity = "0"; }
     }
 
     function finalizarTransicionSuaveHojaTab() {
@@ -10235,14 +10229,8 @@
       if (!visor) return;
       const surf = visor.querySelector(".at-surface");
       const capa = visor.querySelector(".geo-cursors-layer");
-      if (surf) {
-        surf.style.transition = "opacity 0.12s ease";
-        surf.style.opacity = "1";
-      }
-      if (capa) {
-        capa.style.transition = "opacity 0.12s ease";
-        capa.style.opacity = "1";
-      }
+      if (surf) { surf.style.transition = "opacity 0.12s ease"; surf.style.opacity = "1"; }
+      if (capa) { capa.style.transition = "opacity 0.12s ease"; capa.style.opacity = "1"; }
     }
 
     function vincularEventosAlphaTab() {
@@ -10252,10 +10240,7 @@
         visor._scrollManualVinculado = true;
         let dragIni = null, ultClientX = 0, ultClientY = 0, timerAutoDrag = null, rafScrollSel = 0;
 
-        const detenerAutoScrollDrag = () => {
-          if (timerAutoDrag) { clearInterval(timerAutoDrag); timerAutoDrag = null; }
-        };
-
+        const detenerAutoScrollDrag = () => { if (timerAutoDrag) { clearInterval(timerAutoDrag); timerAutoDrag = null; } };
         const actualizarSeleccionEnCliente = (cx, cy) => {
           if (!dragIni) return;
           const rect = visor.getBoundingClientRect();
@@ -10264,10 +10249,7 @@
 
         visor.addEventListener("scroll", () => {
           if (tabCompasesSeleccionadosSet && tabCompasesSeleccionadosSet.size > 24 && !rafScrollSel) {
-            rafScrollSel = requestAnimationFrame(() => {
-              rafScrollSel = 0;
-              pintarSeleccionCompasesEnHoja();
-            });
+            rafScrollSel = requestAnimationFrame(() => { rafScrollSel = 0; pintarSeleccionCompasesEnHoja(); });
           }
         }, { passive: true });
 
@@ -10305,8 +10287,7 @@
               if (ultClientX > r.right - borde) dx = Math.min(9, 3 + Math.round((ultClientX - (r.right - borde)) * 0.14));
               else if (ultClientX < r.left + borde) dx = -Math.min(9, 3 + Math.round(((r.left + borde) - ultClientX) * 0.14));
               if (dx !== 0 || dy !== 0) {
-                visor.scrollLeft += dx;
-                visor.scrollTop += dy;
+                visor.scrollLeft += dx; visor.scrollTop += dy;
                 actualizarSeleccionEnCliente(ultClientX, ultClientY);
               }
             }, 35);
@@ -10314,6 +10295,14 @@
         });
         window.addEventListener("pointerup", () => { dragIni = null; detenerAutoScrollDrag(); });
         visor.addEventListener("wheel", () => { tabAutoScrollPausadoHasta = performance.now() + 3000; }, { passive: true });
+      }
+
+      if (alphaTabApi.error && typeof alphaTabApi.error.on === "function") {
+        alphaTabApi.error.on((err) => {
+          tabRenderEnCurso = false;
+          finalizarTransicionSuaveHojaTab();
+          if (typeof manejarFalloCargaAlphaTab === "function") manejarFalloCargaAlphaTab(err);
+        });
       }
 
       if (alphaTabApi.renderFinished && typeof alphaTabApi.renderFinished.on === "function") {
@@ -10329,13 +10318,9 @@
               if (typeof invalidarCacheGeometriaSvgTab === "function") invalidarCacheGeometriaSvgTab();
               const fnPend = tabAccionPendienteTrasRender;
               tabAccionPendienteTrasRender = null;
-              if (typeof fnPend === "function") {
-                fnPend();
-              } else if (tabSonando && typeof loopVisualTab === "function") {
-                loopVisualTab();
-              } else if (typeof recalibrarCursoresTrasRenderTab === "function") {
-                recalibrarCursoresTrasRenderTab();
-              }
+              if (typeof fnPend === "function") fnPend();
+              else if (tabSonando && typeof loopVisualTab === "function") loopVisualTab();
+              else if (typeof recalibrarCursoresTrasRenderTab === "function") recalibrarCursoresTrasRenderTab();
               finalizarTransicionSuaveHojaTab();
             });
           });
@@ -10344,17 +10329,23 @@
 
       if (typeof vincularScoreLoadedAlphaTab === "function") vincularScoreLoadedAlphaTab();
     }
-// ========== FIN BLOQUE 46D | JS - Eventos del Visor, Sincronizador Oficial RenderFinished y Transición Suave ==========
+// ========== FIN BLOQUE 46D | JS - Eventos del Visor, Sincronizador RenderFinished y Rescate GP8 ==========
 
-// ========== INICIO BLOQUE 46E | JS - Manejador ScoreLoaded y Restauración de Estado en AlphaTab ==========
+// ========== INICIO BLOQUE 46E | JS - Manejador ScoreLoaded y Restauración Independiente por Pestaña ==========
+    let tabRestaurandoEstadoPestana = null;
+
     function vincularScoreLoadedAlphaTab() {
       if (!alphaTabApi || !alphaTabApi.scoreLoaded) return;
       alphaTabApi.scoreLoaded.on(async (score) => {
         if (typeof tabRestaurandoUndoEnCurso !== "undefined") tabRestaurandoUndoEnCurso = false;
+        if (typeof tabRescateGp8Pendiente !== "undefined") tabRescateGp8Pendiente = null;
         const esRecargaUndo = tabIgnorarLimpiezaUndoUnaVez;
         const posUndo = tabRestaurandoPosUndo;
+        const estPestana = tabRestaurandoEstadoPestana;
         tabIgnorarLimpiezaUndoUnaVez = false;
         tabRestaurandoPosUndo = null;
+        tabRestaurandoEstadoPestana = null;
+
         if (!esRecargaUndo) {
           detenerTablatura();
           if (typeof limpiarHistorialDeshacerRehacerTab === "function") limpiarHistorialDeshacerRehacerTab();
@@ -10382,7 +10373,7 @@
         pistasTabActuales = score.tracks || Array.of();
 
         tabBpmOriginalArchivo = Math.round(score.tempo || 120);
-        const previo = esRecargaUndo ? null : await obtenerRegistroTabReciente(tabNombreArchivoActual);
+        const previo = (esRecargaUndo || estPestana) ? null : await obtenerRegistroTabReciente(tabNombreArchivoActual);
 
         pistaVisibleTabIdx = posUndo
           ? Math.max(0, Math.min(pistasTabActuales.length - 1, posUndo.pistaIdx || 0))
@@ -10395,7 +10386,9 @@
         if (chkP) chkP.checked = mostrarPart;
 
         const esArchivoGp = /\.(gp|gp3|gp4|gp5)$/i.test(tabNombreArchivoActual || "");
-        if (!esRecargaUndo || !tabMezclaTracks.length) {
+        if (estPestana && Array.isArray(estPestana.mezcla) && estPestana.mezcla.length === pistasTabActuales.length) {
+          tabMezclaTracks = estPestana.mezcla.map(m => ({ ...m }));
+        } else if (!esRecargaUndo || !tabMezclaTracks.length) {
           tabMezclaTracks = pistasTabActuales.map((tr, idx) => {
             const g = (previo && Array.isArray(previo.pistas) && previo.pistas[idx]) ? previo.pistas[idx] : null;
             const pb = tr?.playbackInfo;
@@ -10423,16 +10416,20 @@
           if (typeof restaurarMarcadoresGuardadosScore === "function" && previo && previo.marcadores) restaurarMarcadoresGuardadosScore(score, previo.marcadores);
         }
 
-        const bpmGuardar = esRecargaUndo ? Number(document.getElementById("inpBpmTabValor")?.value || tabBpmOriginalArchivo) : ((previo && previo.bpm) ? previo.bpm : tabBpmOriginalArchivo);
+        const bpmGuardar = estPestana
+          ? (estPestana.bpm || tabBpmOriginalArchivo)
+          : (esRecargaUndo ? Number(document.getElementById("inpBpmTabValor")?.value || tabBpmOriginalArchivo) : ((previo && previo.bpm) ? previo.bpm : tabBpmOriginalArchivo));
         const inpBpm = document.getElementById("inpBpmTabValor");
         if (inpBpm) inpBpm.value = String(bpmGuardar);
         tabVelocidad = bpmGuardar / Math.max(1, tabBpmOriginalArchivo);
 
-        if (!esRecargaUndo) {
+        if (estPestana) {
+          tabTonoActual = estPestana.tono || 0;
+        } else if (!esRecargaUndo) {
           tabTonoActual = (previo && typeof previo.tono === "number") ? previo.tono : 0;
-          const lblTono = document.getElementById("lblTonoTab");
-          if (lblTono) lblTono.innerText = `${tabTonoActual > 0 ? "+" : ""}${tabTonoActual} st`;
         }
+        const lblTono = document.getElementById("lblTonoTab");
+        if (lblTono) lblTono.innerText = `${tabTonoActual > 0 ? "+" : ""}${tabTonoActual} st`;
         alphaTabApi.settings.notation.transpositionPitches = pistasTabActuales.map(() => tabTonoActual);
 
         ajustarLatenciaSyncTab(tabLatenciaSyncMs);
@@ -10461,10 +10458,10 @@
         if (bPlay) bPlay.disabled = false;
         if (bStop) bStop.disabled = false;
         if (bFlot) bFlot.disabled = false;
-        if (!esRecargaUndo) guardarTabRecienteYEstado();
+        if (!esRecargaUndo && !estPestana) guardarTabRecienteYEstado();
       });
     }
-// ========== FIN BLOQUE 46E | JS - Manejador ScoreLoaded y Restauración de Estado en AlphaTab ==========
+// ========== FIN BLOQUE 46E | JS - Manejador ScoreLoaded y Restauración Independiente por Pestaña ==========
 
 // ========== INICIO BLOQUE 47A | JS - Lector XML GPIF (Guitar Pro 8) y Dinámicas Individuales ==========
     let tabMapaDinamicasGp8Actual = null;
@@ -10711,26 +10708,22 @@
       }
     }
 // ========== FIN BLOQUE 48B | JS - Lector Binario Guitar Pro 3/4/5 y Marcadores ==========
-// ========== INICIO BLOQUE 49A | JS - Apertura de Tablaturas, Mezclador de Pistas y Marcadores ==========
+
+// ========== INICIO BLOQUE 49A | JS - Apertura de Tablaturas, Rescate GP8 VERSION 3 y Mezclador ==========
+    let tabRescateGp8Pendiente = null;
+
+    async function asegurarJSZipParaGp8() {
+      if (typeof window.JSZip !== "undefined") return true;
+      const cdnZip = ["https:", "", "cdn.jsdelivr.net", "npm", "jszip@3.10.1/dist/jszip.min.js"].join("/");
+      try { await cargarScriptHibridoPc("libs/jszip.min.js", cdnZip); } catch (e) {}
+      return typeof window.JSZip !== "undefined";
+    }
+
     async function extraerMapaArticulacionesGp8DesdeZip(bytesU8) {
       tabMapaArticulacionesGp8Actual = null;
       tabMapaDinamicasGp8Actual = null;
       try {
-        const textoCrudo = new TextDecoder("utf-8", { fatal: false }).decode(bytesU8);
-        const iniGpif = textoCrudo.indexOf("<GPIF>");
-        const finGpif = textoCrudo.indexOf("</GPIF>");
-        if (iniGpif !== -1 && finGpif !== -1) {
-          const sliceXml = textoCrudo.slice(iniGpif, finGpif + 7);
-          tabMapaArticulacionesGp8Actual = parsearMapaArticulacionesDesdeXmlGpif(sliceXml);
-          tabMapaDinamicasGp8Actual = parsearDinamicasDesdeXmlGpif(sliceXml);
-          if (tabMapaArticulacionesGp8Actual || tabMapaDinamicasGp8Actual) return;
-        }
-        if (typeof window.JSZip === "undefined") {
-          const cdnZip = ["https:", "", "cdn.jsdelivr.net", "npm", "jszip@3.10.1/dist/jszip.min.js"].join("/");
-          try { await cargarScriptDinamico("libs/jszip.min.js"); }
-          catch (e) { await cargarScriptDinamico(cdnZip).catch(() => {}); }
-        }
-        if (typeof window.JSZip === "undefined") return;
+        if (!(await asegurarJSZipParaGp8())) return;
         const zip = await window.JSZip.loadAsync(bytesU8);
         const gpifEntry = zip.file("Content/score.gpif") || zip.file("score.gpif");
         if (!gpifEntry) return;
@@ -10740,6 +10733,52 @@
       } catch (e) {
         tabMapaArticulacionesGp8Actual = null;
         tabMapaDinamicasGp8Actual = null;
+      }
+    }
+
+    async function rescatarArchivoGp8Version3(bytesU8) {
+      if (!(await asegurarJSZipParaGp8())) return null;
+      const zipOrig = await window.JSZip.loadAsync(bytesU8);
+      const gpifEntry = zipOrig.file("Content/score.gpif") || zipOrig.file("score.gpif");
+      if (!gpifEntry) return null;
+      let xmlStr = await gpifEntry.async("string");
+      xmlStr = xmlStr
+        .replace(/<AudioTracks>[\s\S]*?<\/AudioTracks>/gi, "")
+        .replace(/<BackingTrack>[\s\S]*?<\/BackingTrack>/gi, "")
+        .replace(/<SyncPoints>[\s\S]*?<\/SyncPoints>/gi, "")
+        .replace(/<ScoreViews>[\s\S]*?<\/ScoreViews>/gi, "");
+      const zipNuevo = new window.JSZip();
+      zipNuevo.file("VERSION", "2.0");
+      zipNuevo.file("Content/score.gpif", xmlStr);
+      const metaF = zipOrig.file("meta.json");
+      if (metaF) zipNuevo.file("meta.json", await metaF.async("string"));
+      return await zipNuevo.generateAsync({ type: "uint8array", compression: "DEFLATE" });
+    }
+
+    async function manejarFalloCargaAlphaTab() {
+      const pend = tabRescateGp8Pendiente;
+      tabRescateGp8Pendiente = null;
+      if (pend && !pend.yaRescatado && pend.esZipGp) {
+        pend.yaRescatado = true;
+        try {
+          elEstado.innerText = "🔄 Adaptando estructura Guitar Pro 8...";
+          const bytesRescatados = await rescatarArchivoGp8Version3(pend.bytes);
+          if (bytesRescatados && bytesRescatados.length > 0) {
+            tabBytesArchivoActual = bytesRescatados;
+            if (typeof tabDocumentosAbiertos !== "undefined" && tabDocActivoIdx >= 0 && tabDocumentosAbiertos[tabDocActivoIdx]) {
+              tabDocumentosAbiertos[tabDocActivoIdx].bytes = bytesRescatados;
+            }
+            alphaTabApi.load(bytesRescatados);
+            return;
+          }
+        } catch (e) {}
+      }
+      elEstado.innerText = "❌ No se pudo abrir este archivo (formato no compatible o dañado).";
+      if (typeof tabDocumentosAbiertos !== "undefined" && tabDocumentosAbiertos.length > 1 && tabDocActivoIdx >= 0) {
+        tabDocumentosAbiertos.splice(tabDocActivoIdx, 1);
+        const sigIdx = Math.max(0, tabDocActivoIdx - 1);
+        tabDocActivoIdx = -1;
+        if (typeof cambiarAPestanaDocumentoTab === "function") cambiarAPestanaDocumentoTab(sigIdx);
       }
     }
 
@@ -10754,25 +10793,30 @@
 
       const bytesU8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
       if (/\.midi?$/i.test(nombre || "")) {
-        if (typeof abrirModalOpcionesImportarMidi === "function") {
-          abrirModalOpcionesImportarMidi(nombre, bytesU8);
-        }
+        if (typeof abrirModalOpcionesImportarMidi === "function") abrirModalOpcionesImportarMidi(nombre, bytesU8);
         return;
       }
       elEstado.innerText = "⏳ Abriendo tablatura...";
       await inicializarAlphaTabDiferido();
       if (!alphaTabApi) return;
+
+      const esZipGp = (bytesU8.length > 4 && bytesU8[0] === 0x50 && bytesU8[1] === 0x4B);
+      const firmaAscii = bytesU8.length > 24 ? new TextDecoder("latin1").decode(bytesU8.subarray(1, 22)) : "";
+      const esGpBinario = !esZipGp && (firmaAscii.includes("FICHIER GUITAR") || /\.gp[345]$/i.test(nombre || ""));
+
       tabNombreArchivoActual = nombre;
       tabBytesArchivoActual = bytesU8;
       tabMarcadoresGp5Binario = null;
+      tabRescateGp8Pendiente = { bytes: bytesU8, esZipGp, yaRescatado: false };
       let avisoGp5 = "";
-      if (/\.gp$/i.test(nombre || "")) {
+
+      if (esZipGp) {
         await extraerMapaArticulacionesGp8DesdeZip(bytesU8);
-      } else if (/\.gp[345]$/i.test(nombre || "")) {
+      } else if (esGpBinario) {
         tabMapaArticulacionesGp8Actual = null;
         tabMapaDinamicasGp8Actual = extraerDinamicasGp5DesdeBinario(bytesU8);
         const totDyn = tabMapaDinamicasGp8Actual ? (tabMapaDinamicasGp8Actual._totalEncontradas || Object.keys(tabMapaDinamicasGp8Actual).length) : 0;
-        avisoGp5 = totDyn > 0 ? `✅ GP5: ${totDyn} dinámicas individuales leídas` : "⚠️ GP5: usando dinámicas por defecto";
+        avisoGp5 = totDyn > 0 ? `✅ GP5: ${totDyn} dinámicas individuales leídas` : "";
       } else {
         tabMapaArticulacionesGp8Actual = null;
         tabMapaDinamicasGp8Actual = null;
@@ -10781,7 +10825,7 @@
         alphaTabApi.load(tabBytesArchivoActual);
         elEstado.innerText = avisoGp5;
       } catch (e) {
-        elEstado.innerText = "❌ Archivo no compatible";
+        await manejarFalloCargaAlphaTab();
       }
     }
 
@@ -10792,7 +10836,7 @@
       await abrirBytesTablatura(file.name, new Uint8Array(buf));
       inp.value = "";
     }
-// ========== FIN BLOQUE 49A | JS - Apertura de Tablaturas, Mezclador de Pistas y Marcadores ==========
+// ========== FIN BLOQUE 49A | JS - Apertura de Tablaturas, Rescate GP8 VERSION 3 y Mezclador ==========
 
 // ========== INICIO BLOQUE 49B | JS - Panel Inferior Clásico GP5 + Cambio Fluido de Pista Sincronizado ==========
     let timerCambioPistaRapidoTab = null;
@@ -17379,7 +17423,7 @@
     }
 // ========== FIN BLOQUE 56N | JS - Borrador Automático, Deshacer en Hoja y Tablaturas ASCII ==========
 
-// ========== INICIO BLOQUE 56O | JS - Sistema de Pestañas Multi-Documento Estilo Guitar Pro 8 ==========
+// ========== INICIO BLOQUE 56O | JS - Sistema de Pestañas Multi-Documento Independientes Estilo Guitar Pro 8 ==========
     let tabDocumentosAbiertos = new Array();
     let tabDocActivoIdx = -1;
 
@@ -17394,16 +17438,21 @@
     function guardarEstadoPestanaActiva() {
       if (tabDocActivoIdx < 0 || !tabDocumentosAbiertos[tabDocActivoIdx]) return;
       const doc = tabDocumentosAbiertos[tabDocActivoIdx];
-      const xmlAct = (alphaTabApi?.score && typeof construirContenidoMusicXmlTab === "function") ? construirContenidoMusicXmlTab() : "";
-      if (xmlAct) doc.bytes = new TextEncoder().encode(xmlAct);
-      else if (tabBytesArchivoActual) doc.bytes = tabBytesArchivoActual;
+      if (doc.sucio && alphaTabApi?.score && typeof construirContenidoMusicXmlTab === "function") {
+        const xmlAct = construirContenidoMusicXmlTab();
+        if (xmlAct) doc.bytes = new TextEncoder().encode(xmlAct);
+      } else if (tabBytesArchivoActual) {
+        doc.bytes = tabBytesArchivoActual;
+      }
       doc.nombre = tabNombreArchivoActual || doc.nombre;
       doc.fileHandle = (typeof tabFileHandleLocalPC !== "undefined") ? tabFileHandleLocalPC : null;
       doc.sucio = Boolean(tabTieneCambiosSinExportar);
       doc.pistaIdx = pistaVisibleTabIdx || 0;
       doc.barIdx = tabCompasSeleccionadoIdx || 0;
       doc.bpm = Number(document.getElementById("inpBpmTabValor")?.value || tabBpmOriginalArchivo || 120);
+      doc.bpmOriginal = tabBpmOriginalArchivo || 120;
       doc.tono = tabTonoActual || 0;
+      doc.mezcla = Array.isArray(tabMezclaTracks) ? tabMezclaTracks.map(m => ({ ...m })) : new Array();
       doc.undo = Array.isArray(tabHistorialDeshacerEdit) ? tabHistorialDeshacerEdit.slice() : new Array();
       doc.redo = Array.isArray(tabHistorialRehacerEdit) ? tabHistorialRehacerEdit.slice() : new Array();
     }
@@ -17414,6 +17463,7 @@
         const cur = tabDocumentosAbiertos[tabDocActivoIdx];
         if (!cur.sucio && /^Empty(?:\(\d+\))?\.musicxml$/i.test(cur.nombre)) {
           cur.nombre = nom; cur.bytes = bytes; cur.fileHandle = fileHandle; cur.sucio = false;
+          cur.bpm = 0; cur.bpmOriginal = 0; cur.tono = 0; cur.mezcla = null;
           cur.undo = new Array(); cur.redo = new Array();
           renderizarBarraPestanasDocumentos();
           return;
@@ -17421,7 +17471,7 @@
       }
       tabDocumentosAbiertos.push({
         nombre: nom, bytes, fileHandle, sucio: false, pistaIdx: 0, barIdx: 0,
-        bpm: 120, tono: 0, undo: new Array(), redo: new Array()
+        bpm: 0, bpmOriginal: 0, tono: 0, mezcla: null, undo: new Array(), redo: new Array()
       });
       tabDocActivoIdx = tabDocumentosAbiertos.length - 1;
       renderizarBarraPestanasDocumentos();
@@ -17433,9 +17483,14 @@
         return;
       }
       if (tabDocActivoIdx >= 0 && tabDocumentosAbiertos[tabDocActivoIdx]) {
-        tabDocumentosAbiertos[tabDocActivoIdx].nombre = tabNombreArchivoActual || tabDocumentosAbiertos[tabDocActivoIdx].nombre;
-        tabDocumentosAbiertos[tabDocActivoIdx].fileHandle = (typeof tabFileHandleLocalPC !== "undefined") ? tabFileHandleLocalPC : null;
-        tabDocumentosAbiertos[tabDocActivoIdx].sucio = Boolean(tabTieneCambiosSinExportar);
+        const doc = tabDocumentosAbiertos[tabDocActivoIdx];
+        doc.nombre = tabNombreArchivoActual || doc.nombre;
+        doc.fileHandle = (typeof tabFileHandleLocalPC !== "undefined") ? tabFileHandleLocalPC : null;
+        doc.sucio = Boolean(tabTieneCambiosSinExportar);
+        doc.bpm = Number(document.getElementById("inpBpmTabValor")?.value || tabBpmOriginalArchivo || 120);
+        doc.bpmOriginal = tabBpmOriginalArchivo || 120;
+        doc.tono = tabTonoActual || 0;
+        doc.mezcla = Array.isArray(tabMezclaTracks) ? tabMezclaTracks.map(m => ({ ...m })) : null;
       }
       renderizarBarraPestanasDocumentos();
     }
@@ -17454,6 +17509,9 @@
       tabHistorialRehacerEdit = Array.isArray(doc.redo) ? doc.redo.slice() : new Array();
       tabIgnorarLimpiezaUndoUnaVez = true;
       tabRestaurandoPosUndo = { barIdx: doc.barIdx || 0, beatIdx: 0, cuerda: 6, pistaIdx: doc.pistaIdx || 0 };
+      if (typeof tabRestaurandoEstadoPestana !== "undefined") {
+        tabRestaurandoEstadoPestana = { bpm: doc.bpm || 0, tono: doc.tono || 0, mezcla: doc.mezcla || null };
+      }
       renderizarBarraPestanasDocumentos();
       try { alphaTabApi.load(doc.bytes); } catch (e) { tabIgnorarLimpiezaUndoUnaVez = false; }
     }
@@ -17540,7 +17598,7 @@
       }
       return _abrirBytesOrig56o(nombre, bytes);
     };
-// ========== FIN BLOQUE 56O | JS - Sistema de Pestañas Multi-Documento Estilo Guitar Pro 8 ==========
+// ========== FIN BLOQUE 56O | JS - Sistema de Pestañas Multi-Documento Independientes Estilo Guitar Pro 8 ==========
 
 // ========== INICIO BLOQUE 57A | JS - Edición Directa Hoja Letras y Conexión Firebase ==========
     function activarModoEdicionHojaLetra(esNuevaEnBlanco = false) {
