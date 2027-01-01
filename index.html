@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V60-PC";
+    window.APP_BUILD_ID = "2026.12.31.V61-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -10741,18 +10741,14 @@
       const zipOrig = await window.JSZip.loadAsync(bytesU8);
       const gpifEntry = zipOrig.file("Content/score.gpif") || zipOrig.file("score.gpif");
       if (!gpifEntry) return null;
-      let xmlStr = await gpifEntry.async("string");
-      xmlStr = xmlStr
-        .replace(/<AudioTracks>[\s\S]*?<\/AudioTracks>/gi, "")
-        .replace(/<BackingTrack>[\s\S]*?<\/BackingTrack>/gi, "")
-        .replace(/<SyncPoints>[\s\S]*?<\/SyncPoints>/gi, "")
-        .replace(/<ScoreViews>[\s\S]*?<\/ScoreViews>/gi, "");
-      const zipNuevo = new window.JSZip();
-      zipNuevo.file("VERSION", "2.0");
-      zipNuevo.file("Content/score.gpif", xmlStr);
-      const metaF = zipOrig.file("meta.json");
-      if (metaF) zipNuevo.file("meta.json", await metaF.async("string"));
-      return await zipNuevo.generateAsync({ type: "uint8array", compression: "DEFLATE" });
+      const xmlStr = await gpifEntry.async("string");
+      if (typeof traducirGp8XmlAMusicXml === "function") {
+        const musicXml = traducirGp8XmlAMusicXml(xmlStr);
+        if (musicXml && musicXml.length > 120) {
+          return new TextEncoder().encode(musicXml);
+        }
+      }
+      return null;
     }
 
     async function manejarFalloCargaAlphaTab() {
@@ -10761,7 +10757,7 @@
       if (pend && !pend.yaRescatado && pend.esZipGp) {
         pend.yaRescatado = true;
         try {
-          elEstado.innerText = "🔄 Adaptando estructura Guitar Pro 8...";
+          elEstado.innerText = "🔄 Convirtiendo Guitar Pro 8 a formato compatible...";
           const bytesRescatados = await rescatarArchivoGp8Version3(pend.bytes);
           if (bytesRescatados && bytesRescatados.length > 0) {
             tabBytesArchivoActual = bytesRescatados;
@@ -11292,6 +11288,113 @@
       window.addEventListener("pointerup", () => { tabArrastreSeleccionActivo = false; pararScrollGrid(); });
     })();
 // ========== FIN BLOQUE 49E | JS - Cuadrícula de Compases GP5 y Auto-Scroll Horizontal al Arrastrar ==========
+
+// ========== INICIO BLOQUE 49F | JS - Traductor Universal Guitar Pro 8 (score.gpif) a MusicXML Estándar ==========
+    function traducirGp8XmlAMusicXml(xmlStr) {
+      const doc = new DOMParser().parseFromString(xmlStr, "text/xml");
+      const gpif = doc.querySelector("GPIF");
+      if (!gpif) return "";
+
+      const getMapById = (sel) => {
+        const m = new Map();
+        gpif.querySelectorAll(sel).forEach(el => { const id = el.getAttribute("id"); if (id !== null) m.set(id, el); });
+        return m;
+      };
+      const notesMap = getMapById("Notes > Note");
+      const beatsMap = getMapById("Beats > Beat");
+      const voicesMap = getMapById("Voices > Voice");
+      const barsMap = getMapById("Bars > Bar");
+      const rhythmsMap = getMapById("Rhythms > Rhythm");
+
+      const tracksXml = Array.from(gpif.querySelectorAll("Tracks > Track"));
+      const masterBarsXml = Array.from(gpif.querySelectorAll("MasterBars > MasterBar"));
+      if (!tracksXml.length || !masterBarsXml.length) return "";
+
+      let bpm = 120;
+      gpif.querySelectorAll("MasterTrack > Automations > Automation").forEach(a => {
+        if ((a.querySelector("Type")?.textContent || "").trim() === "Tempo") {
+          const val = parseFloat((a.querySelector("Value")?.textContent || "").trim().split(/\s+/)[0]);
+          if (val > 0) bpm = Math.round(val);
+        }
+      });
+
+      const pasos = Array.of("C", "C", "D", "D", "E", "F", "F", "G", "G", "A", "A", "B");
+      const alter = Array.of(0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0);
+      const durMap = { Whole: Array.of(1920, "whole"), Half: Array.of(960, "half"), Quarter: Array.of(480, "quarter"), Eighth: Array.of(240, "eighth"), "16th": Array.of(120, "16th"), "32nd": Array.of(60, "32nd"), "64th": Array.of(30, "64th") };
+
+      let partList = "", partBodies = "";
+      tracksXml.forEach((trNode, tIdx) => {
+        const nom = (trNode.querySelector("Name")?.textContent || `Pista ${tIdx + 1}`).replace(/[<>&]/g, "").trim();
+        const prog = Number(trNode.querySelector("Sounds > Sound > MIDI > Program")?.textContent || trNode.querySelector("GeneralMidi > Program")?.textContent || 30);
+        const ch = Number(trNode.querySelector("Sounds > Sound > MIDI > PrimaryChannel")?.textContent || trNode.querySelector("GeneralMidi > PrimaryChannel")?.textContent || tIdx);
+        const esBat = (ch === 9) || /drum|bater|percus/i.test(nom);
+        const tunTxt = (trNode.querySelector("Staves > Staff > Properties > Property[name='Tuning'] > Pitches")?.textContent || "").trim();
+        const tunArr = tunTxt ? tunTxt.split(/\s+/).map(Number) : Array.of(40, 45, 50, 55, 59, 64);
+        const nCuerdas = esBat ? 6 : Math.max(4, tunArr.length);
+
+        const chXml = esBat ? 10 : ((tIdx < 9) ? (tIdx + 1) : ((tIdx % 6) + 11));
+        partList += `    <score-part id="P${tIdx + 1}"><part-name>${nom}</part-name><midi-instrument id="P${tIdx + 1}-I1"><midi-channel>${chXml}</midi-channel><midi-program>${esBat ? 0 : prog}</midi-program></midi-instrument></score-part>\n`;
+
+        let staffDet = `<staff-details><staff-lines>${nCuerdas}</staff-lines>`;
+        for (let c = 0; c < nCuerdas; c++) {
+          const m = tunArr[c] ?? 40;
+          staffDet += `<staff-tuning line="${c + 1}"><tuning-step>${pasos[m % 12]}</tuning-step><tuning-octave>${Math.floor(m / 12) - 1}</tuning-octave></staff-tuning>`;
+        }
+        staffDet += `</staff-details>`;
+
+        partBodies += `  <part id="P${tIdx + 1}">\n`;
+        masterBarsXml.forEach((mbNode, bIdx) => {
+          const timeStr = (mbNode.querySelector("Time")?.textContent || "4/4").trim();
+          const [tNum, tDen] = timeStr.split("/").map(x => Number(x) || 4);
+          partBodies += `    <measure number="${bIdx + 1}">\n`;
+          if (bIdx === 0) {
+            partBodies += `      <attributes><divisions>480</divisions><time><beats>${tNum}</beats><beat-type>${tDen}</beat-type></time><clef><sign>TAB</sign><line>5</line></clef>${staffDet}</attributes>\n      <sound tempo="${bpm}"/>\n`;
+          }
+          const barIds = (mbNode.querySelector("Bars")?.textContent || "").trim().split(/\s+/).filter(Boolean);
+          const barNode = barsMap.get(barIds[tIdx]);
+          const vId = (barNode?.querySelector("Voices")?.textContent || "").trim().split(/\s+/)[0];
+          const vNode = vId ? voicesMap.get(vId) : null;
+          const bIds = (vNode?.querySelector("Beats")?.textContent || "").trim().split(/\s+/).filter(Boolean);
+
+          if (!bIds.length) {
+            partBodies += `      <note><rest/><duration>${Math.round(tNum * (4 / tDen) * 480)}</duration><type>whole</type></note>\n`;
+          } else {
+            bIds.forEach(bId => {
+              const bNode = beatsMap.get(bId);
+              const rNode = rhythmsMap.get(bNode?.querySelector("Rhythm")?.getAttribute("ref") || "");
+              const nVal = (rNode?.querySelector("NoteValue")?.textContent || "Quarter").trim();
+              const [baseDur, tipo] = durMap[nVal] || Array.of(480, "quarter");
+              const dots = Number(rNode?.querySelector("AugmentationDot")?.getAttribute("count") || 0);
+              const dur = Math.round(baseDur * (dots === 1 ? 1.5 : (dots === 2 ? 1.75 : 1)));
+              const rTags = `<type>${tipo}</type>` + (dots > 0 ? "<dot/>".repeat(dots) : "");
+              const nIds = (bNode?.querySelector("Notes")?.textContent || "").trim().split(/\s+/).filter(Boolean);
+              if (!nIds.length) {
+                partBodies += `      <note><rest/><duration>${dur}</duration>${rTags}</note>\n`;
+              } else {
+                nIds.forEach((nId, nIdx) => {
+                  const nNode = notesMap.get(nId);
+                  let strNum = 1, fretNum = 0, midiVal = 60;
+                  nNode?.querySelectorAll("Properties > Property").forEach(p => {
+                    const pn = p.getAttribute("name");
+                    if (pn === "String") strNum = Number(p.querySelector("String")?.textContent || 0) + 1;
+                    else if (pn === "Fret") fretNum = Number(p.querySelector("Fret")?.textContent || 0);
+                    else if (pn === "Midi") midiVal = Number(p.querySelector("Midi")?.textContent || 60);
+                  });
+                  const cuerdaXml = Math.max(1, Math.min(nCuerdas, strNum));
+                  const mReal = esBat ? (tabMapaArticulacionesGp8Actual?.[tIdx]?.[Number(nNode?.querySelector("Articulation")?.textContent || 0)] || midiVal) : ((tunArr[cuerdaXml - 1] ?? 40) + fretNum);
+                  const mCl = Math.max(12, Math.min(108, mReal));
+                  partBodies += `      <note>${nIdx > 0 ? "<chord/>" : ""}<pitch><step>${pasos[mCl % 12]}</step>${alter[mCl % 12] ? `<alter>${alter[mCl % 12]}</alter>` : ""}<octave>${Math.floor(mCl / 12) - 1}</octave></pitch><duration>${dur}</duration>${rTags}<notations><technical><string>${cuerdaXml}</string><fret>${esBat ? mCl : fretNum}</fret></technical></notations></note>\n`;
+                });
+              }
+            });
+          }
+          partBodies += `    </measure>\n`;
+        });
+        partBodies += `  </part>\n`;
+      });
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<score-partwise version="3.1">\n  <part-list>\n${partList}  </part-list>\n${partBodies}</score-partwise>`;
+    }
+// ========== FIN BLOQUE 49F | JS - Traductor Universal Guitar Pro 8 (score.gpif) a MusicXML Estándar ==========
 
 // ========== INICIO BLOQUE 50A | JS - Modo Noche Tabs, Marcadores, Tono y Transporte ==========
     function aplicarEstadoNocheTab(activo) {
