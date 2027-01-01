@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V61-PC";
+    window.APP_BUILD_ID = "2026.12.31.V62-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -10722,11 +10722,17 @@
     async function extraerMapaArticulacionesGp8DesdeZip(bytesU8) {
       tabMapaArticulacionesGp8Actual = null;
       tabMapaDinamicasGp8Actual = null;
+      let esVersion3Gp8 = false;
       try {
-        if (!(await asegurarJSZipParaGp8())) return;
+        if (!(await asegurarJSZipParaGp8())) return false;
         const zip = await window.JSZip.loadAsync(bytesU8);
+        const verEntry = zip.file("VERSION");
+        if (verEntry) {
+          const verTxt = (await verEntry.async("string")).trim();
+          if (verTxt.startsWith("3")) esVersion3Gp8 = true;
+        }
         const gpifEntry = zip.file("Content/score.gpif") || zip.file("score.gpif");
-        if (!gpifEntry) return;
+        if (!gpifEntry) return esVersion3Gp8;
         const xmlStr = await gpifEntry.async("string");
         tabMapaArticulacionesGp8Actual = parsearMapaArticulacionesDesdeXmlGpif(xmlStr);
         tabMapaDinamicasGp8Actual = parsearDinamicasDesdeXmlGpif(xmlStr);
@@ -10734,6 +10740,7 @@
         tabMapaArticulacionesGp8Actual = null;
         tabMapaDinamicasGp8Actual = null;
       }
+      return esVersion3Gp8;
     }
 
     async function rescatarArchivoGp8Version3(bytesU8) {
@@ -10807,7 +10814,17 @@
       let avisoGp5 = "";
 
       if (esZipGp) {
-        await extraerMapaArticulacionesGp8DesdeZip(bytesU8);
+        const esGp8V3 = await extraerMapaArticulacionesGp8DesdeZip(bytesU8);
+        if (esGp8V3) {
+          const bytesGp8 = await rescatarArchivoGp8Version3(bytesU8);
+          if (bytesGp8 && bytesGp8.length > 0) {
+            tabBytesArchivoActual = bytesGp8;
+            tabRescateGp8Pendiente = null;
+            if (typeof tabDocumentosAbiertos !== "undefined" && tabDocActivoIdx >= 0 && tabDocumentosAbiertos[tabDocActivoIdx]) {
+              tabDocumentosAbiertos[tabDocActivoIdx].bytes = bytesGp8;
+            }
+          }
+        }
       } else if (esGpBinario) {
         tabMapaArticulacionesGp8Actual = null;
         tabMapaDinamicasGp8Actual = extraerDinamicasGp5DesdeBinario(bytesU8);
@@ -11373,15 +11390,16 @@
               } else {
                 nIds.forEach((nId, nIdx) => {
                   const nNode = notesMap.get(nId);
-                  let strNum = 1, fretNum = 0, midiVal = 60;
+                  let strIdx = 0, fretNum = 0, midiVal = 60;
                   nNode?.querySelectorAll("Properties > Property").forEach(p => {
                     const pn = p.getAttribute("name");
-                    if (pn === "String") strNum = Number(p.querySelector("String")?.textContent || 0) + 1;
+                    if (pn === "String") strIdx = Number(p.querySelector("String")?.textContent || 0);
                     else if (pn === "Fret") fretNum = Number(p.querySelector("Fret")?.textContent || 0);
                     else if (pn === "Midi") midiVal = Number(p.querySelector("Midi")?.textContent || 60);
                   });
-                  const cuerdaXml = Math.max(1, Math.min(nCuerdas, strNum));
-                  const mReal = esBat ? (tabMapaArticulacionesGp8Actual?.[tIdx]?.[Number(nNode?.querySelector("Articulation")?.textContent || 0)] || midiVal) : ((tunArr[cuerdaXml - 1] ?? 40) + fretNum);
+                  const idxTun = Math.max(0, Math.min(nCuerdas - 1, strIdx));
+                  const cuerdaXml = nCuerdas - idxTun;
+                  const mReal = esBat ? (tabMapaArticulacionesGp8Actual?.[tIdx]?.[Number(nNode?.querySelector("Articulation")?.textContent || 0)] || midiVal) : ((tunArr[idxTun] ?? 40) + fretNum);
                   const mCl = Math.max(12, Math.min(108, mReal));
                   partBodies += `      <note>${nIdx > 0 ? "<chord/>" : ""}<pitch><step>${pasos[mCl % 12]}</step>${alter[mCl % 12] ? `<alter>${alter[mCl % 12]}</alter>` : ""}<octave>${Math.floor(mCl / 12) - 1}</octave></pitch><duration>${dur}</duration>${rTags}<notations><technical><string>${cuerdaXml}</string><fret>${esBat ? mCl : fretNum}</fret></technical></notations></note>\n`;
                 });
