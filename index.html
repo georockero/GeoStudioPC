@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
   <script>
-    window.APP_BUILD_ID = "2026.12.31.V64-PC";
+    window.APP_BUILD_ID = "2026.12.31.V65-PC";
     (function() {
       const cdnLame = ["https:", "", "cdn.jsdelivr.net", "npm", "lamejs@1.2.1/lame.min.js"].join("/");
       const sc = document.createElement("script");
@@ -2252,9 +2252,10 @@
       <!-- DESPLEGABLE FLOTANTE ARCHIVOS RECIENTES -->
       <div id="panelRecientesTab" class="panel-flotante-tab-drop"></div>
 
-      <!-- BARRA SUPERIOR: ABRIR + SELECTOR DE 3 PANELES GP8 + PLAY + STOP + BPM + DESHACER/REHACER + LLENADO -->
+      <!-- BARRA SUPERIOR COMPACTA -->
       <div class="tabs-quickbar-pc" id="tabsQuickBar">
-        <button type="button" id="btnAbrirRapidoTab" class="btn-mini-m btn-texto-real" onclick="abrirSelectorArchivoTabInteligente()" title="Abrir archivo (.gp, .gp5, .xml, .mid)" style="font-weight:800;">📂 Abrir</button>
+        <button type="button" id="btnAbrirRapidoTab" class="btn-mini-m btn-ico-real" onclick="abrirSelectorArchivoTabInteligente()" title="Abrir archivo (.gp, .gp5, .xml, .mid)">📂</button>
+        <button type="button" id="btnGuardarRapidoTab" class="btn-mini-m btn-ico-real" onclick="guardarArchivoTabDirectoPC()" title="Guardar (Ctrl+S)">💾</button>
 
         <div class="tabs-ribbon-sep"></div>
 
@@ -2269,17 +2270,22 @@
         <button type="button" id="btnPlayTab" class="btn-m btn-play-m btn-ico-real" onclick="alternarPlayTablatura()" disabled title="Reproducir o Pausar (Espacio)">▶</button>
         <button type="button" id="btnStopTab" class="btn-m btn-stop-m btn-ico-real" onclick="detenerTablatura()" disabled title="Detener">⏹️</button>
 
-        <div class="tabs-grupo-inline" title="Tempo (BPM) editable">
-          <input type="number" id="inpBpmTabValor" min="30" max="260" value="120" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="cambiarBpmDirectoTab(this.value)" style="width:54px; height:24px; border:none; background:var(--geo-input); color:var(--geo-acento); font-size:13px; font-weight:900; text-align:center; border-radius:4px; outline:none; font-variant-numeric:tabular-nums;" />
-          <span style="font-size:11px; font-weight:800; padding:0 4px;">BPM</span>
+        <div class="tabs-grupo-inline" style="padding:1px 3px; gap:2px;" title="Tempo (BPM) editable">
+          <input type="number" id="inpBpmTabValor" min="30" max="260" value="120" onfocus="this.select()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onchange="cambiarBpmDirectoTab(this.value)" style="width:40px; height:24px; border:none; background:var(--geo-input); color:var(--geo-acento); font-size:12px; font-weight:900; text-align:center; border-radius:4px; outline:none; font-variant-numeric:tabular-nums; padding:0;" />
+          <span style="font-size:10px; font-weight:800; padding-right:2px;">BPM</span>
         </div>
+
+        <button type="button" id="btnCountInTab" class="btn-mini-m btn-texto-real" onclick="alternarCountInTab()" title="Activar o desactivar cuenta regresiva 1-2-3-4 antes de reproducir">⏳ Cuenta atrás</button>
+        <button type="button" id="btnSpeedTrainerBarraTab" class="btn-mini-m btn-texto-real" onclick="abrirModalSpeedTrainerTab()" title="Entrenador de Velocidad (Speed Trainer)">🚀 Entrenador de velocidad</button>
+
+        <div class="tabs-ribbon-sep"></div>
 
         <div class="tabs-grupo-inline" title="Deshacer y Rehacer cambios">
           <button type="button" id="btnDeshacerBarraTab" class="btn-mini-m btn-ico-real" onclick="deshacerCambioEditorTab()" disabled title="Deshacer (Ctrl+Z)">↩</button>
           <button type="button" id="btnRehacerBarraTab" class="btn-mini-m btn-ico-real" onclick="rehacerCambioEditorTab()" disabled title="Rehacer (Ctrl+Y)">↪</button>
         </div>
 
-        <div id="badgeLlenadoCompasTab" class="tabs-grupo-inline" style="padding:0 9px; font-size:12px; font-weight:900; font-variant-numeric:tabular-nums;" title="Tiempo acumulado en el compás actual">
+        <div id="badgeLlenadoCompasTab" class="tabs-grupo-inline" style="padding:0 8px; font-size:12px; font-weight:900; font-variant-numeric:tabular-nums;" title="Tiempo acumulado en el compás actual">
           C1 · 0.0 / 4.0
         </div>
 
@@ -2367,7 +2373,7 @@
           </div>
 <!-- ========== FIN BLOQUE 18A | HTML - Pestaña Tabs (Panel Izquierdo: Duración SVG Nítida + Split Tresillo y Dinámica) ========== -->
 
-<!-- ========== INICIO BLOQUE 18B | HTML - Pestaña Tabs (Panel Izquierdo: Efectos/Extra + Visor Central + Panel Flotante Batería) ========== -->
+<!-- ========== INICIO BLOQUE 18B | HTML - Pestaña Tabs (Panel Izquierdo: Efectos/Extra + Cabecera Obra + Visor) ========== -->
           <div class="gp5-float-palette" id="paletaFlotanteEfectos">
             <div class="gp5-float-titlebar" onpointerdown="iniciarArrastrePaletaGp5(event, 'paletaFlotanteEfectos')">
               <span>Efectos</span>
@@ -2417,7 +2423,7 @@
               <button type="button" id="btnPalEx_lr" class="btn-mini-m gp5-pal-btn" onclick="alternarTecnicaNotaEdit('letring')" title="Let Ring">L.R.</button>
               <button type="button" id="btnPalEx_stac" class="btn-mini-m gp5-pal-btn" onclick="alternarTecnicaNotaEdit('staccato')" title="Staccato">.</button>
               <button type="button" id="btnPalEx_acc" class="btn-mini-m gp5-pal-btn" onclick="ciclarAcentoMarcatoNotaEdit()" title="Acento/Marcato">&gt;/^</button>
-              <button type="button" id="btnPalEx_oct" class="btn-mini-m gp5-pal-btn" onclick="ciclarOctavaBeatEdit()" title="Octava (8va / 8vb / 15ma)">8va</button>
+              <button type="button" id="btnPalEx_oct" class="btn-mini-m gp5-pal-btn" onclick="ciclarOctavaBeatEdit()" title="Octava">8va</button>
               <button type="button" id="btnPalEx_slap" class="btn-mini-m gp5-pal-btn" onclick="ciclarSlapPopNotaEdit()" title="Slap/Pop">S/P</button>
               <button type="button" id="btnPalEx_trem" class="btn-mini-m gp5-pal-btn" onclick="ciclarTremoloPickingEdit()" title="Trémolo">///</button>
               <button type="button" id="btnPalEx_wham" class="btn-mini-m gp5-pal-btn" onclick="ciclarWhammyBeatEdit()" title="Whammy">⤸</button>
@@ -2427,8 +2433,11 @@
             </div>
           </div>
         </aside>
-
         <div class="tabs-visor-col-pc">
+          <div id="cabeceraObraTabVisible" onclick="editarMetadatosObraAlphaTab()" title="Clic para editar Título, Artista, Tab, Autor y Copyright" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 12px; background:#f8fafc; color:#0f172a; border-bottom:1px solid #cbd5e1; font-size:12px; cursor:pointer; flex-shrink:0;">
+            <span id="txtCabeceraObraTab" style="font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Sin título · Clic para agregar información de la obra</span>
+            <span style="font-size:11px; color:#2563eb; font-weight:800; flex-shrink:0;">✏️ Info</span>
+          </div>
           <div class="visor-tab-box" id="contenedorAlphaTab">
             <div style="text-align:center; color:#64748b; font-size:15px; padding:60px 20px;">
               Cargando plantilla Banda GP5 (6 pistas)...
@@ -2460,7 +2469,7 @@
           </div>
           <div id="gridBotonesBateriaFlotanteGp5" style="display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:5px;"></div>
         </div>
-<!-- ========== FIN BLOQUE 18B | HTML - Pestaña Tabs (Panel Izquierdo: Efectos/Extra + Visor Central + Panel Flotante Batería) ========== -->
+<!-- ========== FIN BLOQUE 18B | HTML - Pestaña Tabs (Panel Izquierdo: Efectos/Extra + Cabecera Obra + Visor) ========== -->
 
 <!-- ========== INICIO BLOQUE 18C | HTML - Pestaña Tabs (Panel Derecho GP8, Panel Inferior GP5 y Menú Contextual) ========== -->
         <!-- PANEL LATERAL DERECHO DE ANCHO FIJO (250px) -->
@@ -2601,7 +2610,7 @@
   </div>
 <!-- ========== FIN BLOQUE 19B | HTML - Modal Tabs: Dinámica y Velocity (1 - 127) ========== -->
 
-<!-- ========== INICIO BLOQUE 20A | HTML - Modal Tabs: Marcadores, Speed Trainer y Cuadrícula Compases ========== -->
+<!-- ========== INICIO BLOQUE 20A | HTML - Modal Tabs: Marcadores y Propiedades de la Obra ========== -->
   <!-- MODAL 2: MARCADOR DE COMPÁS CON COLOR -->
   <div id="modalMarcadorTab" class="modal-tab-overlay">
     <div class="modal-tab-card" style="max-width:390px;">
@@ -2636,28 +2645,82 @@
       </div>
     </div>
   </div>
-<!-- ========== FIN BLOQUE 20A | HTML - Modal Tabs: Marcadores, Speed Trainer y Cuadrícula Compases ========== -->
 
-<!-- ========== INICIO BLOQUE 20B | HTML - Modal Tabs: Marcadores, Speed Trainer y Cuadrícula Compases ========== -->
-  <!-- MODAL 3: ENTRENADOR DE VELOCIDAD PROGRESIVA (BPM FIJOS) -->
-  <div id="modalSpeedTrainerTab" class="modal-tab-overlay">
-    <div class="modal-tab-card" style="max-width:360px;">
+  <!-- MODAL 2B: PROPIEDADES E INFORMACIÓN DE LA OBRA -->
+  <div id="modalMetadatosObraTab" class="modal-tab-overlay">
+    <div class="modal-tab-card" style="max-width:440px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🚀 Entrenador de Velocidad (BPM)</span>
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">ℹ️ Información de la Obra</span>
+        <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalMetadatosObraTab')">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px; font-size:13px;">
+        <div>
+          <div style="color:var(--geo-texto-sub); margin-bottom:2px;">Título:</div>
+          <input type="text" id="inpMetaObraTitulo" class="input-m" maxlength="80" placeholder="Nombre de la canción..." />
+        </div>
+        <div class="grid-2-m">
+          <div>
+            <div style="color:var(--geo-texto-sub); margin-bottom:2px;">Artista / Banda:</div>
+            <input type="text" id="inpMetaObraArtista" class="input-m" maxlength="60" placeholder="Artista..." />
+          </div>
+          <div>
+            <div style="color:var(--geo-texto-sub); margin-bottom:2px;">Álbum / Subtítulo:</div>
+            <input type="text" id="inpMetaObraAlbum" class="input-m" maxlength="60" placeholder="Álbum..." />
+          </div>
+        </div>
+        <div class="grid-2-m">
+          <div>
+            <div style="color:var(--geo-texto-sub); margin-bottom:2px;">Tab (Transcriptor):</div>
+            <input type="text" id="inpMetaObraTab" class="input-m" maxlength="60" placeholder="Ej. GeoRockero..." />
+          </div>
+          <div>
+            <div style="color:var(--geo-texto-sub); margin-bottom:2px;">Autor (Música / Letra):</div>
+            <input type="text" id="inpMetaObraAutor" class="input-m" maxlength="60" placeholder="Compositor..." />
+          </div>
+        </div>
+        <div>
+          <div style="color:var(--geo-texto-sub); margin-bottom:2px;">Copyright:</div>
+          <input type="text" id="inpMetaObraCopyright" class="input-m" maxlength="80" placeholder="Derechos / Año..." />
+        </div>
+      </div>
+      <div class="grid-2-m">
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="cerrarModalTabId('modalMetadatosObraTab')">Cancelar</button>
+        <button type="button" class="btn-m" style="min-height:38px; border-color:var(--geo-acento); font-weight:800;" onclick="guardarMetadatosObraModalTab()">✅ Guardar Info</button>
+      </div>
+    </div>
+  </div>
+<!-- ========== FIN BLOQUE 20A | HTML - Modal Tabs: Marcadores y Propiedades de la Obra ========== -->
+
+<!-- ========== INICIO BLOQUE 20B | HTML - Modal Tabs: Speed Trainer y Cuadrícula Compases ========== -->
+  <!-- MODAL 3: ENTRENADOR DE VELOCIDAD PROGRESIVA (BPM Y RANGO DE COMPASES) -->
+  <div id="modalSpeedTrainerTab" class="modal-tab-overlay">
+    <div class="modal-tab-card" style="max-width:390px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:14px; font-weight:800; color:var(--geo-acento);">🚀 Entrenador de Velocidad (Speed Trainer)</span>
         <button type="button" class="btn-mini-m" onclick="cerrarModalTabId('modalSpeedTrainerTab')">✕</button>
       </div>
       <div class="grid-2-m" style="margin-bottom:8px;">
         <div>
-          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">BPM Inicial:</div>
+          <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:2px;">BPM Inicial:</div>
           <input type="number" id="inpSpeedIniBpm" class="input-m" min="30" max="260" value="90" />
         </div>
         <div>
-          <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">BPM Meta:</div>
+          <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:2px;">BPM Meta:</div>
           <input type="number" id="inpSpeedFinBpm" class="input-m" min="30" max="260" value="120" />
         </div>
       </div>
+      <div class="grid-2-m" style="margin-bottom:8px;">
+        <div>
+          <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:2px;">Compás Inicio Bucle:</div>
+          <input type="number" id="inpSpeedCompIni" class="input-m" min="1" value="1" />
+        </div>
+        <div>
+          <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:2px;">Compás Fin Bucle:</div>
+          <input type="number" id="inpSpeedCompFin" class="input-m" min="1" value="4" />
+        </div>
+      </div>
       <div style="margin-bottom:10px;">
-        <div style="font-size:14px; color:var(--geo-texto-sub); margin-bottom:2px;">Salto exacto en cada vuelta del bucle:</div>
+        <div style="font-size:13px; color:var(--geo-texto-sub); margin-bottom:2px;">Salto exacto en cada vuelta del bucle:</div>
         <select id="selSpeedPasoBpm" class="select-m">
           <option value="5" selected>+5 BPM por vuelta</option>
           <option value="10">+10 BPM por vuelta</option>
@@ -2672,8 +2735,8 @@
         </select>
       </div>
       <div class="grid-2-m">
-        <button type="button" class="btn-m" style="min-height:38px;" onclick="desactivarSpeedTrainerTab()">Desactivar</button>
-        <button type="button" class="btn-m" style="min-height:38px;" onclick="activarSpeedTrainerTab()">🚀 Activar Bucle</button>
+        <button type="button" class="btn-m" style="min-height:38px;" onclick="desactivarSpeedTrainerTab()">⏹️ Desactivar</button>
+        <button type="button" class="btn-m" style="min-height:38px; border-color:var(--geo-acento); font-weight:800;" onclick="activarSpeedTrainerTab()">🚀 Activar Bucle</button>
       </div>
     </div>
   </div>
@@ -2688,7 +2751,8 @@
       <div id="contenedorGridCompasesTab" class="grid-compases-tab"></div>
     </div>
   </div>
-<!-- ========== FIN BLOQUE 20B | HTML - Modal Tabs: Marcadores, Speed Trainer y Cuadrícula Compases ========== -->
+<!-- ========== FIN BLOQUE 20B | HTML - Modal Tabs: Speed Trainer y Cuadrícula Compases ========== -->
+
 <!-- ========== INICIO BLOQUE 21A | HTML - Modal Tabs: Afinación, Capo, Perfiles Mapa MIDI y Exportar ========== -->
   <!-- MODAL 5: AFINACIÓN, CAPO E INSTRUMENTO GENERAL MIDI -->
   <div id="modalAfinacionTab" class="modal-tab-overlay">
@@ -9862,32 +9926,32 @@
 
 // ========== INICIO BLOQUE 46A | JS - Bucles, Loops de Reproducción, Gestos y Eventos AlphaTab ==========
     function inicializarSelectoresCompasesTab(totalCompases) {
-      const sIni = document.getElementById("selCompasIniTab");
-      const sFin = document.getElementById("selCompasFinTab");
       const tot = Math.max(1, Number(totalCompases) || 1);
+      const sIni = document.getElementById("inpSpeedCompIni");
+      const sFin = document.getElementById("inpSpeedCompFin");
       if (sIni && sFin) {
-        sIni.innerHTML = ""; sFin.innerHTML = "";
-        for (let i = 1; i <= tot; i++) {
-          const o1 = document.createElement("option"); o1.value = i; o1.textContent = i; sIni.appendChild(o1);
-          const o2 = document.createElement("option"); o2.value = i; o2.textContent = i; sFin.appendChild(o2);
-        }
-        sIni.value = "1"; sFin.value = String(Math.min(4, tot));
+        sIni.max = String(tot);
+        sFin.max = String(tot);
+        sIni.value = "1";
+        sFin.value = String(Math.min(4, tot));
       }
       tabBucleActivo = false;
-      const bB = document.getElementById("btnBucleCompasTab");
-      if (bB) {
-        bB.style.background = "var(--geo-btn)";
-        bB.style.color = "var(--geo-texto-btn)";
-        bB.style.border = "1px solid var(--geo-borde-btn)";
-      }
+      if (typeof tabSpeedTrainerCfg !== "undefined") tabSpeedTrainerCfg.activo = false;
+      const btnSpeed = document.getElementById("btnSpeedTrainerBarraTab");
+      if (btnSpeed) btnSpeed.classList.remove("btn-estado-hundido");
       if (typeof actualizarContadorCompasVivoUI === "function") actualizarContadorCompasVivoUI(0);
     }
 
     function obtenerRangoBucleTab() {
       if (!tabBucleActivo || !tabMapaCompases.length) return null;
-      const ini = Math.max(1, Number(document.getElementById("selCompasIniTab")?.value || 1));
-      let fin = Math.max(1, Number(document.getElementById("selCompasFinTab")?.value || ini));
-      if (fin < ini) { fin = ini; const sFin = document.getElementById("selCompasFinTab"); if (sFin) sFin.value = String(fin); }
+      const tot = (alphaTabApi?.score?.masterBars || new Array()).length || 1;
+      const ini = Math.max(1, Math.min(tot, Number(document.getElementById("inpSpeedCompIni")?.value || (typeof tabSpeedTrainerCfg !== "undefined" ? tabSpeedTrainerCfg.compIni : 1) || 1)));
+      let fin = Math.max(1, Math.min(tot, Number(document.getElementById("inpSpeedCompFin")?.value || (typeof tabSpeedTrainerCfg !== "undefined" ? tabSpeedTrainerCfg.compFin : ini) || ini)));
+      if (fin < ini) {
+        fin = ini;
+        const sFin = document.getElementById("inpSpeedCompFin");
+        if (sFin) sFin.value = String(fin);
+      }
       const cIni = tabMapaCompases.find(c => c.barIdx === (ini - 1));
       const cFin = tabMapaCompases.find(c => c.barIdx === (fin - 1));
       if (!cIni || !cFin) return null;
@@ -9903,12 +9967,6 @@
 
     function alternarBucleOficialTab() {
       tabBucleActivo = !tabBucleActivo;
-      const bB = document.getElementById("btnBucleCompasTab");
-      if (bB) {
-        bB.style.background = "var(--geo-btn)";
-        bB.style.color = "var(--geo-texto-btn)";
-        bB.style.border = tabBucleActivo ? "2px solid var(--geo-acento)" : "1px solid var(--geo-borde-btn)";
-      }
       if (tabBucleActivo) {
         const r = obtenerRangoBucleTab();
         if (r) saltarATiempoEnTablatura(r.tIni);
@@ -11314,19 +11372,29 @@
       const masterBarsXml = Array.from(gpif.querySelectorAll("MasterBars > MasterBar"));
       if (!tracksXml.length || !masterBarsXml.length) return "";
 
+      const escXml = (s) => String(s || "").replace(/[<>&]/g, "").trim();
+      const titObra = escXml(gpif.querySelector("Score > Title")?.textContent || "");
+      const subObra = escXml(gpif.querySelector("Score > SubTitle")?.textContent || "");
+      const artObra = escXml(gpif.querySelector("Score > Artist")?.textContent || "");
+      const albObra = escXml(gpif.querySelector("Score > Album")?.textContent || "");
+      const autObra = escXml(gpif.querySelector("Score > Music")?.textContent || gpif.querySelector("Score > Words")?.textContent || "");
+      const tabObra = escXml(gpif.querySelector("Score > Tab")?.textContent || "");
+      const copObra = escXml(gpif.querySelector("Score > Copyright")?.textContent || "");
+
+      let metaHeadXml = "";
+      if (titObra || subObra) metaHeadXml += `  <work>${titObra ? `<work-title>${titObra}</work-title>` : ""}${subObra ? `<work-number>${subObra}</work-number>` : ""}</work>\n`;
+      if (albObra) metaHeadXml += `  <movement-title>${albObra}</movement-title>\n`;
+      if (artObra || autObra || tabObra || copObra) {
+        metaHeadXml += `  <identification>${artObra ? `<creator type="artist">${artObra}</creator>` : ""}${autObra ? `<creator type="composer">${autObra}</creator>` : ""}${tabObra ? `<creator type="arranger">${tabObra}</creator>` : ""}${copObra ? `<rights>${copObra}</rights>` : ""}</identification>\n`;
+      }
+
       let bpm = 120;
       const tempoPorCompas = {};
       gpif.querySelectorAll("Automations > Automation").forEach(a => {
-        const tipoA = (a.querySelector("Type")?.textContent || "").trim().toLowerCase();
-        if (tipoA === "tempo") {
-          const valRaw = (a.querySelector("Value")?.textContent || "").trim();
-          const valNum = parseFloat(valRaw.split(/\s+/)[0]);
+        if ((a.querySelector("Type")?.textContent || "").trim().toLowerCase() === "tempo") {
+          const valNum = parseFloat((a.querySelector("Value")?.textContent || "").trim().split(/\s+/)[0]);
           const barNum = Math.max(0, Number(a.querySelector("Bar")?.textContent || 0));
-          if (valNum > 0) {
-            const bpmRound = Math.round(valNum);
-            tempoPorCompas[barNum] = bpmRound;
-            if (barNum === 0 || bpm === 120) bpm = bpmRound;
-          }
+          if (valNum > 0) { tempoPorCompas[barNum] = Math.round(valNum); if (barNum === 0 || bpm === 120) bpm = Math.round(valNum); }
         }
       });
 
@@ -11336,57 +11404,43 @@
 
       let partList = "", partBodies = "";
       tracksXml.forEach((trNode, tIdx) => {
-        const nom = (trNode.querySelector("Name")?.textContent || `Pista ${tIdx + 1}`).replace(/[<>&]/g, "").trim();
+        const nom = escXml(trNode.querySelector("Name")?.textContent || `Pista ${tIdx + 1}`);
         const prog = Number(trNode.querySelector("Sounds > Sound > MIDI > Program")?.textContent || trNode.querySelector("GeneralMidi > Program")?.textContent || 30);
         const ch = Number(trNode.querySelector("Sounds > Sound > MIDI > PrimaryChannel")?.textContent || trNode.querySelector("GeneralMidi > PrimaryChannel")?.textContent || tIdx);
         const esBat = (ch === 9) || /drum|bater|percus/i.test(nom);
         const tunTxt = (trNode.querySelector("Staves > Staff > Properties > Property[name='Tuning'] > Pitches")?.textContent || "").trim();
         const tunArr = tunTxt ? tunTxt.split(/\s+/).map(Number) : Array.of(40, 45, 50, 55, 59, 64);
         const nCuerdas = esBat ? 6 : Math.max(4, tunArr.length);
-
         const chXml = esBat ? 10 : ((tIdx < 9) ? (tIdx + 1) : ((tIdx % 6) + 11));
         partList += `    <score-part id="P${tIdx + 1}"><part-name>${nom}</part-name><midi-instrument id="P${tIdx + 1}-I1"><midi-channel>${chXml}</midi-channel><midi-program>${esBat ? 0 : prog}</midi-program></midi-instrument></score-part>\n`;
 
         let staffDet = `<staff-details><staff-lines>${nCuerdas}</staff-lines>`;
-        for (let c = 0; c < nCuerdas; c++) {
-          const m = tunArr[c] ?? 40;
-          staffDet += `<staff-tuning line="${c + 1}"><tuning-step>${pasos[m % 12]}</tuning-step><tuning-octave>${Math.floor(m / 12) - 1}</tuning-octave></staff-tuning>`;
-        }
+        for (let c = 0; c < nCuerdas; c++) { const m = tunArr[c] ?? 40; staffDet += `<staff-tuning line="${c + 1}"><tuning-step>${pasos[m % 12]}</tuning-step><tuning-octave>${Math.floor(m / 12) - 1}</tuning-octave></staff-tuning>`; }
         staffDet += `</staff-details>`;
 
         partBodies += `  <part id="P${tIdx + 1}">\n`;
         masterBarsXml.forEach((mbNode, bIdx) => {
-          const timeStr = (mbNode.querySelector("Time")?.textContent || "4/4").trim();
-          const [tNum, tDen] = timeStr.split("/").map(x => Number(x) || 4);
+          const [tNum, tDen] = (mbNode.querySelector("Time")?.textContent || "4/4").trim().split("/").map(x => Number(x) || 4);
           partBodies += `    <measure number="${bIdx + 1}">\n`;
-          if (bIdx === 0) {
-            partBodies += `      <attributes><divisions>480</divisions><time><beats>${tNum}</beats><beat-type>${tDen}</beat-type></time><clef><sign>TAB</sign><line>5</line></clef>${staffDet}</attributes>\n`;
-          }
+          if (bIdx === 0) partBodies += `      <attributes><divisions>480</divisions><time><beats>${tNum}</beats><beat-type>${tDen}</beat-type></time><clef><sign>TAB</sign><line>5</line></clef>${staffDet}</attributes>\n`;
           const bpmCompas = (bIdx === 0) ? (tempoPorCompas[0] || bpm) : (tempoPorCompas[bIdx] || 0);
-          if (bpmCompas > 0) {
-            partBodies += `      <direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${bpmCompas}</per-minute></metronome></direction-type><sound tempo="${bpmCompas}"/></direction>\n`;
-          }
+          if (bpmCompas > 0) partBodies += `      <direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${bpmCompas}</per-minute></metronome></direction-type><sound tempo="${bpmCompas}"/></direction>\n`;
           const barIds = (mbNode.querySelector("Bars")?.textContent || "").trim().split(/\s+/).filter(Boolean);
-          const barNode = barsMap.get(barIds[tIdx]);
-          const vId = (barNode?.querySelector("Voices")?.textContent || "").trim().split(/\s+/)[0];
-          const vNode = vId ? voicesMap.get(vId) : null;
-          const bIds = (vNode?.querySelector("Beats")?.textContent || "").trim().split(/\s+/).filter(Boolean);
+          const vId = (barsMap.get(barIds[tIdx])?.querySelector("Voices")?.textContent || "").trim().split(/\s+/)[0];
+          const bIds = (vId ? voicesMap.get(vId)?.querySelector("Beats")?.textContent || "" : "").trim().split(/\s+/).filter(Boolean);
 
           if (!bIds.length) {
             partBodies += `      <note><rest/><duration>${Math.round(tNum * (4 / tDen) * 480)}</duration><type>whole</type></note>\n`;
           } else {
             bIds.forEach(bId => {
-              const bNode = beatsMap.get(bId);
-              const rNode = rhythmsMap.get(bNode?.querySelector("Rhythm")?.getAttribute("ref") || "");
-              const nVal = (rNode?.querySelector("NoteValue")?.textContent || "Quarter").trim();
-              const [baseDur, tipo] = durMap[nVal] || Array.of(480, "quarter");
+              const bNode = beatsMap.get(bId), rNode = rhythmsMap.get(bNode?.querySelector("Rhythm")?.getAttribute("ref") || "");
+              const [baseDur, tipo] = durMap[(rNode?.querySelector("NoteValue")?.textContent || "Quarter").trim()] || Array.of(480, "quarter");
               const dots = Number(rNode?.querySelector("AugmentationDot")?.getAttribute("count") || 0);
               const dur = Math.round(baseDur * (dots === 1 ? 1.5 : (dots === 2 ? 1.75 : 1)));
               const rTags = `<type>${tipo}</type>` + (dots > 0 ? "<dot/>".repeat(dots) : "");
               const nIds = (bNode?.querySelector("Notes")?.textContent || "").trim().split(/\s+/).filter(Boolean);
-              if (!nIds.length) {
-                partBodies += `      <note><rest/><duration>${dur}</duration>${rTags}</note>\n`;
-              } else {
+              if (!nIds.length) partBodies += `      <note><rest/><duration>${dur}</duration>${rTags}</note>\n`;
+              else {
                 nIds.forEach((nId, nIdx) => {
                   const nNode = notesMap.get(nId);
                   let strIdx = 0, fretNum = 0, midiVal = 60;
@@ -11396,8 +11450,7 @@
                     else if (pn === "Fret") fretNum = Number(p.querySelector("Fret")?.textContent || 0);
                     else if (pn === "Midi") midiVal = Number(p.querySelector("Midi")?.textContent || 60);
                   });
-                  const idxTun = Math.max(0, Math.min(nCuerdas - 1, strIdx));
-                  const cuerdaXml = nCuerdas - idxTun;
+                  const idxTun = Math.max(0, Math.min(nCuerdas - 1, strIdx)), cuerdaXml = nCuerdas - idxTun;
                   const mReal = esBat ? (tabMapaArticulacionesGp8Actual?.[tIdx]?.[Number(nNode?.querySelector("Articulation")?.textContent || 0)] || midiVal) : ((tunArr[idxTun] ?? 40) + fretNum);
                   const mCl = Math.max(12, Math.min(108, mReal));
                   partBodies += `      <note>${nIdx > 0 ? "<chord/>" : ""}<pitch><step>${pasos[mCl % 12]}</step>${alter[mCl % 12] ? `<alter>${alter[mCl % 12]}</alter>` : ""}<octave>${Math.floor(mCl / 12) - 1}</octave></pitch><duration>${dur}</duration>${rTags}<notations><technical><string>${cuerdaXml}</string><fret>${esBat ? mCl : fretNum}</fret></technical></notations></note>\n`;
@@ -11409,7 +11462,7 @@
         });
         partBodies += `  </part>\n`;
       });
-      return `<?xml version="1.0" encoding="UTF-8"?>\n<score-partwise version="3.1">\n  <part-list>\n${partList}  </part-list>\n${partBodies}</score-partwise>`;
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<score-partwise version="3.1">\n${metaHeadXml}  <part-list>\n${partList}  </part-list>\n${partBodies}</score-partwise>`;
     }
 // ========== FIN BLOQUE 49F | JS - Traductor Universal Guitar Pro 8 (score.gpif) a MusicXML Estándar ==========
 
@@ -11523,10 +11576,10 @@
     function alternarCountInTab() {
       tabCountInActivo = !tabCountInActivo;
       const btn = document.getElementById("btnCountInTab");
-      if (btn) btn.innerText = tabCountInActivo ? "⏳ 1-2-3-4: ON" : "⏳ 1-2-3-4: OFF";
+      if (btn) btn.classList.toggle("btn-estado-hundido", tabCountInActivo);
       const lblM = document.getElementById("lblMenuWinCountIn");
       if (lblM) lblM.innerText = `⏳ Cuenta Regresiva 1-2-3-4 (${tabCountInActivo ? "ON" : "OFF"})`;
-      elEstado.innerText = tabCountInActivo ? "⏳ Cuenta regresiva 1-2-3-4: ON" : "⏳ Cuenta regresiva 1-2-3-4: OFF";
+      elEstado.innerText = tabCountInActivo ? "⏳ Cuenta atrás 1-2-3-4: ON" : "⏳ Cuenta atrás 1-2-3-4: OFF";
     }
 
     function alternarMetroOficialTab() {
@@ -12164,7 +12217,7 @@
 // ========== FIN BLOQUE 51C | JS - Centro de Dinámica y Velocity (GP5 + Groove) ==========
 
 // ========== INICIO BLOQUE 52A | JS - Speed Trainer y Mapa de Compases ==========
-    let tabSpeedTrainerCfg = { activo: false, bpmIni: 90, bpmFin: 120, paso: 5 };
+    let tabSpeedTrainerCfg = { activo: false, bpmIni: 90, bpmFin: 120, paso: 5, compIni: 1, compFin: 4 };
     let tabDiapasonVisible = false;
 
     function actualizarContadorCompasVivoUI(barIdx) {
@@ -12186,10 +12239,12 @@
           celdaVivo.classList.add("actual");
           const gridPane = document.getElementById("gp5GridPane");
           if (gridPane && !tabArrastreSeleccionActivo && gridPane.clientWidth > 0) {
-            const cLeft = celdaVivo.offsetLeft;
-            const cRight = cLeft + celdaVivo.offsetWidth;
-            if (cRight > gridPane.scrollLeft + gridPane.clientWidth - 24 || cLeft < gridPane.scrollLeft + 24) {
-              gridPane.scrollTo({ left: Math.max(0, cLeft - 48), behavior: "smooth" });
+            const cLeft = b * 26;
+            const cRight = cLeft + 26;
+            const visIzq = gridPane.scrollLeft;
+            const visDer = visIzq + gridPane.clientWidth;
+            if (cRight > visDer - 4 || cLeft < visIzq) {
+              gridPane.scrollTo({ left: Math.max(0, cLeft - 8), behavior: "smooth" });
             }
           }
         }
@@ -12208,28 +12263,51 @@
     }
 
     function abrirModalSpeedTrainerTab() {
+      const tot = (alphaTabApi?.score?.masterBars || new Array()).length || 1;
       const bpmAct = Number(document.getElementById("inpBpmTabValor")?.value || tabBpmOriginalArchivo || 120);
       document.getElementById("inpSpeedIniBpm").value = tabSpeedTrainerCfg.activo ? tabSpeedTrainerCfg.bpmIni : Math.max(40, bpmAct - 20);
       document.getElementById("inpSpeedFinBpm").value = tabSpeedTrainerCfg.activo ? tabSpeedTrainerCfg.bpmFin : bpmAct;
       document.getElementById("selSpeedPasoBpm").value = String(tabSpeedTrainerCfg.paso || 5);
+
+      const selArr = (tabCompasesSeleccionadosSet && tabCompasesSeleccionadosSet.size > 0)
+        ? Array.from(tabCompasesSeleccionadosSet).sort((a, b) => a - b)
+        : null;
+      const cIni = selArr ? (selArr[0] + 1) : (tabSpeedTrainerCfg.activo ? tabSpeedTrainerCfg.compIni : ((tabCompasSeleccionadoIdx || 0) + 1));
+      const cFin = selArr ? (selArr[selArr.length - 1] + 1) : (tabSpeedTrainerCfg.activo ? tabSpeedTrainerCfg.compFin : Math.min(tot, cIni + 3));
+
+      const inpC1 = document.getElementById("inpSpeedCompIni");
+      const inpC2 = document.getElementById("inpSpeedCompFin");
+      if (inpC1) { inpC1.max = String(tot); inpC1.value = String(Math.max(1, Math.min(tot, cIni))); }
+      if (inpC2) { inpC2.max = String(tot); inpC2.value = String(Math.max(1, Math.min(tot, cFin))); }
       document.getElementById("modalSpeedTrainerTab").style.display = "flex";
     }
 
     function activarSpeedTrainerTab() {
+      const tot = (alphaTabApi?.score?.masterBars || new Array()).length || 1;
       const ini = Math.max(30, Math.min(260, Number(document.getElementById("inpSpeedIniBpm")?.value || 90)));
       const fin = Math.max(30, Math.min(260, Number(document.getElementById("inpSpeedFinBpm")?.value || 120)));
       const paso = Number(document.getElementById("selSpeedPasoBpm")?.value || 5);
-      tabSpeedTrainerCfg = { activo: true, bpmIni: ini, bpmFin: fin, paso };
+      const compIni = Math.max(1, Math.min(tot, Number(document.getElementById("inpSpeedCompIni")?.value || 1)));
+      const compFin = Math.max(compIni, Math.min(tot, Number(document.getElementById("inpSpeedCompFin")?.value || compIni)));
+
+      tabSpeedTrainerCfg = { activo: true, bpmIni: ini, bpmFin: fin, paso, compIni, compFin };
+      const btnSpeed = document.getElementById("btnSpeedTrainerBarraTab");
+      if (btnSpeed) btnSpeed.classList.add("btn-estado-hundido");
       cambiarBpmDirectoTab(ini);
-      if (!tabBucleActivo) alternarBucleOficialTab();
+      tabBucleActivo = true;
+      const r = obtenerRangoBucleTab();
+      if (r) saltarATiempoEnTablatura(r.tIni);
       cerrarModalTabId("modalSpeedTrainerTab");
-      elEstado.innerText = `🚀 Speed Trainer: ${ini} → ${fin} BPM (${paso > 0 ? "+" : ""}${paso})`;
+      elEstado.innerText = `🚀 Speed Trainer: C${compIni}–C${compFin} · ${ini} → ${fin} BPM (${paso > 0 ? "+" : ""}${paso})`;
     }
 
     function desactivarSpeedTrainerTab() {
       tabSpeedTrainerCfg.activo = false;
+      tabBucleActivo = false;
+      const btnSpeed = document.getElementById("btnSpeedTrainerBarraTab");
+      if (btnSpeed) btnSpeed.classList.remove("btn-estado-hundido");
       cerrarModalTabId("modalSpeedTrainerTab");
-      elEstado.innerText = "⏹️ Speed Trainer desactivado";
+      elEstado.innerText = "⏹️ Speed Trainer y bucle desactivados";
     }
 
     function avanzarVueltaSpeedTrainerTab() {
@@ -12252,8 +12330,8 @@
       const mBars = alphaTabApi.score.masterBars;
       const cont = document.getElementById("contenedorGridCompasesTab");
       cont.innerHTML = "";
-      const bIni = tabBucleActivo ? (Number(document.getElementById("selCompasIniTab")?.value || 1) - 1) : -1;
-      const bFin = tabBucleActivo ? (Number(document.getElementById("selCompasFinTab")?.value || 1) - 1) : -1;
+      const bIni = tabBucleActivo ? ((tabSpeedTrainerCfg.compIni || 1) - 1) : -1;
+      const bFin = tabBucleActivo ? ((tabSpeedTrainerCfg.compFin || 1) - 1) : -1;
 
       mBars.forEach((mb, idx) => {
         const celda = document.createElement("button");
@@ -14736,7 +14814,7 @@
     }
 // ========== FIN BLOQUE 55H | JS - Guardar/Guardar Como PC, Exportador GP7 Nativo y Barras Especiales ==========
 
-// ========== INICIO BLOQUE 55I | JS - Metadatos Obra, Claves, Trino, Mano Derecha, Multi-Bar Rest e Invertir Tab ==========
+// ========== INICIO BLOQUE 55I | JS - Metadatos Obra Modal, Cabecera Visible, Claves y Opciones ==========
     function cambiarClaveCompasEdit(claveStr) {
       if (!alphaTabApi || !alphaTabApi.score || !pistasTabActuales.length) return;
       const tr = pistasTabActuales[pistaVisibleTabIdx];
@@ -14761,10 +14839,8 @@
       const beat = obtenerBeatActualEditor();
       if (!beat) return;
       guardarSnapshotDeshacerEdit();
-      const cur = Number(beat.graceType) || 0;
-      beat.graceType = (cur + 1) % 3;
-      const noms = ["Off", "Antes del pulso", "En el pulso"];
-      elEstado.innerText = `♪ Grace Note: ${noms[beat.graceType]}`;
+      beat.graceType = ((Number(beat.graceType) || 0) + 1) % 3;
+      elEstado.innerText = `♪ Grace Note: ${["Off", "Antes del pulso", "En el pulso"][beat.graceType]}`;
       sincronizarUIEditorTab();
       refrezcarEdicionTab();
     }
@@ -14829,33 +14905,56 @@
       if (pistasTabActuales.length) alphaTabApi.render();
     }
 
-    function editarMetadatosObraAlphaTab() {
-      if (!alphaTabApi || !alphaTabApi.score) return;
+    function actualizarCabeceraObraVisibleTab() {
+      const lbl = document.getElementById("txtCabeceraObraTab");
+      if (!lbl || !alphaTabApi?.score) return;
       const sc = alphaTabApi.score;
-      const tit = prompt("Título de la obra:", sc.title || "");
-      if (tit === null) return;
-      const sub = prompt("Subtítulo:", sc.subTitle || "");
-      if (sub === null) return;
-      const art = prompt("Artista / Banda:", sc.artist || "");
-      if (art === null) return;
-      const alb = prompt("Álbum:", sc.album || "");
-      if (alb === null) return;
-      const aut = prompt("Letra y Música (Autor):", sc.wordsAndMusic || sc.music || "");
-      if (aut === null) return;
-      const cop = prompt("Copyright / Créditos:", sc.copyright || "");
-      if (cop === null) return;
-
-      sc.title = tit.trim();
-      sc.subTitle = sub.trim();
-      sc.artist = art.trim();
-      sc.album = alb.trim();
-      sc.wordsAndMusic = aut.trim();
-      sc.music = aut.trim();
-      sc.copyright = cop.trim();
-      refrezcarEdicionTab();
-      elEstado.innerText = "✅ Metadatos de la partitura actualizados";
+      const partes = Array.of();
+      if (sc.title) partes.push(`🎵 ${sc.title}`);
+      if (sc.artist) partes.push(`🎤 ${sc.artist}`);
+      if (sc.album) partes.push(`💿 ${sc.album}`);
+      if (sc.tab) partes.push(`🎸 Tab: ${sc.tab}`);
+      if (sc.wordsAndMusic || sc.music) partes.push(`✍️ ${sc.wordsAndMusic || sc.music}`);
+      if (sc.copyright) partes.push(`© ${sc.copyright}`);
+      lbl.textContent = partes.length ? partes.join("  ·  ") : "Sin título · Clic para agregar información de la obra";
     }
-// ========== FIN BLOQUE 55I | JS - Metadatos Obra, Claves, Trino, Mano Derecha, Multi-Bar Rest e Invertir Tab ==========
+
+    function editarMetadatosObraAlphaTab() {
+      if (!alphaTabApi?.score) return;
+      const sc = alphaTabApi.score;
+      document.getElementById("inpMetaObraTitulo").value = sc.title || "";
+      document.getElementById("inpMetaObraArtista").value = sc.artist || "";
+      document.getElementById("inpMetaObraAlbum").value = sc.album || sc.subTitle || "";
+      document.getElementById("inpMetaObraTab").value = sc.tab || "";
+      document.getElementById("inpMetaObraAutor").value = sc.wordsAndMusic || sc.music || "";
+      document.getElementById("inpMetaObraCopyright").value = sc.copyright || "";
+      document.getElementById("modalMetadatosObraTab").style.display = "flex";
+    }
+
+    function guardarMetadatosObraModalTab() {
+      if (!alphaTabApi?.score) return;
+      guardarSnapshotDeshacerEdit();
+      const sc = alphaTabApi.score;
+      sc.title = (document.getElementById("inpMetaObraTitulo")?.value || "").trim();
+      sc.artist = (document.getElementById("inpMetaObraArtista")?.value || "").trim();
+      sc.album = (document.getElementById("inpMetaObraAlbum")?.value || "").trim();
+      sc.tab = (document.getElementById("inpMetaObraTab")?.value || "").trim();
+      const aut = (document.getElementById("inpMetaObraAutor")?.value || "").trim();
+      sc.wordsAndMusic = aut;
+      sc.music = aut;
+      sc.copyright = (document.getElementById("inpMetaObraCopyright")?.value || "").trim();
+      cerrarModalTabId("modalMetadatosObraTab");
+      actualizarCabeceraObraVisibleTab();
+      refrezcarEdicionTab();
+      elEstado.innerText = "✅ Información de la obra actualizada";
+    }
+
+    const _actTextoPistaOrig55i = actualizarTextoPistaActivaTab;
+    actualizarTextoPistaActivaTab = function() {
+      _actTextoPistaOrig55i();
+      actualizarCabeceraObraVisibleTab();
+    };
+// ========== FIN BLOQUE 55I | JS - Metadatos Obra Modal, Cabecera Visible, Claves y Opciones ==========
 
 // ========== INICIO BLOQUE 55J | JS - Controlador de Menús Clásicos de Windows (Tabs) ==========
     let menuWinTabAbiertoId = "";
@@ -15447,7 +15546,7 @@
     }
 // ========== FIN BLOQUE 55N | JS - Copiar, Cortar y Pegar Compases vía DOMParser XML ==========
 
-// ========== INICIO BLOQUE 55O | JS - Funciones Menú Compás, Métrica, Diagramas de Acorde y Duración ==========
+// ========== INICIO BLOQUE 55O | JS - Funciones Menú Compás, Insertar Izquierda XML y Diagramas ==========
     const BIBLIOTECA_DIAGRAMAS_ACORDES = {
       "C": new Array(-1, 3, 2, 0, 1, 0), "Cm": new Array(-1, 3, 5, 5, 4, 3), "C7": new Array(-1, 3, 2, 3, 1, 0),
       "D": new Array(-1, -1, 0, 2, 3, 2), "Dm": new Array(-1, -1, 0, 2, 3, 1), "D7": new Array(-1, -1, 0, 2, 1, 2),
@@ -15491,46 +15590,32 @@
     }
 
     function insertarCompasEnPosicionEdit(duplicar = false) {
-      if (!alphaTabApi?.score || !window.alphaTab) return;
+      if (!alphaTabApi?.score) return;
       guardarSnapshotDeshacerEdit();
-      const sc = alphaTabApi.score;
-      const idx = Math.max(0, Math.min(sc.masterBars.length - 1, tabCompasSeleccionadoIdx));
-      const refMb = sc.masterBars[idx];
-      const mbNuevo = new window.alphaTab.model.MasterBar();
-      mbNuevo.timeSignatureNumerator = refMb ? refMb.timeSignatureNumerator : 4;
-      mbNuevo.timeSignatureDenominator = refMb ? refMb.timeSignatureDenominator : 4;
-      mbNuevo.keySignature = refMb ? refMb.keySignature : 0;
-      sc.masterBars.splice(idx + 1, 0, mbNuevo);
-      sc.masterBars.forEach((m, i) => { m.index = i; });
+      const xmlActual = construirContenidoMusicXmlTab();
+      const mapaPistas = extraerMedidasPorPistaDesdeXml(xmlActual);
+      const tot = mapaPistas[0]?.length || 1;
+      const idx = Math.max(0, Math.min(tot - 1, tabCompasSeleccionadoIdx));
+      const posInsertar = duplicar ? (idx + 1) : idx;
 
-      pistasTabActuales.forEach(tr => {
-        (tr.staves || new Array()).forEach(stf => {
-          const barNuevo = new window.alphaTab.model.Bar();
-          const voice = new window.alphaTab.model.Voice();
-          const beatsOrigen = duplicar ? (stf.bars?.[idx]?.voices?.[0]?.beats || new Array()) : new Array();
-          if (beatsOrigen.length) {
-            beatsOrigen.forEach(b => {
-              const nb = new window.alphaTab.model.Beat();
-              nb.duration = b.duration; nb.dots = b.dots || 0; nb.pickStroke = b.pickStroke || 0;
-              aplicarNotasClonadasABeat(nb, clonarNotasDeBeat(b));
-              voice.addBeat(nb);
-            });
-          } else {
-            const nb = new window.alphaTab.model.Beat();
-            nb.duration = 4; nb.isRest = true;
-            voice.addBeat(nb);
-          }
-          barNuevo.addVoice(voice);
-          stf.bars.splice(idx + 1, 0, barNuevo);
-          stf.bars.forEach((b, i) => { b.index = i; });
-        });
+      mapaPistas.forEach(arrM => {
+        const attrC1 = (arrM[0]?.match(/<attributes>[\s\S]*?<\/attributes>/)?.[0] || "") + (arrM[0]?.match(/<sound[^>]*\/>/)?.[0] || "");
+        let contenidoNuevo = `<note><rest/><duration>480</duration><type>quarter</type></note>`;
+        if (duplicar && arrM[idx]) {
+          contenidoNuevo = arrM[idx].replace(/<attributes>[\s\S]*?<\/attributes>/g, "").replace(/<sound[^>]*\/>/g, "");
+        }
+        if (posInsertar === 0) {
+          arrM[0] = (arrM[0] || "").replace(/<attributes>[\s\S]*?<\/attributes>/g, "").replace(/<sound[^>]*\/>/g, "");
+          arrM.unshift(`${attrC1}${contenidoNuevo}`);
+        } else {
+          arrM.splice(posInsertar, 0, contenidoNuevo);
+        }
       });
 
-      tabCompasSeleccionadoIdx = idx + 1;
-      inicializarSelectoresCompasesTab(sc.masterBars.length);
-      refrezcarEdicionTab();
-      renderizarMezcladorPistasTab();
-      elEstado.innerText = duplicar ? `📋 Compás ${idx + 1} duplicado` : `➕ Compás insertado en ${idx + 2}`;
+      const xmlFinal = ensamblarXmlConMedidas(xmlActual, mapaPistas);
+      tabCompasSeleccionadoIdx = posInsertar;
+      recargarScoreDesdeXmlTexto(xmlFinal, posInsertar, 0, pistaVisibleTabIdx);
+      elEstado.innerText = duplicar ? `📋 Compás ${idx + 1} duplicado` : `➕ Compás insertado a la izquierda (C${posInsertar + 1})`;
     }
 
     function duplicarCompasActualEdit() { insertarCompasEnPosicionEdit(true); }
@@ -15575,7 +15660,7 @@
         tabHerramientasEnganchadas.duracion = Math.abs(Number(b.duration) || 4);
       }
     };
-// ========== FIN BLOQUE 55O | JS - Funciones Menú Compás, Métrica, Diagramas de Acorde y Duración ==========
+// ========== FIN BLOQUE 55O | JS - Funciones Menú Compás, Insertar Izquierda XML y Diagramas ==========
 
 // ========== INICIO BLOQUE 55P | JS - Puntillo/Tuplet en Lote, Ligar Pulso y Atajo Ctrl+A ==========
     function establecerPuntilloBeatEdit(val) {
